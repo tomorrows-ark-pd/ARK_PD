@@ -21,9 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.food;
 
-import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MeatPower_Stewed;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.WellFed;
@@ -47,11 +45,7 @@ public class SmallRation extends Food {
 			EN *= 1 + hero.pointsInTalent(Talent.DELICIOUS_FOOD) / 2f;
 		}
 
-		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-			Buff.affect(hero, Hunger.class).satisfy(EN/3f);
-		} else {
-			Buff.affect(hero, Hunger.class).satisfy(EN);
-		}
+		satisfy(hero, EN);
 
 		effect(hero);
 	}

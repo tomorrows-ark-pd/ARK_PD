@@ -56,8 +56,6 @@ import com.watabou.utils.Reflection;
 import java.util.ArrayList;
 
 public abstract class Plant implements Bundlable {
-
-	public String plantName = Messages.get(this, "name");
 	
 	public int image;
 	public int pos;
@@ -72,11 +70,6 @@ public abstract class Plant implements Bundlable {
 			((Hero) ch).interrupt();
 		}
 
-		wither();
-		activate( ch );
-		Bestiary.setSeen(getClass());
-		Bestiary.countEncounter(getClass());
-
 		if (Dungeon.level.heroFOV[pos] && Dungeon.hero.hasTalent(Talent.NATURES_AID)){
 			// 3/5 turns based on talent points spent
 			Buff.affect(Dungeon.hero, Barkskin.class).set(3, 1 + 3*(Dungeon.hero.pointsInTalent(Talent.NATURES_AID)));
@@ -89,6 +82,11 @@ public abstract class Plant implements Bundlable {
 				}
 			}
 		}
+
+		wither();
+		activate( ch );
+		Bestiary.setSeen(getClass());
+		Bestiary.countEncounter(getClass());
 	}
 	
 	public abstract void activate( Char ch );
@@ -130,6 +128,10 @@ public abstract class Plant implements Bundlable {
 		bundle.put( POS, pos );
 	}
 	
+	public String name(){
+		return Messages.get(this, "name");
+	}
+
 	public String desc() {
 		String desc = Messages.get(this, "desc");
 		if (Dungeon.hero.subClass == HeroSubClass.WARDEN){

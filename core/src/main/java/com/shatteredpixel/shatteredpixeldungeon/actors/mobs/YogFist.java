@@ -417,7 +417,7 @@ public abstract class YogFist extends Mob {
 			{
 				Ballistica trajectory = new Ballistica(this.pos, enemy.pos, Ballistica.STOP_TARGET);
 				trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
-				WandOfBlastWave.throwChar(enemy, trajectory, 1); // 넉백 효과
+				WandOfBlastWave.throwChar(enemy, trajectory, 1, true, true, this); // 넉백 효과
 				Buff.affect(enemy, Paralysis.class, 1f);
 			}
 

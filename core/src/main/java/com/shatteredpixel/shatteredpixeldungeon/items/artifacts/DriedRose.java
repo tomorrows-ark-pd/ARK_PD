@@ -264,7 +264,7 @@ public class DriedRose extends Artifact {
 		if (ghost == null){
 			return super.status();
 		} else {
-			return (int)((ghost.HP+partialCharge)*100) / ghost.HT + "%";
+			return ((ghost.HP*100) / ghost.HT) + "%";
 		}
 	}
 	
@@ -368,7 +368,11 @@ public class DriedRose extends Artifact {
 					ghostID = 0;
 				}
 			}
-			
+
+			if (ghost != null && !ghost.isAlive()){
+				ghost = null;
+			}
+
 			//rose does not charge while ghost hero is alive
 			if (ghost != null){
 				defaultAction = AC_DIRECT;
@@ -915,6 +919,11 @@ public class DriedRose extends Artifact {
 						if (pos == defendingPos) movingToDefendPos = false;
 						return moveSprite( oldPos, pos );
 					} else {
+						//if ghost can't move closer to defending pos, then give up an defend current position
+						if (movingToDefendPos){
+							defendingPos = pos;
+							movingToDefendPos = false;
+						}
 						spend( TICK );
 					}
 					

@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.DropTable;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.AlchemicalCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
@@ -96,7 +97,17 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} else if (item instanceof Runestone) {
 			result = changeStone((Runestone) item);
 		} else if (item instanceof Artifact) {
-			result = changeArtifact( (Artifact)item );
+			Artifact a = changeArtifact( (Artifact)item );
+			if (a == null){
+				//if no artifacts are left, generate a random +0 ring with shared ID/curse state
+				result = Generator.random(Generator.Category.RING);
+				result.levelKnown = item.levelKnown;
+				result.cursed = item.cursed;
+				result.cursedKnown = item.cursedKnown;
+				result.level(0);
+			} else {
+				result = a;
+			}
 		} else {
 			result = null;
 		}
@@ -108,8 +119,16 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} else {
 			if (item.isEquipped(Dungeon.hero)){
 				item.cursed = false; //to allow it to be unequipped
-				((EquipableItem)item).doUnequip(Dungeon.hero, false);
-				((EquipableItem)result).doEquip(Dungeon.hero);
+				if (item instanceof Artifact && result instanceof Ring){
+					//if we turned an equipped artifact into a ring, ring goes into inventory
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					if (!result.collect()){
+						Dungeon.level.drop(result, curUser.pos).sprite.drop();
+					}
+				} else {
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((EquipableItem) result).doEquip(Dungeon.hero);
+				}
 				Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
 			} else {
 				item.detach(Dungeon.hero.belongings.backpack);
@@ -137,6 +156,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			do {
 				n = (Wand) Generator.random(Generator.Category.WAND);
 			} while (Challenges.isItemBlocked(n) || n.getClass() == wandClass);
+			n.cursed = false;
 			n.level(0);
 			n.identify();
 			staff.imbueWand(n, null);
@@ -203,9 +223,22 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	}
 	
 	private Artifact changeArtifact( Artifact a ) {
-		Artifact n = Generator.randomArtifact();
+		Artifact n;
+		do {
+			n = Generator.randomArtifact();
+		} while ( n != null && (Challenges.isItemBlocked(n) || n.getClass() == a.getClass()));
 		
-		if (n != null && !Challenges.isItemBlocked(n)){
+		if (n != null){
+
+			if (a instanceof DriedRose){
+				if (((DriedRose) a).ghostWeapon() != null){
+					Dungeon.level.drop(((DriedRose) a).ghostWeapon(), Dungeon.hero.pos);
+				}
+				if (((DriedRose) a).ghostArmor() != null){
+					Dungeon.level.drop(((DriedRose) a).ghostArmor(), Dungeon.hero.pos);
+				}
+			}
+
 			n.cursedKnown = a.cursedKnown;
 			n.cursed = a.cursed;
 			n.levelKnown = a.levelKnown;

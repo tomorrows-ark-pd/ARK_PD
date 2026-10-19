@@ -80,16 +80,15 @@ public class WandOfLightning extends DamageWand {
 				continue;
 			}
 			processSoulMark(ch, chargesPerCast());
-			if (ch == curUser) {
+			if (ch == curUser && ch.isAlive()) {
 				ch.damage(Math.round(damageRoll() * multipler * 0.5f), this);
+				if (!curUser.isAlive()) {
+					Dungeon.fail( getClass() );
+					GLog.n(Messages.get(this, "ondeath"));
+				}
 			} else {
 				ch.damage(Math.round(damageRoll() * multipler), this);
 			}
-		}
-
-		if (!curUser.isAlive()) {
-			Dungeon.fail( getClass() );
-			GLog.n(Messages.get(this, "ondeath"));
 		}
 	}
 

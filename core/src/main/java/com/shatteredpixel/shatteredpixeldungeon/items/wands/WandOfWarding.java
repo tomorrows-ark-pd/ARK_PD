@@ -33,7 +33,8 @@ public class WandOfWarding extends Wand {
 
 	@Override
 	protected int collisionProperties(int target) {
-		if (Dungeon.level.heroFOV[target])  return Ballistica.STOP_TARGET;
+		if (cursed)  return super.collisionProperties(target);
+		else if (Dungeon.level.heroFOV[target])  return Ballistica.STOP_TARGET;
 		else                                return Ballistica.PROJECTILE;
 	}
 

@@ -968,7 +968,7 @@ public class WndJournal extends WndTabbed {
                 if (icon == null) icon = new Image();
 
                 if (seen) {
-                    title = Messages.titleCase(plant.plantName);
+                    title = Messages.titleCase(plant.name());
                     desc = plant.desc();
                     if (Bestiary.encounterCount(entityCls) > 1) {
                         desc += "\n\n" + Messages.get(CatalogTab.class, "plant_count", Bestiary.encounterCount(entityCls));

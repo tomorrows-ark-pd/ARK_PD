@@ -287,7 +287,7 @@ public class Shadow extends Mob {
 
                 Ballistica trajectory = new Ballistica(this.pos, enemy.pos, Ballistica.STOP_TARGET);
                 trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
-                WandOfBlastWave.throwChar(enemy, trajectory, 3); // 넉백 효과
+                WandOfBlastWave.throwChar(enemy, trajectory, 3, true, true, this); // 넉백 효과
 
                 Buff.affect(enemy, Paralysis.class, 2f);
             }
@@ -466,7 +466,7 @@ public class Shadow extends Mob {
             if (Random.Int(4) == 0) {
                 Ballistica trajectory = new Ballistica(this.pos, enemy.pos, Ballistica.STOP_TARGET);
                 trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
-                WandOfBlastWave.throwChar(enemy, trajectory, 2); // 넉백 효과
+                WandOfBlastWave.throwChar(enemy, trajectory, 2, true, true, this); // 넉백 효과
             }
 
             return super.attackProc(enemy, damage);

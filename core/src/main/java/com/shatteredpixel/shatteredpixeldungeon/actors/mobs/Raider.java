@@ -44,7 +44,7 @@ public class Raider extends Succubus {
         if (ASPlus > 5) {
             Ballistica trajectory = new Ballistica(this.pos, enemy.pos, Ballistica.STOP_TARGET);
             trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
-            WandOfBlastWave.throwChar(enemy, trajectory, ASPlus/6); // 넉백 효과
+            WandOfBlastWave.throwChar(enemy, trajectory, ASPlus/6, true, true, this); // 넉백 효과
         }
         ASPlus = 0;
         Buff.detach(this, Acceleration.class);

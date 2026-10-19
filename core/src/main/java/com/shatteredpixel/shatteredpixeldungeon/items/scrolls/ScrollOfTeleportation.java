@@ -63,19 +63,20 @@ public class ScrollOfTeleportation extends Scroll {
 		}
 	}
 	
-	public static void teleportToLocation(Hero hero, int pos){
+	public static boolean teleportToLocation(Hero hero, int pos){
 		PathFinder.buildDistanceMap(pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
 		if (PathFinder.distance[hero.pos] == Integer.MAX_VALUE
 				|| (!Dungeon.level.passable[pos] && !Dungeon.level.avoid[pos])
-				|| Actor.findChar(pos) != null){
+				|| (Actor.findChar(pos) != null && Actor.findChar(pos) != hero)){
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
-			return;
+			return false;
 		}
 		
 		appear( hero, pos );
 		Dungeon.level.occupyCell(hero );
 		Dungeon.observe();
 		GameScene.updateFog();
+		return true;
 		
 	}
 	

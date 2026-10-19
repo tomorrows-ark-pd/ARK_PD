@@ -312,7 +312,7 @@ public class Talu_BlackSnake extends Mob {
             Ballistica trajectory = new Ballistica(this.pos, Dungeon.hero.pos, Ballistica.STOP_TARGET);
             trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
 
-            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 1); // 넉백 효과
+            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 1, true, true, this); // 넉백 효과
 
 
             if (phase == 5) Buff.affect( this, Barrier.class).incShield(40);

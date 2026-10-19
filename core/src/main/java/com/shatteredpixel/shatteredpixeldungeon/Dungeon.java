@@ -1089,7 +1089,7 @@ public class Dungeon {
         }
 
         for (TalismanOfForesight.HeapAwareness h : hero.buffs(TalismanOfForesight.HeapAwareness.class)) {
-            if (Dungeon.depth != h.depth) continue;
+            if (Dungeon.depth != h.depth || Dungeon.branch != h.branch) continue;
             BArray.or(level.visited, level.heroFOV, h.pos - 1 - level.width(), 3, level.visited);
             BArray.or(level.visited, level.heroFOV, h.pos - 1, 3, level.visited);
             BArray.or(level.visited, level.heroFOV, h.pos - 1 + level.width(), 3, level.visited);

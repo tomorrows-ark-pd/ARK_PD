@@ -36,10 +36,10 @@ public class ElixirsOfSoulBreak extends Elixir {
     @Override
     public void shatter( int cell ) {
 
+        splash( cell );
         if (Dungeon.level.heroFOV[cell]) {
             identify();
 
-            splash( cell );
             Sample.INSTANCE.play( Assets.Sounds.SHATTER );
         }
     }
@@ -49,7 +49,7 @@ public class ElixirsOfSoulBreak extends Elixir {
         for (int offset : PathFinder.NEIGHBOURS9){
             Char c = Actor.findChar(cell+offset);
             if (c != null) Buff.affect(c, Hallucination.class).set(50f);
-            CellEmitter.center(offset).burst(HandclapSprite.GooParticle.FACTORY, 10);
+            if (Dungeon.level.heroFOV[cell+offset]) CellEmitter.center(cell+offset).burst(HandclapSprite.GooParticle.FACTORY, 10);
 
         }
         super.splash(cell);

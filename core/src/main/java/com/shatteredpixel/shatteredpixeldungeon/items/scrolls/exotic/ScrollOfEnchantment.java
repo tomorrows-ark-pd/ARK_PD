@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfEnchantment;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -45,11 +46,39 @@ public class ScrollOfEnchantment extends ExoticScroll {
 		unique = true;
 	}
 	
+	protected static boolean identifiedByUse = false;
+	
 	@Override
 	public void doRead() {
-		identify();
+		if (!isKnown()) {
+			identify();
+			identifiedByUse = true;
+		} else {
+			identifiedByUse = false;
+		}
 		
 		GameScene.selectItem( itemSelector, WndBag.Mode.ENCHANTABLE, Messages.get(this, "inv_title"));
+	}
+
+	private void confirmCancelation() {
+		GameScene.show( new WndOptions( Messages.titleCase(name()),
+				Messages.get(InventoryScroll.class, "warning"),
+				Messages.get(InventoryScroll.class, "yes"),
+				Messages.get(InventoryScroll.class, "no") ) {
+			@Override
+			protected void onSelect( int index ) {
+				switch (index) {
+					case 0:
+						curUser.spendAndNext( TIME_TO_READ );
+						identifiedByUse = false;
+						break;
+					case 1:
+						GameScene.selectItem( itemSelector, WndBag.Mode.ENCHANTABLE, Messages.get(ScrollOfEnchantment.class, "inv_title"));
+						break;
+				}
+			}
+			public void onBackPressed() {}
+		} );
 	}
 	
 	protected WndBag.Listener itemSelector = new WndBag.Listener() {
@@ -129,9 +158,10 @@ public class ScrollOfEnchantment extends ExoticScroll {
 						//do nothing, reader has to cancel
 					}
 				});
-			} else {
-				//TODO if this can ever be found un-IDed, need logic for that
+			} else if (!identifiedByUse) {
 				curItem.collect();
+			} else {
+				((ScrollOfEnchantment)curItem).confirmCancelation();
 			}
 		}
 	};

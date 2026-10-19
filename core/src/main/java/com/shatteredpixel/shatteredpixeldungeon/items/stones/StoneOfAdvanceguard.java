@@ -29,6 +29,7 @@ public class StoneOfAdvanceguard extends Runestone {
                 if (item != null) item.detachAll(Dungeon.hero.belongings.backpack);
                 mob.sprite.killAndErase();
                 mob.die(this);
+                if (!mob.isAlive()) Dungeon.fail(getClass());
                 Dungeon.level.drop(new Gold(200), cell).sprite.drop();
                 GLog.p(Messages.get(this, "hit"));
                 for (int i = 0; i < 5; i++){
