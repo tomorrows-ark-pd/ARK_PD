@@ -16,6 +16,11 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.audio.Sample;
 
 public class Panorama extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(teleporter);
     }
@@ -25,6 +30,7 @@ public class Panorama extends Skill {
         @Override
         public void onSelect(Integer target) {
             if (target != null && target != curUser.pos) {
+                activated();
                 Ballistica route = new Ballistica(curUser.pos, target, Ballistica.PROJECTILE);
                 int cell = route.collisionPos;
 
@@ -38,9 +44,8 @@ public class Panorama extends Skill {
                 GameScene.add(Lens, 1f);
                 CellEmitter.get(Lens.pos).burst(Speck.factory(Speck.WOOL), 10);
                 Dungeon.level.occupyCell(Lens);
+                curUser.spendAndNext(1);
             }
-
-            curUser.spendAndNext(1);
         }
 
         @Override

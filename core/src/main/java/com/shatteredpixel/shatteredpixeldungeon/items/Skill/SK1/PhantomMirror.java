@@ -17,6 +17,11 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.watabou.noosa.audio.Sample;
 
 public class PhantomMirror extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(teleporter);
     }
@@ -26,6 +31,7 @@ public class PhantomMirror extends Skill {
         @Override
         public void onSelect(Integer target) {
             if (target != null && target != curUser.pos) {
+                activated();
                 new StoneOfBlink().cast(curUser, target);
             }
         }

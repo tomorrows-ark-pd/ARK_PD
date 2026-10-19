@@ -28,5 +28,6 @@ public class FlashShield extends Skill {
         GameScene.flash(0x00C0C0C0);
         curUser.sprite.centerEmitter().start(Speck.factory(Speck.LIGHT), 0.3f, 3);
         Sample.INSTANCE.play(Assets.Sounds.SKILL_BASIC);
+        curUser.spendAndNext(1f);
     }
 }

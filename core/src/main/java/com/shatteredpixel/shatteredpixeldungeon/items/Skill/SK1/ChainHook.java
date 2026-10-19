@@ -28,6 +28,11 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class ChainHook extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(caster);}
 
@@ -35,7 +40,9 @@ public class ChainHook extends Skill {
 
         @Override
         public void onSelect(Integer target) {
-            if (target != null && (Dungeon.level.visited[target] || Dungeon.level.mapped[target])){
+            if (target == null) return;
+            activated();
+            if (Dungeon.level.visited[target] || Dungeon.level.mapped[target]){
 
                 //chains cannot be used to go where it is impossible to walk to
                 PathFinder.buildDistanceMap(target, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));

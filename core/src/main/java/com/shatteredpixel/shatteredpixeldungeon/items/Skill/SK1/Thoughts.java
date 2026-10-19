@@ -32,6 +32,11 @@ import com.watabou.utils.Random;
 public class Thoughts extends Skill {
 
     @Override
+    public boolean targeted() {
+        return true;
+    }
+
+    @Override
     public void doSkill() {
         GameScene.selectCell(Shot);}
 
@@ -39,6 +44,7 @@ public class Thoughts extends Skill {
         @Override
         public void onSelect( Integer target ) {
             if (target != null && target != curUser.pos) {
+                activated();
                 int targetCell = target;
 
                 final int finalTargetCell = targetCell;

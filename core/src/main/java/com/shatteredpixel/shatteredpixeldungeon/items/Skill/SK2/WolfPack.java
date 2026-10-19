@@ -27,6 +27,11 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class WolfPack extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(teleporter);
     }
@@ -36,6 +41,7 @@ public class WolfPack extends Skill {
         @Override
         public void onSelect(Integer target) {
             if (target != null && target != curUser.pos) {
+                activated();
                 Ballistica route = new Ballistica(curUser.pos, target, Ballistica.PROJECTILE);
                 int cell = route.collisionPos;
 

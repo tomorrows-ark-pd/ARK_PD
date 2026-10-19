@@ -17,6 +17,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
+import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -25,6 +26,30 @@ import java.util.Arrays;
 
 abstract public class Skill extends Item {
     abstract public void doSkill();
+
+    private Callback onActivate;
+
+    //targeted skills pay their cost via activated() once a target is chosen, so cancelling is free
+    public boolean targeted() {
+        return false;
+    }
+
+    //checked before any charge is taken; a skill that would do nothing should warn and return false
+    public boolean canUse() {
+        return true;
+    }
+
+    public void setOnActivate(Callback onActivate) {
+        this.onActivate = onActivate;
+    }
+
+    protected void activated() {
+        if (onActivate != null) {
+            Callback c = onActivate;
+            onActivate = null;
+            c.call();
+        }
+    }
 
     public String desc_wnd() {
         return Messages.get(this, "desc_wnd");

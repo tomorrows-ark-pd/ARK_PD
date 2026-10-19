@@ -30,11 +30,17 @@ import com.watabou.utils.Random;
 public class FoodPrep extends Skill {
     private static final String[] LINE_KEYS = {"YAM1", "YAM2"};
 
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill()  { GameScene.selectCell(Food); }
 
     protected CellSelector.Listener Food = new CellSelector.Listener() {
         public void onSelect( Integer target ) {
             if (target != null) {
+                activated();
                 int targetCell = target;
                 Char mob = Actor.findChar(target);
                 if (mob != null) {

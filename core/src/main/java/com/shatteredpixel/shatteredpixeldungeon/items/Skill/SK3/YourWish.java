@@ -38,12 +38,18 @@ import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
 public class YourWish extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() { GameScene.selectCell(Kin); }
 
     protected CellSelector.Listener Kin = new CellSelector.Listener() {
         public void onSelect(Integer target) {
             YourWish.EX43 EX43 = new YourWish.EX43();
             if (target != null) {
+                activated();
                 Camera.main.shake(5, 0.5f);
                 Char mob = Actor.findChar(target);
                 int targetCell = target;
@@ -65,7 +71,10 @@ public class YourWish extends Skill {
                     EX43.pos = targetCell;
                     GameScene.add(EX43);
                         ScrollOfTeleportation.teleportChar_unobstructed(EX43);
-                    } }}
+                    }
+                curUser.spendAndNext(1f);
+            }
+        }
 
         @Override
         public String prompt() { return Messages.get(YourWish.class, "prompt");

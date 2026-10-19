@@ -24,7 +24,6 @@ public class ExtremeSharpness extends Skill {
         Sample.INSTANCE.play( Assets.Sounds.SKILL_BASIC );
 
         Buff.affect(curUser, SharpnessBuff.class, SharpnessBuff.DURATION);
-        curUser.spendAndNext(1f);
     }
 
 

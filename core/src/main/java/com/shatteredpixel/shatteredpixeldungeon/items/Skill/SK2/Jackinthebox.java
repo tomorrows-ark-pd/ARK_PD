@@ -41,6 +41,11 @@ import java.util.ArrayList;
 public class Jackinthebox extends Skill {
     private static Char throwingChar;
 
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(Bomb);
     }
@@ -49,6 +54,7 @@ public class Jackinthebox extends Skill {
         @Override
         public void onSelect(Integer target) {
                 if (target != null && target != curUser.pos) {
+                    activated();
                     Ballistica route = new Ballistica(curUser.pos, target, Ballistica.PROJECTILE);
                     int cell = route.collisionPos;
 

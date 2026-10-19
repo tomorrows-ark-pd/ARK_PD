@@ -24,5 +24,6 @@ public class DeepHealing extends Skill {
 
         Dungeon.hero.SK2 = null;
         Dungeon.hero.SetSkill2Num(0);
+        curUser.spendAndNext(1f);
     }
 }

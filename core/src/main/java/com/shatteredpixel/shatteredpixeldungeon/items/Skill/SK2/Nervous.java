@@ -25,5 +25,6 @@ public class Nervous extends Skill {
 
         curUser.sprite.centerEmitter().start( Speck.factory( Speck.BONE ), 0.3f, 3 );
         Sample.INSTANCE.play( Assets.Sounds.HIT_WALL2 );
+        curUser.spendAndNext(1f);
     }
 }

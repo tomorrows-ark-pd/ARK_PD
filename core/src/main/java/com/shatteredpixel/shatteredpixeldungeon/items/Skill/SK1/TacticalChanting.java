@@ -13,5 +13,6 @@ public class TacticalChanting extends Skill {
         int Value = 3 + (curUser.lvl /4);
         Buff.affect(curUser, Recharging.class, Value);
         Sample.INSTANCE.play( Assets.Sounds.SKILL_BASIC );
+        curUser.spendAndNext(1f);
     }
 }

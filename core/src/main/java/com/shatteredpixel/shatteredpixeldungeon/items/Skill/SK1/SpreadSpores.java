@@ -27,6 +27,11 @@ import com.watabou.utils.Random;
 
 public class SpreadSpores extends Skill {
     @Override
+    public boolean targeted() {
+        return true;
+    }
+
+    @Override
     public void doSkill() {
         GameScene.selectCell(Shot);}
 
@@ -34,6 +39,7 @@ public class SpreadSpores extends Skill {
         @Override
         public void onSelect( Integer target ) {
             if (target != null) {
+                activated();
                 int targetCell = target;
                 Char mob = Actor.findChar(target);
                 if (mob != null) {

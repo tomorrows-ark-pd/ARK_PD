@@ -12,5 +12,6 @@ public class EmergencyDefibrillator extends Skill {
         Sample.INSTANCE.play( Assets.Sounds.SKILL_BASIC );
         Buff.affect(curUser, ArcaneArmor.class).set(curUser.lvl, 8);
         Buff.affect(curUser, Healing.class).setHeal((curUser.HT / 4),0.45f,0);
+        curUser.spendAndNext(1f);
     }
 }
