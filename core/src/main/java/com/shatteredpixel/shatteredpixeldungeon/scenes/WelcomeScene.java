@@ -221,6 +221,7 @@ public class WelcomeScene extends PixelScene {
                         Game.reportException(new RuntimeException("Rankings Updating Failed!", e));
                     }
                 }
+                Rankings.INSTANCE.sortRecords();
                 Rankings.INSTANCE.save();
             } catch (Exception e) {
                 //if we encounter a fatal error, then just clear the rankings

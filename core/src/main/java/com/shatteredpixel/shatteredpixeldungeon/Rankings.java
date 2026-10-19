@@ -37,7 +37,6 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.journal.quests.Quests;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
-import com.shatteredpixel.shatteredpixeldungeon.windows.WndRanking;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -129,10 +128,16 @@ public enum Rankings {
 		save();
 	}
 
+	//uses only stored stats, as loadGameData re-scores records without restoring Dungeon.depth
 	private int score( boolean win ) {
-		//Rhodes is depth 0, so score deaths there by the deepest floor reached instead
-		int depth = Dungeon.isInRhodes() ? Statistics.deepestFloor : Dungeon.depth;
-		return (Statistics.goldCollected + Dungeon.hero.lvl * (win ? 26 : depth ) * 100) * (win ? 2 : 1);
+		return (Statistics.goldCollected + Dungeon.hero.lvl * (win ? 26 : Statistics.deepestFloor ) * 100) * (win ? 2 : 1);
+	}
+
+	//re-sorts after re-scoring, keeping lastRecord on the same record
+	public void sortRecords() {
+		Record last = (lastRecord >= 0 && lastRecord < records.size()) ? records.get(lastRecord) : null;
+		Collections.sort( records, scoreComparator );
+		lastRecord = records.indexOf( last );
 	}
 
 	public static final String HERO = "hero";
@@ -252,13 +257,6 @@ public enum Rankings {
         }
 	}
 
-	public static void destroyedCheck(int ch, int misc, int ring) {
-		if (ch > 5)
-			if (misc > WndRanking.BugItemLevel || ring > WndRanking.BugItemLevel) {
-			Badges.DestroyGlobal();
-		}
-	}
-	
 	private static final String RECORDS	= "records";
 	private static final String LATEST	= "latest";
 	private static final String TOTAL	= "total";

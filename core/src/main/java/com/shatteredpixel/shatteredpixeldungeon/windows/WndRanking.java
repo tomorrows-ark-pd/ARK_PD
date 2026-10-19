@@ -70,7 +70,6 @@ public class WndRanking extends WndTabbed {
     private String gameID;
     private Rankings.Record record;
 
-    public static int BugItemLevel = 30;
 	
 	public WndRanking( final Rankings.Record rec ) {
 		
@@ -160,18 +159,7 @@ public class WndRanking extends WndTabbed {
 		
 		public StatsTab() {
 			super();
-			boolean Destroyd = false;
-			if (Dungeon.hero.belongings.misc != null) {
-				if(Dungeon.challenges > 5 && Dungeon.hero.belongings.misc.level() > BugItemLevel) {
-					Destroyd = true;}
-
-			}
-			if (Dungeon.hero.belongings.ring != null) {
-				if(Dungeon.challenges > 5 && Dungeon.hero.belongings.ring.level() > BugItemLevel) {
-					Destroyd = true;}
-
-			}
-			String heroClass = Dungeon.hero.className();
+			String heroClass = record.heroClass.title();
             if (Dungeon.hero != null){
                 heroClass = Dungeon.hero.className();
             }
@@ -235,9 +223,6 @@ public class WndRanking extends WndTabbed {
 
                 int strBonus = Dungeon.hero.STR() - Dungeon.hero.STR;
                 if (strBonus > 0) {
-                    if (Destroyd) {
-                        pos = statSlot( this, Messages.get(this, "str"), Integer.toString(7645), pos );
-                    }
                     pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " + " + strBonus, pos);
                 } else if (strBonus < 0) {
                     pos = statSlot(this, Messages.get(this, "str"), Dungeon.hero.STR + " - " + -strBonus, pos);
@@ -366,15 +351,9 @@ public class WndRanking extends WndTabbed {
 				addItem( stuff.artifact );
 			}
 			if (stuff.misc != null) {
-				if (Dungeon.challenges > 5) {
-					Rankings.destroyedCheck(Dungeon.challenges,Dungeon.hero.belongings.misc.level(), 0);
-				}
-				addItem(stuff.misc);
-				}
+				addItem( stuff.misc );
+			}
 			if (stuff.ring != null) {
-				if (Dungeon.challenges > 5) {
-					Rankings.destroyedCheck(Dungeon.challenges,0, Dungeon.hero.belongings.ring.level());
-				}
 				addItem( stuff.ring );
 			}
 
@@ -422,17 +401,6 @@ public class WndRanking extends WndTabbed {
 		public BadgesTab() {
 			super();
 
-			if (Dungeon.hero.belongings.misc != null) {
-				if (Dungeon.challenges > 5) {
-					Rankings.destroyedCheck(Dungeon.challenges,Dungeon.hero.belongings.misc.level(), 0);
-				}
-			}
-			if (Dungeon.hero.belongings.ring != null) {
-				if (Dungeon.challenges > 5) {
-					Rankings.destroyedCheck(Dungeon.challenges, 0, Dungeon.hero.belongings.ring.level());
-				}
-			}
-			
 			camera = WndRanking.this.camera;
 
             Component badges;
@@ -517,23 +485,7 @@ public class WndRanking extends WndTabbed {
 
 			name.maxWidth((int)(width - slot.width() - 2));
 
-			boolean Destroyd = false;
-			if (Dungeon.hero.belongings.misc != null) {
-					if (Dungeon.challenges > 5 && Dungeon.hero.belongings.misc.level() > BugItemLevel) {
-						Destroyd = true;
-                    }
-			}
-			if (Dungeon.hero.belongings.ring != null) {
-				if (Dungeon.challenges > 5 && Dungeon.hero.belongings.ring.level() > BugItemLevel) {
-						Destroyd=true;
-                }
-			}
-
-			if (Destroyd) {
-                name.text("??????");
-            } else {
-                name.text(Messages.titleCase(item.name()));
-            }
+			name.text(Messages.titleCase(item.name()));
 
 			name.setPos(
 					slot.right()+2,
