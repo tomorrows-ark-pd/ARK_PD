@@ -88,6 +88,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Point;
 import com.watabou.utils.Random;
@@ -228,7 +229,7 @@ public class DM300 extends Mob {
 
             //determine if DM can reach its enemy
             boolean canReach;
-            if (enemy == null) {
+            if (enemy == null || !enemy.isAlive()) {
                 if (Dungeon.level.adjacent(pos, Dungeon.hero.pos)) {
                     canReach = true;
                 } else {
@@ -248,10 +249,10 @@ public class DM300 extends Mob {
                 }
             } else {
 
-                if (enemy == null && Dungeon.hero.invisible <= 0) enemy = Dungeon.hero;
+                if ((enemy == null || !enemy.isAlive()) && Dungeon.hero.invisible <= 0) enemy = Dungeon.hero;
 
                 //more aggressive ability usage when DM can't reach its target
-                if (enemy != null && !canReach) {
+                if (enemy != null && enemy.isAlive() && !canReach) {
 
                     //try to fire gas at an enemy we can't reach
                     if (turnsSinceLastAbility >= MIN_COOLDOWN) {
@@ -287,7 +288,7 @@ public class DM300 extends Mob {
 
                     }
 
-                } else if (enemy != null && fieldOfView[enemy.pos]) {
+                } else if (enemy != null && enemy.isAlive() && fieldOfView[enemy.pos]) {
                     if (turnsSinceLastAbility > abilityCooldown) {
 
                         if (lastAbility == NONE) {
@@ -383,14 +384,15 @@ public class DM300 extends Mob {
 
         if (DamageUP < 0) DamageUP = 0;
 
-        if (Dungeon.level.map[step] == Terrain.INACTIVE_TRAP && state == HUNTING) {
+        //uses pos, as vertigo can move DM-300 somewhere other than step
+        if (Dungeon.level.map[pos] == Terrain.INACTIVE_TRAP && state == HUNTING) {
 
             //don't gain energy from cells that are energized
             if (NewCavesBossLevel.PylonEnergy.volumeAt(pos, NewCavesBossLevel.PylonEnergy.class) > 0) {
                 return;
             }
 
-            if (Dungeon.level.heroFOV[step]) {
+            if (Dungeon.level.heroFOV[pos]) {
                 if (buff(Barrier.class) == null) {
                     GLog.w(Messages.get(this, "shield"));
                 }
@@ -498,7 +500,7 @@ public class DM300 extends Mob {
                 pos++;
             }
         }
-        Buff.append(this, FallingRockBuff.class, Math.min(target.cooldown(), 3 * TICK)).setRockPositions(rockCells);
+        Buff.append(this, FallingRockBuff.class, GameMath.gate(TICK, target.cooldown(), 3 * TICK)).setRockPositions(rockCells);
 
 
     }
@@ -671,8 +673,11 @@ public class DM300 extends Mob {
                 for (int i : PathFinder.NEIGHBOURS9) {
                     if (Dungeon.level.map[pos + i] == Terrain.WALL || Dungeon.level.map[pos + i] == Terrain.WALL_DECO) {
                         Point p = Dungeon.level.cellToPoint(pos + i);
-                        if (p.y < gate.bottom && p.x > gate.left - 2 && p.x < gate.right + 2) {
+                        if (p.y < gate.bottom && p.x >= gate.left - 2 && p.x < gate.right + 2) {
                             continue; //don't break the gate or walls around the gate
+                        }
+                        if (!NewCavesBossLevel.diggableArea.inside(p)) {
+                            continue; //don't break any walls out of the boss arena
                         }
                         Level.set(pos + i, Terrain.EMPTY_DECO);
                         GameScene.updateMap(pos + i);

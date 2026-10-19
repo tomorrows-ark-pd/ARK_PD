@@ -372,7 +372,7 @@ public abstract class YogFist extends Mob {
 
 			if (Dungeon.level.water[pos] && HP < HT) {
 				sprite.emitter().burst( Speck.factory(Speck.HEALING), 3 );
-				HP += HT/50;
+				HP = Math.min(HT, HP + HT/50);
 			}
 
 			return super.act();

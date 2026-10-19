@@ -423,7 +423,7 @@ public class Talulah extends Mob {
     @Override
     public void aggro(Char ch) {
         for (Mob mob : (Iterable<Mob>) Dungeon.level.mobs.clone()) {
-            if (Dungeon.level.distance(pos, mob.pos) <= 4 &&
+            if (mob != ch && Dungeon.level.distance(pos, mob.pos) <= 4 &&
                     (mob instanceof InfectedPatrolCaptain || mob instanceof RipperDemon)) {
                 mob.aggro(ch);
             }

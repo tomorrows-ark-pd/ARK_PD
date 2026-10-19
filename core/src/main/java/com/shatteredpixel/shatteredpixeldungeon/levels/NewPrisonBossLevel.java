@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -341,7 +342,7 @@ public class NewPrisonBossLevel extends Level {
 		addVisuals(); //this also resets existing visuals
 		traps.clear();
 
-		for (CustomTilemap t : customTiles){
+		for (CustomTilemap t : customTiles.toArray(new CustomTilemap[0])){
 			if (t instanceof FadingTraps){
 				((FadingTraps) t).remove();
 			}
@@ -560,7 +561,7 @@ public class NewPrisonBossLevel extends Level {
 		Painter.fill(this, tenguCell, 1, Terrain.EMPTY);
 		buildFlagMaps();
 
-		for (CustomTilemap vis : customTiles){
+		for (CustomTilemap vis : customTiles.toArray(new CustomTilemap[0])){
 			if (vis instanceof FadingTraps){
 				((FadingTraps) vis).remove();
 			}
@@ -579,8 +580,22 @@ public class NewPrisonBossLevel extends Level {
 		int heroPos = heroPoint.x-(tenguCell.left+1) + (heroPoint.y-(tenguCell.top+1))*7;
 		
 		boolean[] trapsPatch;
-		
+
+		//fill ramps up much faster during decisive battle, effectively 78%-90%
+		if (Dungeon.isChallenged(Challenges.DECISIVE_BATTLE)){
+			fill = 0.675f + fill/4f;
+		}
+
+		int tries = 0;
 		do {
+			tries++;
+
+			//relax fill if no valid layout is found, prevents an infinite loop
+			if (tries >= 100){
+				tries = 0;
+				fill -= 0.01f;
+			}
+
 			trapsPatch = Patch.generate(7, 7, fill, 0, false);
 			
 			PathFinder.buildDistanceMap(tenguPos, BArray.not(trapsPatch, null));

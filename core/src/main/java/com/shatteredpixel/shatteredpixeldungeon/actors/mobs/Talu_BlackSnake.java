@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.SurfaceScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FistSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -276,6 +277,10 @@ public class Talu_BlackSnake extends Mob {
                         if (ch != null&& !(ch instanceof Talu_BlackSnake)) {
                             ch.damage(Random.NormalIntRange(48, 72), this);
                         if (ch instanceof Hero) GameScene.flash(0x80FF0000);
+                        if (ch == Dungeon.hero && !ch.isAlive()) {
+                            Dungeon.fail(getClass());
+                            GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                        }
                         }}}
                 Camera.main.shake(2, 0.5f);
                 BurstPos = -1;
@@ -320,6 +325,10 @@ public class Talu_BlackSnake extends Mob {
         else if (IgniteCooldown <= 0) {
             Dungeon.hero.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
             Dungeon.hero.damage(Random.NormalIntRange(6,12), this);
+            if (!Dungeon.hero.isAlive()) {
+                Dungeon.fail(getClass());
+                GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+            }
             Buff.affect( Dungeon.hero, Burning.class).reignite( Dungeon.hero);
 
             if (phase == 5) {

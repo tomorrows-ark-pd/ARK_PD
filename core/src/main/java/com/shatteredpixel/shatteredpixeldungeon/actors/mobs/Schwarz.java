@@ -19,6 +19,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ClosureSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.HandclapSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SarkazSniperEliteSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.SchwarzSprite;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
@@ -82,6 +83,10 @@ public class Schwarz extends Mob {
             else  {
                 if (LastPos == Dungeon.hero.pos) {
                     Dungeon.hero.damage(damageRoll(), this);
+                    if (!Dungeon.hero.isAlive()) {
+                        Dungeon.fail(getClass());
+                        GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                    }
                     Dungeon.hero.sprite.burst(CharSprite.NEGATIVE, 10);
                     CellEmitter.center(Dungeon.hero.pos).burst(HandclapSprite.GooParticle.FACTORY, 60);
                     Camera.main.shake(5, 0.5f);

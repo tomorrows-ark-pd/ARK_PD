@@ -262,6 +262,10 @@ public class Tomimi extends Mob {
                 Char blocker = Actor.findChar(enemy.pos);
                 if (blocker.alignment != alignment){
                     blocker.damage( Random.NormalIntRange(22, 30), this );
+                    if (blocker == Dungeon.hero && !blocker.isAlive()) {
+                        Dungeon.fail(getClass());
+                        GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                    }
                 }
             }
         }

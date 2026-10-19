@@ -200,6 +200,10 @@ public class TheBigUglyThing extends Mob {
                     damage /= 2;
                     Target.damage(damage, this);
                 }
+                if (!Target.isAlive()) {
+                    Dungeon.fail(getClass());
+                    GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                }
 
                 Sample.INSTANCE.play(Assets.Sounds.ZAP_GUN, 1.3f);
                 CellEmitter.center(Dungeon.hero.pos).burst(BlastParticle.FACTORY, 3);

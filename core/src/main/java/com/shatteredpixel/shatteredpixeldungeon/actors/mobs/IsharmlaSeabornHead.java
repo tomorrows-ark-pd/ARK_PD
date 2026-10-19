@@ -427,7 +427,7 @@ public class IsharmlaSeabornHead extends Mob {
             super.storeInBundle(bundle);
             bundle.put(START, start);
             bundle.put(WIDTH, width);
-            bundle.put(CUR_CELLS, curCells);
+            if (curCells != null) bundle.put(CUR_CELLS, curCells);
             bundle.put(PREVIOUS_START, previousStart);
         }
 
@@ -436,7 +436,7 @@ public class IsharmlaSeabornHead extends Mob {
             super.restoreFromBundle(bundle);
             start = bundle.getInt(START);
             width = bundle.getInt(WIDTH);
-            curCells = bundle.getIntArray(CUR_CELLS);
+            if (bundle.contains(CUR_CELLS)) curCells = bundle.getIntArray(CUR_CELLS);
             previousStart = bundle.getInt(PREVIOUS_START);
         }
 
@@ -472,6 +472,10 @@ public class IsharmlaSeabornHead extends Mob {
                                 Buff.prolong(ch, Blindness.class, 3f);
                                 Buff.affect(ch, NervousImpairment.class).sum(40);
                                 ch.damage(Random.Int(25, 55), this);
+                                if (ch == Dungeon.hero && !ch.isAlive()) {
+                                    Dungeon.fail(IsharmlaSeabornHead.class);
+                                    GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(IsharmlaSeabornHead.class, "name"))));
+                                }
                             }
 
                             burned = true;
