@@ -21,8 +21,19 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs;
 
+import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Bless;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Blindness;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ChampionEnemy;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ExecutMode;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hallucination;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hex;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.LeatherArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.AssassinsBlade;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.watabou.utils.GameMath;
 
@@ -37,7 +48,25 @@ public class Stone extends Armor.Glyph {
 		float evasion = defender.defenseSkill(attacker);
 		float accuracy = attacker.attackSkill(defender);
 		testing = false;
-		
+
+		//mirrors the accuracy/evasion multipliers in Char.hit
+		if (attacker.buff(Bless.class) != null) accuracy *= 1.25f;
+		if (attacker.buff( Hex.class) != null) accuracy *= 0.8f;
+		if (Dungeon.hero.hasTalent(Talent.RESTRICTION)) accuracy *= 1f - 0.05f*Dungeon.hero.pointsInTalent(Talent.RESTRICTION);
+		if (attacker.buff(Hallucination.class) != null) accuracy *= 0.65f;
+		if (attacker.buff(Blindness.class) != null) accuracy *= 0.75f;
+		for (ChampionEnemy buff : attacker.buffs(ChampionEnemy.class)){
+			accuracy *= buff.evasionAndAccuracyFactor();
+		}
+
+		if (defender.buff(Bless.class) != null) evasion *= 1.25f;
+		if (defender.buff(ExecutMode.class) != null) evasion *= 1.3f;
+		if (defender instanceof Hero && Dungeon.hero.belongings.weapon() instanceof AssassinsBlade && Dungeon.hero.belongings.armor() instanceof LeatherArmor) evasion *= 1.1f;
+		if (defender.buff( Hex.class) != null) evasion *= 0.8f;
+		for (ChampionEnemy buff : defender.buffs(ChampionEnemy.class)){
+			evasion *= buff.evasionAndAccuracyFactor();
+		}
+
 		float hitChance;
 		if (evasion >= accuracy){
 			hitChance = (accuracy/evasion)/2f;

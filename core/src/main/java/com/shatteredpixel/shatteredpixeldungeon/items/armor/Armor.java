@@ -196,6 +196,7 @@ public class Armor extends EquipableItem {
 			}
 			GLog.i( Messages.get(Armor.class, "detach_seal") );
 			hero.sprite.operate(hero.pos);
+			updateQuickslot();
 			if (!detaching.collect()){
 				Dungeon.level.drop(detaching, hero.pos);
 			}
@@ -297,7 +298,9 @@ public class Armor extends EquipableItem {
 		}
 
 		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
-		if (Dungeon.hero.subClass == HeroSubClass.CHAOS) max /= 2;
+		//chaos only weakens the hero's own armor, not the ghost's or a statue's
+		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.CHAOS
+				&& (isEquipped(Dungeon.hero) || Dungeon.hero.belongings.contains(this))) max /= 2;
 
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
@@ -357,7 +360,7 @@ public class Armor extends EquipableItem {
 			boolean enemyNear = false;
 			PathFinder.buildDistanceMap(owner.pos, Dungeon.level.passable, 2);
 			for (Char ch : Actor.chars()){
-				if ( PathFinder.distance[ch.pos] != Integer.MAX_VALUE && owner.alignment != ch.alignment){
+				if ( PathFinder.distance[ch.pos] != Integer.MAX_VALUE && owner.alignment != ch.alignment && ch.alignment != Char.Alignment.NEUTRAL){
 					enemyNear = true;
 					break;
 				}
@@ -512,10 +515,12 @@ public class Armor extends EquipableItem {
 			info += "\n\n" + Messages.get(Armor.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed");
-		} else if (seal != null) {
-			info += "\n\n" + Messages.get(Armor.class, "seal_attached");
 		} else if (!isIdentified() && cursedKnown){
 			info += "\n\n" + Messages.get(Armor.class, "not_cursed");
+		}
+
+		if (seal != null) {
+			info += "\n\n" + Messages.get(Armor.class, "seal_attached");
 		}
 		
 		return info;
