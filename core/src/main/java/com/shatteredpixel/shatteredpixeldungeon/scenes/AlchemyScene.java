@@ -28,6 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Belongings;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
+import com.shatteredpixel.shatteredpixeldungeon.effects.particles.SparkParticle;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
@@ -68,20 +69,20 @@ import java.util.ArrayList;
 public class AlchemyScene extends PixelScene {
 	
 	private static ItemButton[] inputs = new ItemButton[3];
-	private ItemSlot output;
-	
+	private CombineButton[] combines = new CombineButton[3];
+	private OutputSlot[] outputs = new OutputSlot[3];
+
 	private Emitter smokeEmitter;
 	private Emitter bubbleEmitter;
-	
+	private Emitter sparkEmitter;
+
 	private Emitter lowerBubbles;
 	private SkinnedBlock water;
-	
-	private RenderedTextBlock energyLeft;
-	private RenderedTextBlock energyCost;
-	private RedButton energyAdd;
 
-	private RedButton btnCombine;
-	
+	private RenderedTextBlock energyLeft;
+	private ItemSprite energyIcon;
+	private IconButton energyAdd;
+
 	private static final int BTN_SIZE	= 28;
 	private static int centerW;
 
@@ -181,72 +182,29 @@ public class AlchemyScene extends PixelScene {
 			}
 		}
 		
-		btnCombine = new RedButton(""){
-			Image arrow;
-			
-			@Override
-			protected void createChildren() {
-				super.createChildren();
-				
-				arrow = Icons.get(Icons.ARROW);
-				add(arrow);
+		//one combine/output pair per matching recipe; only the first is shown when nothing matches
+		for (int i = 0; i < combines.length; i++){
+			combines[i] = new CombineButton(i);
+			combines[i].setRect(left + (pw-30)/2f, inputs[1].top()+5, 30, inputs[1].height()-10);
+			combines[i].enable(false);
+
+			outputs[i] = new OutputSlot();
+			outputs[i].setRect(left + pw - BTN_SIZE - 10, inputs[1].top(), BTN_SIZE, BTN_SIZE);
+			outputs[i].item(null);
+
+			if (i != 0){
+				combines[i].visible = false;
+				outputs[i].visible = false;
 			}
-			
-			@Override
-			protected void layout() {
-				super.layout();
-				arrow.x = x + (width - arrow.width)/2f;
-				arrow.y = y + (height - arrow.height)/2f;
-				PixelScene.align(arrow);
-			}
-			
-			@Override
-			public void enable(boolean value) {
-				super.enable(value);
-				if (value){
-					arrow.tint(1, 1, 0, 1);
-					arrow.alpha(1f);
-					bg.alpha(1f);
-				} else {
-					arrow.color(0, 0, 0);
-					arrow.alpha(0.6f);
-					bg.alpha(0.6f);
-				}
-			}
-			
-			@Override
-			protected void onClick() {
-				super.onClick();
-				combine();
-			}
-		};
-		btnCombine.enable(false);
-		btnCombine.setRect(left + (pw-30)/2f, inputs[1].top()+5, 30, inputs[1].height()-10);
-		add(btnCombine);
-		
-		output = new ItemSlot(){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (visible && item.trueName() != null){
-					AlchemyScene.this.addToFront(new WndInfoItem(item));
-				}
-			}
-		};
-		output.setRect(left + pw - BTN_SIZE - 10, inputs[1].top(), BTN_SIZE, BTN_SIZE);
-		
-		ColorBlock outputBG = new ColorBlock(output.width(), output.height(), 0x9991938C);
-		outputBG.x = output.left();
-		outputBG.y = output.top();
-		add(outputBG);
-		
-		add(output);
-		output.visible = false;
-		
+
+			add(combines[i]);
+			add(outputs[i]);
+		}
+
 		bubbleEmitter = new Emitter();
 		smokeEmitter = new Emitter();
 		bubbleEmitter.pos(0, 0, Camera.main.width, Camera.main.height);
-		smokeEmitter.pos(outputBG.x + (BTN_SIZE-16)/2f, outputBG.y + (BTN_SIZE-16)/2f, 16, 16);
+		smokeEmitter.pos(outputs[0].left() + (BTN_SIZE-16)/2f, outputs[0].top() + (BTN_SIZE-16)/2f, 16, 16);
 		bubbleEmitter.autoKill = false;
 		smokeEmitter.autoKill = false;
 		add(bubbleEmitter);
@@ -305,20 +263,27 @@ public class AlchemyScene extends PixelScene {
 		energyLeft.hardlight(0x44CCFF);
 		add(energyLeft);
 
-		energyAdd = new RedButton("+"){
+		energyIcon = new ItemSprite( toolkit != null ? ItemSpriteSheet.ARTIFACT_TOOLKIT : ItemSpriteSheet.ENERGY );
+		energyIcon.x = energyLeft.left() - energyIcon.width();
+		energyIcon.y = energyLeft.top() - (energyIcon.height() - energyLeft.height())/2;
+		align(energyIcon);
+		add(energyIcon);
+
+		energyAdd = new IconButton(Icons.get(Icons.PLUS)){
 			@Override
 			protected void onClick() {
-				super.onClick();
 				WndEnergizeItem.openItemSelector();
 			}
 		};
-		energyAdd.setRect(energyLeft.right() + 2, energyLeft.top() - (16 - energyLeft.height())/2, 16, 16);
+		energyAdd.setRect(energyLeft.right(), energyLeft.top() - (16 - energyLeft.height())/2, 16, 16);
 		align(energyAdd);
 		add(energyAdd);
-		
-		energyCost = PixelScene.renderTextBlock(6);
-		add(energyCost);
-		
+
+		sparkEmitter = new Emitter();
+		sparkEmitter.pos(energyLeft.left(), energyLeft.top(), energyLeft.width(), energyLeft.height());
+		sparkEmitter.autoKill = false;
+		add(sparkEmitter);
+
 		fadeIn();
 		
 		try {
@@ -376,63 +341,73 @@ public class AlchemyScene extends PixelScene {
 	private void updateState(){
 		
 		ArrayList<Item> ingredients = filterInput(Item.class);
-		Recipe recipe = Recipe.findRecipe(ingredients);
-		
-		if (recipe != null){
-			int cost = recipe.cost(ingredients);
-			
-			Item sample = recipe.sampleOutput(ingredients);
-			output.item(sample);
-			output.visible = (sample != null);
-			
-			energyCost.text( Messages.get(AlchemyScene.class, "cost", cost) );
-			energyCost.setPos(
-					btnCombine.left() + (btnCombine.width() - energyCost.width())/2,
-					btnCombine.top() - energyCost.height()
-			);
-			
-			energyCost.visible = (cost > 0);
-			
-			if (cost <= availableEnergy()) {
-				btnCombine.enable(true);
-				energyCost.resetColor();
-			} else {
-				btnCombine.enable(false);
-				energyCost.hardlight(0xFF0000);
+		ArrayList<Recipe> recipes = Recipe.findRecipes(ingredients);
+		int shown = Math.min(recipes.size(), combines.length);
+
+		for (int i = shown; i < combines.length; i++){
+			combines[i].enable(false);
+			outputs[i].item(null);
+			if (i != 0){
+				combines[i].visible = false;
+				outputs[i].visible = false;
 			}
-			
-		} else {
-			btnCombine.enable(false);
-			output.visible = false;
-			energyCost.visible = false;
 		}
-		
+
+		if (shown == 0){
+			combines[0].setPos(combines[0].left(), inputs[1].top()+5);
+			outputs[0].setPos(outputs[0].left(), inputs[1].top());
+			return;
+		}
+
+		//stacks the active pairs, centered on the input column
+		float gap = shown == 2 ? 6 : 2;
+		float top = inputs[0].top() + (inputs[2].bottom() - inputs[0].top() - shown*BTN_SIZE - (shown-1)*gap)/2;
+
+		for (int i = 0; i < shown; i++){
+			Recipe recipe = recipes.get(i);
+			int cost = recipe.cost(ingredients);
+
+			outputs[i].visible = true;
+			outputs[i].setPos(outputs[0].left(), top);
+			outputs[i].item(recipe.sampleOutput(ingredients));
+			top += BTN_SIZE + gap;
+
+			combines[i].visible = true;
+			combines[i].setRect(combines[0].left(), outputs[i].top()+5, 30, BTN_SIZE-10);
+			combines[i].enable(cost <= availableEnergy(), cost);
+		}
+
 	}
-	
-	private void combine(){
-		
+
+	private void combine( int slot ){
+
 		ArrayList<Item> ingredients = filterInput(Item.class);
-		Recipe recipe = Recipe.findRecipe(ingredients);
-		
+		if (ingredients.isEmpty()) return;
+
+		ArrayList<Recipe> recipes = Recipe.findRecipes(ingredients);
+		if (recipes.size() <= slot) return;
+
+		Recipe recipe = recipes.get(slot);
+
 		Item result = null;
-		
+
 		if (recipe != null){
 			int cost = recipe.cost(ingredients);
 			if (toolkit != null){
 				cost = toolkit.consumeEnergy(cost);
 			}
 			Dungeon.energy -= cost;
-			createEnergy();
+			refreshEnergy();
 
 			result = recipe.brew(ingredients);
 		}
-		
+
 		if (result != null){
 			bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
 			smokeEmitter.burst(Speck.factory( Speck.WOOL ), 10 );
 			Sample.INSTANCE.play( Assets.Sounds.PUFF );
 			
-			output.item(result);
+			int resultQuantity = result.quantity();
 			if (!result.collect()){
 				Dungeon.level.drop(result, Dungeon.hero.pos);
 			}
@@ -455,10 +430,13 @@ public class AlchemyScene extends PixelScene {
 					}
 				}
 			}
-			
-			btnCombine.enable(false);
+
+			updateState();
+			//the result may have merged into a backpack stack, so show the crafted amount instead
+			result.quantity(resultQuantity);
+			outputs[0].item(result);
 		}
-		
+
 	}
 	
 	public void populate(ArrayList<Item> toFind, Belongings inventory){
@@ -578,7 +556,126 @@ public class AlchemyScene extends PixelScene {
 		}
 	}
 	
+	private class CombineButton extends Component {
+
+		protected int slot;
+
+		protected RedButton button;
+		protected RenderedTextBlock costText;
+
+		private CombineButton( int slot ){
+			super();
+			this.slot = slot;
+		}
+
+		@Override
+		protected void createChildren() {
+			super.createChildren();
+
+			button = new RedButton(""){
+				@Override
+				protected void onClick() {
+					super.onClick();
+					combine(slot);
+				}
+			};
+			button.icon(Icons.get(Icons.ARROW));
+			add(button);
+
+			costText = PixelScene.renderTextBlock(6);
+			add(costText);
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			button.setRect(x, y, width(), height());
+
+			costText.setPos(
+					left() + (width() - costText.width())/2,
+					top() - costText.height()
+			);
+		}
+
+		public void enable( boolean enabled ){
+			enable(enabled, 0);
+		}
+
+		public void enable( boolean enabled, int cost ){
+			button.enable(enabled);
+			if (enabled) {
+				button.icon().tint(1, 1, 0, 1);
+				button.alpha(1f);
+				costText.resetColor();
+			} else {
+				button.icon().color(0, 0, 0);
+				button.alpha(0.6f);
+				costText.hardlight(0xFF0000);
+			}
+
+			costText.visible = cost > 0;
+			if (cost > 0) {
+				costText.text(Messages.get(AlchemyScene.class, "cost", cost));
+			}
+
+			layout();
+		}
+
+	}
+
+	private class OutputSlot extends Component {
+
+		protected ColorBlock bg;
+		protected ItemSlot slot;
+
+		@Override
+		protected void createChildren() {
+
+			bg = new ColorBlock(1, 1, 0x9991938C);
+			add(bg);
+
+			slot = new ItemSlot() {
+				@Override
+				protected void onClick() {
+					super.onClick();
+					if (visible && item != null && item.trueName() != null){
+						AlchemyScene.this.addToFront(new WndInfoItem(item));
+					}
+				}
+			};
+			slot.item(null);
+			add( slot );
+		}
+
+		@Override
+		protected void layout() {
+			super.layout();
+
+			bg.x = x;
+			bg.y = y;
+			bg.size(width(), height());
+
+			slot.setRect(x, y, width(), height());
+		}
+
+		public void item( Item item ) {
+			slot.item(item);
+		}
+	}
+
+	//called after energizing an item
 	public void createEnergy(){
+		refreshEnergy();
+
+		bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
+		sparkEmitter.burst(SparkParticle.FACTORY, 20);
+		Sample.INSTANCE.play( Assets.Sounds.LIGHTNING );
+
+		updateState();
+	}
+
+	private void refreshEnergy(){
 		energyLeft.text(energyText());
 		energyLeft.setPos(
 				centerW - energyLeft.width()/2,
@@ -586,10 +683,13 @@ public class AlchemyScene extends PixelScene {
 		);
 		align(energyLeft);
 
-		energyAdd.setPos(energyLeft.right() + 2, energyAdd.top());
+		energyIcon.x = energyLeft.left() - energyIcon.width();
+		align(energyIcon);
+
+		energyAdd.setPos(energyLeft.right(), energyAdd.top());
 		align(energyAdd);
 
-		updateState();
+		sparkEmitter.pos(energyLeft.left(), energyLeft.top(), energyLeft.width(), energyLeft.height());
 	}
 
 	private static String energyText(){

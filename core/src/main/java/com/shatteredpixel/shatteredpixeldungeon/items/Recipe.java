@@ -255,31 +255,23 @@ public abstract class Recipe {
             new KollamSword.Recipe()
     };
 
-    public static Recipe findRecipe(ArrayList<Item> ingredients) {
+    public static ArrayList<Recipe> findRecipes(ArrayList<Item> ingredients) {
 
-        if (ingredients.size() == 1) {
-            for (Recipe recipe : oneIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
-            }
+        ArrayList<Recipe> result = new ArrayList<>();
 
-        } else if (ingredients.size() == 2) {
-            for (Recipe recipe : twoIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
-            }
+        Recipe[] candidates;
+        if (ingredients.size() == 1)        candidates = oneIngredientRecipes;
+        else if (ingredients.size() == 2)   candidates = twoIngredientRecipes;
+        else if (ingredients.size() == 3)   candidates = threeIngredientRecipes;
+        else                                return result;
 
-        } else if (ingredients.size() == 3) {
-            for (Recipe recipe : threeIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
+        for (Recipe recipe : candidates) {
+            if (recipe.testIngredients(ingredients)) {
+                result.add(recipe);
             }
         }
 
-        return null;
+        return result;
     }
 
     public static boolean usableInRecipe(Item item) {

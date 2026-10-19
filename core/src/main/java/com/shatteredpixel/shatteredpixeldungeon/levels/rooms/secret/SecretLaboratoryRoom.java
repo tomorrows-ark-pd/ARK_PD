@@ -79,7 +79,7 @@ public class SecretLaboratoryRoom extends SecretRoom {
 		do {
 			crystalPos = level.pointToCell(random());
 		} while (level.map[crystalPos] != Terrain.EMPTY_SP || level.heaps.get( crystalPos ) != null);
-		level.drop( new EnergyCrystal( Random.NormalIntRange(20, 30) ), crystalPos );
+		level.drop( new EnergyCrystal( Random.NormalIntRange(14, 21) ), crystalPos );
 		
 		int n = Random.IntRange( 2, 3 );
 		HashMap<Class<? extends Potion>, Float> chances = new HashMap<>(potionChances);

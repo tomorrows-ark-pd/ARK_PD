@@ -39,6 +39,7 @@ public enum Icons {
 	EXIT,
 	CLOSE,
 	ARROW,
+	PLUS,
 	DISPLAY,
 	DATA,
 	AUDIO,
@@ -176,6 +177,9 @@ public enum Icons {
 			break;
 		case ARROW:
 			icon.frame( icon.texture.uvRect( 16, 16, 27, 27 ) );
+			break;
+		case PLUS:
+			icon.frame( icon.texture.uvRect( 144, 16, 155, 27 ) );
 			break;
 		case DISPLAY:
 			icon.frame( icon.texture.uvRect( 32, 16, 45, 32 ) );

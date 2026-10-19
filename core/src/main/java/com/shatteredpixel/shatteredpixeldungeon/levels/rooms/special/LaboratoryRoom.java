@@ -71,7 +71,7 @@ public class LaboratoryRoom extends SpecialRoom {
 		do {
 			crystalPos = level.pointToCell(random());
 		} while (level.map[crystalPos] != Terrain.EMPTY_SP || level.heaps.get( crystalPos ) != null);
-		level.drop( new EnergyCrystal( chapter*10 + Random.NormalIntRange(0, 10) ), crystalPos );
+		level.drop( new EnergyCrystal( chapter*7 + Random.NormalIntRange(0, 7) ), crystalPos );
 		
 		int n = Random.NormalIntRange( 1, 3 );
 		for (int i=0; i < n; i++) {
