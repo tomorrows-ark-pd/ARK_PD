@@ -26,7 +26,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.AnnihilationGear;
-import com.shatteredpixel.shatteredpixeldungeon.items.ArmorKit;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArmorUpKit;
 import com.shatteredpixel.shatteredpixeldungeon.items.Bonk;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
@@ -397,7 +396,7 @@ public enum Catalog {
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, SpiritBow.class, VelvetPouch.class,
 				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class,
 				FoodBag.class, Amulet.class,
-				ArmorKit.class, ArmorUpKit.class, StaffKit.class);
+				ArmorUpKit.class, StaffKit.class);
 
 		SKILLBOOK.addItems(Generator.Category.SKL_T1.classes);
 		SKILLBOOK.addItems(Generator.Category.SKL_T2.classes);

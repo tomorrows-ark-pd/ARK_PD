@@ -683,6 +683,7 @@ public class Item implements Bundlable {
                                         }
                                     }
                                     if (curUser.subClass == HeroSubClass.BERSERKER
+                                            && enemy.alignment == Char.Alignment.ENEMY
                                             && !(Item.this instanceof MissileWeapon)
                                             && curUser.buff(RageThrowCooldown.class) == null) {
                                         Sample.INSTANCE.play(Assets.Sounds.HIT);

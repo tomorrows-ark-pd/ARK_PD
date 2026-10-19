@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit;
@@ -276,7 +277,13 @@ public abstract class Recipe {
 
     public static boolean usableInRecipe(Item item) {
         if ((item instanceof  NormalMagazine)) return true;
-        return !item.isEquipped(Dungeon.hero);
+        if (item.isEquipped(Dungeon.hero)) return false;
+        //equipment and wands must be known uncursed, other items just uncursed (upstream rule)
+        if (item instanceof EquipableItem || item instanceof Wand) {
+            return item.cursedKnown && !item.cursed;
+        } else {
+            return !item.cursed;
+        }
     }
 }
 
