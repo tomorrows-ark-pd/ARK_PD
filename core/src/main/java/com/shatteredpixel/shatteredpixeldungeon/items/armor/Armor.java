@@ -288,19 +288,26 @@ public class Armor extends EquipableItem {
 		return hero != null && hero.belongings.armor() == this;
 	}
 
+	//DR multiplier for the hero wearing this armor; chaos only weakens the hero's own armor
+	public float chaosMultiplier(){
+		return Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.CHAOS ? 0.5f : 1f;
+	}
+
 	public final int DRMax(){
 		return DRMax(buffedLvl());
 	}
 
 	public int DRMax(int lvl){
+		return DRMax(lvl, 1f);
+	}
+
+	//multiplier scales the armor's base DR, not the NO_ARMOR value
+	public int DRMax(int lvl, float multiplier){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
 			return 1 + tier + lvl + augment.defenseFactor(lvl);
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
-		//chaos only weakens the hero's own armor, not the ghost's or a statue's
-		if (Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.CHAOS
-				&& (isEquipped(Dungeon.hero) || Dungeon.hero.belongings.contains(this))) max /= 2;
+		int max = (int)((tier * (2 + lvl) + augment.defenseFactor(lvl)) * multiplier);
 
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
@@ -314,11 +321,15 @@ public class Armor extends EquipableItem {
 	}
 
 	public int DRMin(int lvl){
+		return DRMin(lvl, 1f);
+	}
+
+	public int DRMin(int lvl, float multiplier){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
 			return 0;
 		}
 
-		int max = DRMax(lvl);
+		int max = DRMax(lvl, multiplier);
 		if (lvl >= max){
 			return (lvl - max);
 		} else {
@@ -481,15 +492,18 @@ public class Armor extends EquipableItem {
 	@Override
 	public String info() {
 		String info = desc();
-		
+
+		DriedRose rose = Dungeon.hero.belongings.getItem(DriedRose.class);
+		float multi = (rose != null && rose.ghostArmor() == this) ? 1f : chaosMultiplier();
+
 		if (levelKnown) {
-			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", DRMin(), DRMax(), STRReq());
+			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", DRMin(buffedLvl(), multi), DRMax(buffedLvl(), multi), STRReq());
 			
 			if (STRReq() > Dungeon.hero.STR()) {
 				info += " " + Messages.get(Armor.class, "too_heavy");
 			}
 		} else {
-			info += "\n\n" + Messages.get(Armor.class, "avg_absorb", DRMin(0), DRMax(0), STRReq(0));
+			info += "\n\n" + Messages.get(Armor.class, "avg_absorb", DRMin(0, multi), DRMax(0, multi), STRReq(0));
 
 			if (STRReq(0) > Dungeon.hero.STR()) {
 				info += " " + Messages.get(Armor.class, "probably_too_heavy");

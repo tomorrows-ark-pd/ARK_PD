@@ -93,7 +93,7 @@ public class ArmoredStatue extends Statue {
 	@Override
 	public void damage(int dmg, Object src) {
 		//TODO improve this when I have proper damage source logic
-		if (armor != null && armor.hasGlyph(AntiMagic.class, this)
+		if (armor != null && src != null && armor.hasGlyph(AntiMagic.class, this)
 				&& AntiMagic.RESISTS.contains(src.getClass())){
 			dmg -= AntiMagic.drRoll(armor.buffedLvl());
 		}

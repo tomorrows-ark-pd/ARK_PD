@@ -446,6 +446,10 @@ public class AlchemyScene extends PixelScene {
 		for (Item finding : toFind){
 			int needed = finding.quantity();
 			ArrayList<Item> found = inventory.getAllSimilar(finding);
+			//same restrictions as manual selection, e.g. no cursed equipment
+			for (Item i : found.toArray(new Item[0])){
+				if (!Recipe.usableInRecipe(i)) found.remove(i);
+			}
 			while (!found.isEmpty() && needed > 0){
 				Item detached;
 				if (finding instanceof Dart) {

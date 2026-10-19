@@ -385,7 +385,7 @@ public class DM300 extends Mob {
         if (DamageUP < 0) DamageUP = 0;
 
         //uses pos, as vertigo can move DM-300 somewhere other than step
-        if (Dungeon.level.map[pos] == Terrain.INACTIVE_TRAP && state == HUNTING) {
+        if (!flying && Dungeon.level.map[pos] == Terrain.INACTIVE_TRAP && state == HUNTING) {
 
             //don't gain energy from cells that are energized
             if (NewCavesBossLevel.PylonEnergy.volumeAt(pos, NewCavesBossLevel.PylonEnergy.class) > 0) {
@@ -500,7 +500,7 @@ public class DM300 extends Mob {
                 pos++;
             }
         }
-        Buff.append(this, FallingRockBuff.class, GameMath.gate(TICK, target.cooldown(), 3 * TICK)).setRockPositions(rockCells);
+        Buff.append(this, FallingRockBuff.class, GameMath.gate(TICK, (int)Math.ceil(target.cooldown()), 3 * TICK)).setRockPositions(rockCells);
 
 
     }

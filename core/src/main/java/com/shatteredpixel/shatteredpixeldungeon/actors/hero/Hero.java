@@ -150,6 +150,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK3.TrueSilverSlash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK3.YourWish;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.Skill;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SkillBook;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
@@ -688,7 +689,9 @@ public class Hero extends Char {
         int dr = 0;
 
         if (belongings.armor() != null) {
-            int armDr = Random.NormalIntRange(belongings.armor().DRMin(), belongings.armor().DRMax());
+            Armor armor = belongings.armor();
+            float multi = armor.chaosMultiplier();
+            int armDr = Random.NormalIntRange(armor.DRMin(armor.buffedLvl(), multi), armor.DRMax(armor.buffedLvl(), multi));
             if (STR() < belongings.armor().STRReq()) {
                 armDr -= 2 * (belongings.armor().STRReq() - STR());
             }
