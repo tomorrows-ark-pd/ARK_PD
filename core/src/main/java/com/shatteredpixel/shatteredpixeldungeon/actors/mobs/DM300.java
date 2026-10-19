@@ -96,7 +96,7 @@ import com.watabou.utils.Rect;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NewDM300 extends Mob {
+public class DM300 extends Mob {
 
     {
         spriteClass = MudrockSprite.class;
@@ -111,7 +111,7 @@ public class NewDM300 extends Mob {
         properties.add(Property.LARGE);
     }
 
-    public NewDM300()
+    public DM300()
     {
         super();
 
@@ -357,7 +357,7 @@ public class NewDM300 extends Mob {
     public int attackProc(Char enemy, int damage) {
         if (Finalcharged) DamageUP += 7;
         DamageUP += 4;
-        sprite.showStatus(CharSprite.NEUTRAL, Messages.get(NewDM300.class, "damageup"));
+        sprite.showStatus(CharSprite.NEUTRAL, Messages.get(DM300.class, "damageup"));
         return super.attackProc(enemy, damage);
     }
 
@@ -561,7 +561,7 @@ public class NewDM300 extends Mob {
 
     public void lastcharge()
     {
-        sprite.showStatus(CharSprite.POSITIVE, Messages.get(NewDM300.class, "final"));
+        sprite.showStatus(CharSprite.POSITIVE, Messages.get(DM300.class, "final"));
         ((MudrockSprite) sprite).updateChargeState(false, false, true);
         chargedSkill = false;
         Finalcharged = true;
@@ -753,7 +753,7 @@ public class NewDM300 extends Mob {
                 }
 
                 Char ch = Actor.findChar(i);
-                if (ch != null && !(ch instanceof NewDM300)) {
+                if (ch != null && !(ch instanceof DM300)) {
                     Buff.prolong(ch, Paralysis.class, 3);
                 }
             }

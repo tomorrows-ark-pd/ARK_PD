@@ -218,13 +218,11 @@ public enum Bestiary {
                 Sea_Octo.class, SeaLeef.class, NetherseaBrandguider.class);
 
         BOSSES.addEntities(Goo.class,
-                NewTengu.class,
-                Pylon.class, NewDM300.class,
+                Tengu.class,
+                Pylon.class, DM300.class,
                 DwarfKing.class,
-                Yog.Larva.class,
                 YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class,
                 YogFist.RustedFist.class, YogFist.BrightFist.class, YogFist.DarkFist.class,
-                Yog.class,
                 SiestaBoss.class, SeaBoss1.class,
                 //mod minibosses (miniboss/ subpackage)
                 Faust.class, Shadow.class, MagicGolem.class, Mon3tr.class,
@@ -343,10 +341,6 @@ public enum Bestiary {
         classConversions.put(Tomimi.TomimiWarrior.class, TiacauhWarrior.class);
         classConversions.put(Tomimi.TomimiLancer.class, TiacauhLancer.class);
         classConversions.put(Tomimi.TomimiFanatic.class, TiacauhFanatic.class);
-
-        //Yog inner-class fists (legacy classes spawned during the Yog fight)
-        classConversions.put(Yog.BurningFist.class, YogFist.BurningFist.class);
-        classConversions.put(Yog.RottingFist.class, YogFist.RottingFist.class);
 
         //summons count under the regular mob they reskin, never the boss (matches upstream DKGhoul->Ghoul etc.)
         //Talulah summons

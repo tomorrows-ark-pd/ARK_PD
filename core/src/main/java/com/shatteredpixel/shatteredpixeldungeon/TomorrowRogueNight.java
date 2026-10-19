@@ -44,7 +44,7 @@ public class TomorrowRogueNight extends Game {
     public static final int v0_5_2b = 678;
     public static final int v0_5_3 = 713;
     public static final int v0_5_4 = 742;
-    public static final int v0_5_5 = 750;
+    public static final int v0_5_5 = 751;
 
     public TomorrowRogueNight(PlatformSupport platform) {
         super(sceneClass == null ? WelcomeScene.class : sceneClass, platform);
@@ -62,6 +62,35 @@ public class TomorrowRogueNight extends Game {
         com.watabou.utils.Bundle.addAlias(
                 com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Elemental.NewbornFireElemental.class,
                 "com.shatteredpixel.shatteredpixeldungeon.actors.mobs.NewbornElemental");
+
+        //v0.5.5: old Yog removed; its stored Bestiary entries resolve to Mob (not listed) and are skipped
+        com.watabou.utils.Bundle.addAlias(
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob.class,
+                "com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Yog");
+        com.watabou.utils.Bundle.addAlias(
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob.class,
+                "com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Yog$Larva");
+
+        //v0.5.5: NewTengu -> Tengu, NewDM300 -> DM300 (matches upstream v0.9.3 names)
+        String mobs = "com.shatteredpixel.shatteredpixeldungeon.actors.mobs.";
+        Class<?>[] renamedBosses = {
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.BombAbility.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.BombAbility.BombItem.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.FireAbility.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.FireAbility.FireBlob.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.ShockerAbility.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.ShockerAbility.ShockerBlob.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.ShockerAbility.ShockerItem.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.WMine.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu.WMine.BombItem.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM300.class,
+                com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM300.FallingRockBuff.class
+        };
+        for (Class<?> cl : renamedBosses) {
+            String oldName = cl.getName().replace(mobs + "Tengu", mobs + "NewTengu").replace(mobs + "DM300", mobs + "NewDM300");
+            com.watabou.utils.Bundle.addAlias(cl, oldName);
+        }
     }
 
     @Override

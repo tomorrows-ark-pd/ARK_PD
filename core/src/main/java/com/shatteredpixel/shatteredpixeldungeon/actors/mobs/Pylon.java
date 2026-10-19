@@ -117,7 +117,7 @@ public class Pylon extends Mob {
 	}
 
 	private void shockChar( Char ch ){
-		if (ch != null && !(ch instanceof NewDM300)){
+		if (ch != null && !(ch instanceof DM300)){
 			ch.sprite.flash();
 			ch.damage(Random.NormalIntRange(10, 20), new Electricity());
 			if (Dungeon.isChallenged(Challenges.DECISIVE_BATTLE)) {
@@ -126,7 +126,7 @@ public class Pylon extends Mob {
 			}
 
 			if (ch == Dungeon.hero && !ch.isAlive()){
-				Dungeon.fail(NewDM300.class);
+				Dungeon.fail(DM300.class);
 				GLog.n( Messages.get(Electricity.class, "ondeath") );
 			}
 		}
