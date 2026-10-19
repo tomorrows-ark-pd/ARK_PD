@@ -1796,7 +1796,7 @@ public class Hero extends Char {
             }
 
             if (hasTalent(Talent.STABILIZE)) {
-                if (HP / HT <= 0.15f + pointsInTalent(Talent.STABILIZE) * 0.05f) {
+                if ((float) HP / HT <= 0.15f + pointsInTalent(Talent.STABILIZE) * 0.05f) {
                     bounsdamage = 1f;
                 }
             }

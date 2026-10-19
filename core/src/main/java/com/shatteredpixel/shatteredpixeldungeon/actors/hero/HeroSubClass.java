@@ -140,6 +140,13 @@ public enum HeroSubClass {
 
 			case WAR:
 				return new Image(Assets.Interfaces.BUFFS_LARGE, 192, 80, 16, 16);
+
+			//no subclass art yet, class portrait as stand-in
+			case WILD:
+				return HeroClass.ROGUE.icon();
+			case SWORDMASTER:
+			case SPSHOOTER:
+				return HeroClass.CHEN.icon();
 		}
 	}
 	
