@@ -62,9 +62,9 @@ public class SiestaBoss extends Mob {
     private SiestaBoss.BossAgent Agent2;
     private Schwarz mySchwarz;
 
-    private int Agent1Id;
-    private int Agent2Id;
-    private int SchwarzId;
+    private int Agent1Id = -1;
+    private int Agent2Id = -1;
+    private int SchwarzId = -1;
 
     @Override
     protected Char chooseEnemy() {
@@ -82,25 +82,21 @@ public class SiestaBoss extends Mob {
             if (Dungeon.hero.viewDistance >= Dungeon.level.distance(pos, Dungeon.hero.pos)) {
                 Dungeon.observe();
             }
-            if (Dungeon.level.heroFOV[pos]) {
-                Agent1Id = -1;
-                Agent2Id = -1;
-                SchwarzId = -1;
-                notice();
-            }
-        }
-
-        if (phase == 0){
-            mySchwarz = new Schwarz();
-            SchwarzId = mySchwarz.id();
-            GameScene.add( mySchwarz );
 
             damage(1,this);
             spend(TICK);
-            phase++;
-            return true;}
+            return true;
+        }
 
         return super.act();
+    }
+
+    // runs on the first act, or earlier if the hero damages the boss before it acts
+    private void startFight() {
+        mySchwarz = new Schwarz();
+        SchwarzId = mySchwarz.id();
+        GameScene.add( mySchwarz );
+        phase = 1;
     }
 
     @Override
@@ -111,6 +107,11 @@ public class SiestaBoss extends Mob {
     @Override
     public void damage(int dmg, Object src) {
         int hpBracket = 200;
+
+        if (phase == 0) {
+            notice();
+            startFight();
+        }
 
         int beforeHitHP = HP;
         super.damage(dmg, src);
@@ -287,8 +288,10 @@ public class SiestaBoss extends Mob {
         if (Sch instanceof Schwarz){
             mySchwarz = (Schwarz) Sch;}
 
+        if (mySchwarz != null && mySchwarz.isAlive()) {
             mySchwarz.pos = SwPos;
             mySchwarz.sprite.move(pos,SwPos);
+        }
 
 
 
