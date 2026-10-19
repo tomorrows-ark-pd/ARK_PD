@@ -1,6 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK1;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.watabou.noosa.Camera;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -51,8 +52,6 @@ public class ChainHook extends Skill {
                 } else {
                     chainLocation( chain, curUser );
                 }
-                throwSound();
-                Sample.INSTANCE.play( Assets.Sounds.CHAINS );
             } Buff.affect(curUser, Stamina.class, 3f);
 
         }
@@ -90,6 +89,8 @@ public class ChainHook extends Skill {
         final int pulledPos = bestPos;
 
         hero.busy();
+        throwSound();
+        Sample.INSTANCE.play( Assets.Sounds.CHAINS );
         hero.sprite.parent.add(new Chains(hero.sprite.center(), enemy.sprite.center(), new Callback() {
             public void call() {
                 Actor.add(new Pushing(enemy, enemy.pos, pulledPos, new Callback() {
@@ -114,13 +115,15 @@ public class ChainHook extends Skill {
 
         //don't pull if rooted
         if (hero.rooted){
+            Camera.main.shake( 1, 1f );
             GLog.w( Messages.get(ChainHook.class, "fail") );
             Buff.affect(curUser, Stamina.class, 6f);
             return;
         }
 
         //don't pull if the collision spot is in a wall
-        if (Dungeon.level.solid[chain.collisionPos]){
+        if (Dungeon.level.solid[chain.collisionPos]
+            || !(Dungeon.level.passable[chain.collisionPos] || Dungeon.level.avoid[chain.collisionPos])){
             GLog.i( Messages.get(ChainHook.class, "fail"));
             Buff.affect(curUser, Stamina.class, 6f);
             return;
@@ -143,6 +146,8 @@ public class ChainHook extends Skill {
         final int newHeroPos = chain.collisionPos;
 
         hero.busy();
+        throwSound();
+        Sample.INSTANCE.play( Assets.Sounds.CHAINS );
         hero.sprite.parent.add(new Chains(hero.sprite.center(), DungeonTilemap.raisedTileCenterToWorld(newHeroPos), new Callback() {
             public void call() {
                 Actor.add(new Pushing(hero, hero.pos, newHeroPos, new Callback() {

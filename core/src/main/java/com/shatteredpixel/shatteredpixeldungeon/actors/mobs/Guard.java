@@ -100,7 +100,7 @@ public class Guard extends Mob {
 					yell(Messages.get(this, "scorpion"));
 					new Item().throwSound();
 					Sample.INSTANCE.play(Assets.Sounds.CHAINS);
-					sprite.parent.add(new Chains(sprite.center(), enemy.sprite.center(), new Callback() {
+					sprite.parent.add(new Chains(sprite.center(), enemy.sprite.destinationCenter(), new Callback() {
 						public void call() {
 							Actor.addDelayed(new Pushing(enemy, enemy.pos, newPosFinal, new Callback() {
 								public void call() {
@@ -121,6 +121,7 @@ public class Guard extends Mob {
 
 	private void pullEnemy( Char enemy, int pullPos ){
 		enemy.pos = pullPos;
+		enemy.sprite.place(pullPos);
 		Dungeon.level.occupyCell(enemy);
 		if (Dungeon.isChallenged(Challenges.TACTICAL_UPGRADE)) Buff.affect(enemy, Roots.class, 3f);
 		else Cripple.prolong(enemy, Cripple.class, 4f);
@@ -128,6 +129,8 @@ public class Guard extends Mob {
 			Dungeon.hero.interrupt();
 			Dungeon.observe();
 			GameScene.updateFog();
+		} else {
+			enemy.sprite.visible = Dungeon.level.heroFOV[pullPos];
 		}
 	}
 
