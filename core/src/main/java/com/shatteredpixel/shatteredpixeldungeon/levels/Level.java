@@ -1378,7 +1378,7 @@ public abstract class Level implements Bundlable {
             }
 
             for (RevealedArea a : c.buffs(RevealedArea.class)) {
-                if (Dungeon.depth != a.depth) continue;
+                if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;
                 for (int i : PathFinder.NEIGHBOURS9) heroMindFov[a.pos + i] = true;
             }
 

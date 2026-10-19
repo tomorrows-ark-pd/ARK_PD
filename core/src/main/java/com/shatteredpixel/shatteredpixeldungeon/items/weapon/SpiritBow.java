@@ -423,6 +423,7 @@ public class SpiritBow extends Weapon {
 							}
 						}
 						a.depth = Dungeon.depth;
+						a.branch = Dungeon.branch;
 						a.pos = shotPos;
 						Buff.affect(user, Talent.SeerShotCooldown.class, 80 - (user.pointsInTalent(Talent.SEER_SHOT) * 20));
 						Camera.main.shake(2, 0.5f);

@@ -1097,7 +1097,7 @@ public class Dungeon {
         }
 
         for (RevealedArea a : hero.buffs(RevealedArea.class)) {
-            if (Dungeon.depth != a.depth) continue;
+            if (Dungeon.depth != a.depth || Dungeon.branch != a.branch) continue;
             BArray.or(level.visited, level.heroFOV, a.pos - 1 - level.width(), 3, level.visited);
             BArray.or(level.visited, level.heroFOV, a.pos - 1, 3, level.visited);
             BArray.or(level.visited, level.heroFOV, a.pos - 1 + level.width(), 3, level.visited);

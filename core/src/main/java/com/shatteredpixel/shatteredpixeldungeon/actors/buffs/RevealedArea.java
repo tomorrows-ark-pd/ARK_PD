@@ -35,7 +35,7 @@ public class RevealedArea extends FlavourBuff{
 		type = Buff.buffType.POSITIVE;
 	}
 
-	public int pos, depth;
+	public int pos, depth, branch;
 
 	@Override
 	public void detach() {
@@ -71,12 +71,14 @@ public class RevealedArea extends FlavourBuff{
 
 	private static final String DEPTH = "depth";
 	private static final String POS = "pos";
+	private static final String BRANCH = "branch";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(DEPTH, depth);
 		bundle.put(POS, pos);
+		bundle.put(BRANCH, branch);
 	}
 
 	@Override
@@ -84,5 +86,6 @@ public class RevealedArea extends FlavourBuff{
 		super.restoreFromBundle(bundle);
 		depth = bundle.getInt(DEPTH);
 		pos = bundle.getInt(POS);
+		branch = bundle.getInt(BRANCH);
 	}
 }
