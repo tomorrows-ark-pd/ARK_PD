@@ -179,26 +179,29 @@ public class SpiritBow extends Weapon {
 	
 	@Override
 	public int min(int lvl) {
-		return 1 + Dungeon.hero.lvl/5
+		int dmg = 1 + Dungeon.hero.lvl/5
 				+ RingOfSharpshooting.levelDamageBonus(Dungeon.hero)
 				+ (curseInfusionBonus ? 1 : 0);
+		return Math.max(0, dmg);
 	}
 	
 	@Override
 	public int max(int lvl) {
+		int dmg;
 		if (Dungeon.hero.buff(ReflowBuff.class) != null) {
-			return 6 + (int)(Dungeon.hero.lvl/2.5f)
+			dmg = 6 + (int)(Dungeon.hero.lvl/2.5f)
 					+ 2*RingOfSharpshooting.levelDamageBonus(Dungeon.hero)
 					+ (curseInfusionBonus ? 2 : 0)
 			        + Dungeon.hero.lvl /2 + Dungeon.hero.STR /4
 					+ Dungeon.hero.pointsInTalent(Talent.IMPROVED_CROSSBOW) * 2
 					+ EatSeed / 9;
 		}
-		else return 6 + (int)(Dungeon.hero.lvl/2.5f)
+		else dmg = 6 + (int)(Dungeon.hero.lvl/2.5f)
 				+ 2*RingOfSharpshooting.levelDamageBonus(Dungeon.hero)
 				+ (curseInfusionBonus ? 2 : 0)
 				+ Dungeon.hero.pointsInTalent(Talent.IMPROVED_CROSSBOW) * 2
 				+ EatSeed / 9;
+		return Math.max(0, dmg);
 	}
 
 	@Override
@@ -364,7 +367,7 @@ public class SpiritBow extends Weapon {
 		
 		@Override
 		public int STRReq(int lvl) {
-			return SpiritBow.this.STRReq(lvl);
+			return SpiritBow.this.STRReq();
 		}
 
 		@Override

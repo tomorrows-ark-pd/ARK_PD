@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.TippedDart;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Bundle;
@@ -64,6 +66,12 @@ public class PinCushion extends Buff {
 		for (Item item : items){
 			if (item.isSimilar(projectile)){
 				item.merge(projectile);
+				if (TippedDart.lostDarts > 0) {
+					Dart d = new Dart();
+					d.quantity(TippedDart.lostDarts);
+					TippedDart.lostDarts = 0;
+					stick(d);
+				}
 				return;
 			}
 		}
