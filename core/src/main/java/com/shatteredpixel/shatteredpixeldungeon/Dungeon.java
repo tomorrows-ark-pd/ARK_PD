@@ -39,7 +39,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Dario;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
-import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.DropTable;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -91,6 +90,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -785,7 +785,7 @@ public class Dungeon {
     }
 
     public static void saveAll() throws IOException {
-        if (hero != null && hero.isAlive()) {
+        if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 
             Actor.fixTime();
             updateLevelExplored();
@@ -989,7 +989,7 @@ public class Dungeon {
     }
 
     public static void fail(Class cause) {
-        if (hero.belongings.getItem(Ankh.class) == null) {
+        if (WndResurrect.instance == null) {
             updateLevelExplored();
             Statistics.gameWon = false;
             Rankings.INSTANCE.submit(false, cause);

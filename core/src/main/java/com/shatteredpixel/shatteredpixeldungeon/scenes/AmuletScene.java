@@ -47,6 +47,9 @@ public class AmuletScene extends PixelScene {
 	
 	private Image amulet;
 
+	private RedButton btnExit;
+	private RedButton btnStay;
+
     {
         inGameScene = true;
     }
@@ -65,22 +68,26 @@ public class AmuletScene extends PixelScene {
 		amulet = new Image( Assets.Sprites.AMULET );
 		add( amulet );
 		
-		RedButton btnExit = new RedButton( Messages.get(this, "exit") ) {
+		btnExit = new RedButton( Messages.get(this, "exit") ) {
 			@Override
 			protected void onClick() {
 				AmuletQuestLine.complete();
 				Dungeon.win( Amulet.class );
 				Dungeon.deleteGame( GamesInProgress.curSlot, true );
+				btnExit.enable(false);
+				btnStay.enable(false);
 				Game.switchScene( RankingsScene.class );
 			}
 		};
 		btnExit.setSize( WIDTH, BTN_HEIGHT );
 		add( btnExit );
 		
-		RedButton btnStay = new RedButton( Messages.get(this, "stay") ) {
+		btnStay = new RedButton( Messages.get(this, "stay") ) {
 			@Override
 			protected void onClick() {
 				onBackPressed();
+				btnExit.enable(false);
+				btnStay.enable(false);
 			}
 		};
 		btnStay.setSize( WIDTH, BTN_HEIGHT );
@@ -118,8 +125,10 @@ public class AmuletScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-		Game.switchScene( InterlevelScene.class );
+		if (btnExit.isActive()) {
+			InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+			Game.switchScene( InterlevelScene.class );
+		}
 	}
 	
 	private float timer = 0;

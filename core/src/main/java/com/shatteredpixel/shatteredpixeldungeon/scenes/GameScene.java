@@ -25,6 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
@@ -45,6 +46,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
 import com.shatteredpixel.shatteredpixeldungeon.effects.FloatingText;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Ripple;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
+import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
@@ -100,6 +102,7 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag.Mode;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoCell;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
@@ -121,6 +124,7 @@ import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
+import com.watabou.utils.Callback;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.PlatformSupport;
 import com.watabou.utils.Random;
@@ -420,11 +424,22 @@ public class GameScene extends PixelScene {
 
         switch (InterlevelScene.mode) {
             case RESURRECT:
-                ScrollOfTeleportation.appear(Dungeon.hero, Dungeon.level.entrance());
+                Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+                ScrollOfTeleportation.appearVFX(Dungeon.hero);
                 new Flare(8, 32).color(0xFFFF66, true).show(hero, 2f);
                 break;
             case RETURN:
-                ScrollOfTeleportation.appear(Dungeon.hero, Dungeon.hero.pos);
+                if (Dungeon.level.pit[Dungeon.hero.pos] && !Dungeon.hero.flying) {
+                    //delay this so falling into the chasm processes properly
+                    TomorrowRogueNight.runOnRenderThread(new Callback() {
+                        @Override
+                        public void call() {
+                            ScrollOfTeleportation.appearVFX(Dungeon.hero);
+                        }
+                    });
+                } else {
+                    ScrollOfTeleportation.appearVFX(Dungeon.hero);
+                }
                 break;
             case DESCEND:
                 switch (Dungeon.depth) {
@@ -624,6 +639,22 @@ public class GameScene extends PixelScene {
 
         fadeIn();
 
+        //re-show WndResurrect if needed
+        if (!Dungeon.hero.isAlive()) {
+            //check if hero has an unblessed ankh
+            Ankh ankh = null;
+            for (Ankh i : Dungeon.hero.belongings.getAllItems(Ankh.class)) {
+                if (!i.isBlessed()) {
+                    ankh = i;
+                }
+            }
+            if (ankh != null && GamesInProgress.gameExists(GamesInProgress.curSlot)) {
+                add(new WndResurrect(ankh));
+            } else {
+                gameOver();
+            }
+        }
+
     }
 
     public void destroy() {
@@ -684,6 +715,10 @@ public class GameScene extends PixelScene {
     // We queue any removed element destruction, rather than destroying them in the actor thread.
     private ArrayList<Gizmo> toDestroy = new ArrayList<>();
 
+    //the actor thread processes at a maximum of 60 times a second
+    //this caps the speed of resting for higher refresh rate displays
+    private float notifyDelay = 1 / 60f;
+
     @Override
     public synchronized void update() {
         if (Dungeon.hero == null || scene == null) {
@@ -691,6 +726,8 @@ public class GameScene extends PixelScene {
         }
 
         super.update();
+
+        if (notifyDelay > 0) notifyDelay -= Game.elapsed;
 
         if (updateItemDisplays) {
             updateItemDisplays = false;
@@ -717,7 +754,8 @@ public class GameScene extends PixelScene {
                 Thread.currentThread().setName("SHPD Render Thread");
                 Actor.keepActorThreadAlive = true;
                 actorThread.start();
-            } else {
+            } else if (notifyDelay <= 0f) {
+                notifyDelay += 1 / 60f;
                 synchronized (actorThread) {
                     actorThread.notify();
                 }
@@ -1116,7 +1154,7 @@ public class GameScene extends PixelScene {
 
     public static void afterObserve() {
         if (scene != null) {
-            for (Mob mob : Dungeon.level.mobs) {
+            for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
                 if (mob.sprite != null)
                     mob.sprite.visible = Dungeon.level.heroFOV[mob.pos];
             }
@@ -1128,15 +1166,27 @@ public class GameScene extends PixelScene {
     }
 
     public static void flash(int color, boolean lightmode) {
-        //greater than 0 to account for negative values (which have the first bit set to 1)
-        if (color > 0 && color < 0x01000000) {
-            scene.fadeIn(0xFF000000 | color, lightmode);
-        } else {
-            scene.fadeIn(color, lightmode);
+        if (scene != null) {
+            //don't want to do this on the actor thread
+            TomorrowRogueNight.runOnRenderThread(new Callback() {
+                @Override
+                public void call() {
+                    //greater than 0 to account for negative values (which have the first bit set to 1)
+                    if (scene != null) {
+                        if (color > 0 && color < 0x01000000) {
+                            scene.fadeIn(0xFF000000 | color, lightmode);
+                        } else {
+                            scene.fadeIn(color, lightmode);
+                        }
+                    }
+                }
+            });
         }
     }
 
     public static void gameOver() {
+        if (scene == null) return;
+
         Banner gameOver = new Banner(BannerSprites.get(BannerSprites.Type.GAME_OVER));
         gameOver.show(0x000000, 1f);
         scene.showBanner(gameOver);

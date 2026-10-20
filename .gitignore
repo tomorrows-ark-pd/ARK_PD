@@ -101,3 +101,5 @@ fabric.properties
 /.claude/
 CLAUDE.md
 /.gradle-home
+/tools
+/docs
