@@ -97,7 +97,7 @@ public class Burning extends Buff implements Hero.Doom {
 		
 		else if (target.isAlive() && !target.isImmune(getClass())) {
 			
-			int damage = Random.NormalIntRange( 1, 3 + Dungeon.depth/4 );
+			int damage = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
 			Buff.detach( target, Chill.class);
 
 			if (target instanceof Originiutant) damage = (target.HP/10) + 10;

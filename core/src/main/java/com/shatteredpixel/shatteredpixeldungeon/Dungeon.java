@@ -515,31 +515,23 @@ public class Dungeon {
         return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25 || depth == 35 || depth == 40;
     }
 
-    // TODO: re-enable for ascension
     //value used for scaling of damage values and other effects.
     //is usually the dungeon depth, but can be set to 26 when ascending
-//    public static int scalingDepth(){
-//        if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null){
-//            return 26;
-//        } else {
-//            return depth;
-//        }
-//    }
-//
-//    public static boolean interfloorTeleportAllowed(){
-//        if (Dungeon.level.locked
-//                || Dungeon.level instanceof MiningLevel
-//                || (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
-//            return false;
-//        }
-//        return true;
-//    }
+    //Rhodes (depth 0) counts as depth 1
+    public static int scalingDepth() {
+        return Math.max(1, depth);
+    }
+
+    //upstream also blocks with the Amulet and in mining/vault levels, not ported yet
+    public static boolean interfloorTeleportAllowed() {
+        return !(Dungeon.level.locked || bossLevel() || isInRhodes() || depth == 31);
+    }
 
     public static void switchLevel(final Level level, int pos) {
 
         if (pos == -2) {
             pos = level.exit();
-        } else if (pos < 0 || pos >= level.length() || (!level.passable[pos] && !level.avoid[pos])) {
+        } else if (pos < 0 || pos >= level.length() || level.invalidHeroPos(pos)) {
             pos = level.entrance();
         }
 

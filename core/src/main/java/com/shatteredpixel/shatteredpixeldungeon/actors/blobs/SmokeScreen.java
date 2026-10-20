@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
-import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 public class SmokeScreen extends Blob {
@@ -40,7 +39,9 @@ public class SmokeScreen extends Blob {
 		for (int i = area.left; i < area.right; i++){
 			for (int j = area.top; j < area.bottom; j++){
 				cell = i + j*l.width();
-				l.losBlocking[cell] = off[cell] > 0 || (Terrain.flags[l.map[cell]] & Terrain.LOS_BLOCKING) != 0;
+				if ((off[cell] > 0) != (cur[cell] > 0)){
+					cellsToFlagUpdate.add(cell);
+				}
 			}
 		}
 	}
@@ -52,10 +53,16 @@ public class SmokeScreen extends Blob {
 	}
 	
 	@Override
+	public void seed(Level level, int cell, int amount) {
+		super.seed(level, cell, amount);
+		level.updateCellFlags(cell);
+	}
+
+	@Override
 	public void clear(int cell) {
 		super.clear(cell);
-		Level l = Dungeon.level;
-		l.losBlocking[cell] = cur[cell] > 0 || (Terrain.flags[l.map[cell]] & Terrain.LOS_BLOCKING) != 0;
+		if (cur == null) return;
+		Dungeon.level.updateCellFlags(cell);
 	}
 	
 	@Override
@@ -64,6 +71,23 @@ public class SmokeScreen extends Blob {
 		Dungeon.level.buildFlagMaps();
 	}
 	
+	//mod: smoke blocks sight for everyone, upstream lets allies see through it
+	@Override
+	public void onBuildFlagMaps(Level l) {
+		if (volume > 0){
+			for (int i=0; i < l.length(); i++) {
+				onUpdateCellFlags(l, i);
+			}
+		}
+	}
+
+	@Override
+	public void onUpdateCellFlags(Level l, int cell) {
+		if (volume > 0 && cur[cell] > 0) {
+			l.losBlocking[cell] = true;
+		}
+	}
+
 	@Override
 	public String tileDesc() {
 		return Messages.get(this, "desc");

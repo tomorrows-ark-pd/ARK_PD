@@ -71,7 +71,7 @@ public class ShrapnelBomb extends Bomb {
 		
 		for (Char ch : affected){
 			//regular bomb damage, which falls off at a rate of 5% per tile of distance
-			int damage = Math.round(Random.NormalIntRange( 10 + Dungeon.depth * 2, 20 + Dungeon.depth * 4 ));
+			int damage = Math.round(Random.NormalIntRange( 10 + Dungeon.scalingDepth() * 2, 20 + Dungeon.scalingDepth() * 4 ));
 			damage = Math.round(damage * (1f - .05f*Dungeon.level.distance(cell, ch.pos)));
 			damage -= ch.drRoll();
 			ch.damage(damage, this);

@@ -28,7 +28,16 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 
 public class Alchemy extends Blob {
 
+	{
+		alwaysVisible = true;
+	}
+
 	protected int pos;
+
+	@Override
+	public Notes.Landmark landmark() {
+		return Notes.Landmark.ALCHEMY;
+	}
 	
 	@Override
 	protected void evolve() {
@@ -39,9 +48,6 @@ public class Alchemy extends Blob {
 				if (Dungeon.level.insideMap(cell)) {
 					off[cell] = cur[cell];
 					volume += off[cell];
-					if (off[cell] > 0 && Dungeon.level.heroFOV[cell]){
-						Notes.add( Notes.Landmark.ALCHEMY );
-					}
 				}
 			}
 		}

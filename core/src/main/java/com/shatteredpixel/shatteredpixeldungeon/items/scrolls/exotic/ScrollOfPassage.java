@@ -44,7 +44,7 @@ public class ScrollOfPassage extends ExoticScroll {
 		identify();
 		readAnimation();
 		
-		if (Dungeon.bossLevel() || Dungeon.isInRhodes() || Dungeon.depth == 31) {
+		if (!Dungeon.interfloorTeleportAllowed()) {
 			
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return;

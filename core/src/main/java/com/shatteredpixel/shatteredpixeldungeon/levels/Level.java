@@ -29,7 +29,6 @@ import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.SmokeScreen;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Web;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.WellWater;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Awareness;
@@ -800,19 +799,8 @@ public abstract class Level implements Bundlable {
             pit[i] = (flags & Terrain.PIT) != 0;
         }
 
-        SmokeScreen s = (SmokeScreen) blobs.get(SmokeScreen.class);
-        if (s != null && s.volume > 0) {
-            for (int i = 0; i < length(); i++) {
-                losBlocking[i] = losBlocking[i] || s.cur[i] > 0;
-            }
-        }
-
-        Web w = (Web) blobs.get(Web.class);
-        if (w != null && w.volume > 0) {
-            for (int i = 0; i < length(); i++) {
-                solid[i] = solid[i] || w.cur[i] > 0;
-                flamable[i] = flamable[i] || w.cur[i] > 0;
-            }
+        for (Blob b : blobs.values()) {
+            b.onBuildFlagMaps(this);
         }
 
         int lastRow = length() - width();
@@ -847,6 +835,27 @@ public abstract class Level implements Bundlable {
             }
         }
 
+    }
+
+    //updates open space both on the cell itself and adjacent cells
+    public void updateOpenSpace(int cell) {
+        for (int i : PathFinder.NEIGHBOURS9) {
+            if (insideMap(cell + i)) {
+                if (solid[cell + i]) {
+                    openSpace[cell + i] = false;
+                } else {
+                    for (int j = 1; j < PathFinder.CIRCLE8.length; j += 2) {
+                        if (solid[cell + i + PathFinder.CIRCLE8[j]]) {
+                            openSpace[cell + i] = false;
+                        } else if (!solid[cell + i + PathFinder.CIRCLE8[(j + 1) % 8]]
+                                && !solid[cell + i + PathFinder.CIRCLE8[(j + 2) % 8]]) {
+                            openSpace[cell + i] = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
     }
 
     public void destroy(int pos) {
@@ -894,37 +903,27 @@ public abstract class Level implements Bundlable {
             level.traps.remove(cell);
         }
 
+        level.updateCellFlags(cell);
+    }
+
+    public void updateCellFlags(int cell) {
+        int terrain = map[cell];
+
         int flags = Terrain.flags[terrain];
-        level.passable[cell] = (flags & Terrain.PASSABLE) != 0;
-        level.losBlocking[cell] = (flags & Terrain.LOS_BLOCKING) != 0;
-        level.flamable[cell] = (flags & Terrain.FLAMABLE) != 0;
-        level.secret[cell] = (flags & Terrain.SECRET) != 0;
-        level.solid[cell] = (flags & Terrain.SOLID) != 0;
-        level.avoid[cell] = (flags & Terrain.AVOID) != 0;
-        level.pit[cell] = (flags & Terrain.PIT) != 0;
-        level.water[cell] = terrain == Terrain.WATER;
+        passable[cell] = (flags & Terrain.PASSABLE) != 0;
+        losBlocking[cell] = (flags & Terrain.LOS_BLOCKING) != 0;
+        flamable[cell] = (flags & Terrain.FLAMABLE) != 0;
+        secret[cell] = (flags & Terrain.SECRET) != 0;
+        solid[cell] = (flags & Terrain.SOLID) != 0;
+        avoid[cell] = (flags & Terrain.AVOID) != 0;
+        pit[cell] = (flags & Terrain.PIT) != 0;
+        water[cell] = terrain == Terrain.WATER;
 
-        SmokeScreen s = (SmokeScreen) level.blobs.get(SmokeScreen.class);
-        if (s != null && s.volume > 0) {
-            level.losBlocking[cell] = level.losBlocking[cell] || s.cur[cell] > 0;
+        for (Blob b : blobs.values()) {
+            b.onUpdateCellFlags(this, cell);
         }
 
-        for (int i : PathFinder.NEIGHBOURS9) {
-            i = cell + i;
-            if (level.solid[i]) {
-                level.openSpace[i] = false;
-            } else {
-                for (int j = 1; j < PathFinder.CIRCLE8.length; j += 2) {
-                    if (level.solid[i + PathFinder.CIRCLE8[j]]) {
-                        level.openSpace[i] = false;
-                    } else if (!level.solid[i + PathFinder.CIRCLE8[(j + 1) % 8]]
-                            && !level.solid[i + PathFinder.CIRCLE8[(j + 2) % 8]]) {
-                        level.openSpace[i] = true;
-                        break;
-                    }
-                }
-            }
-        }
+        updateOpenSpace(cell);
     }
 
     public Heap drop(Item item, int cell) {
@@ -1433,6 +1432,12 @@ public abstract class Level implements Bundlable {
         int bx = b % width();
         int by = b / width();
         return (float) Math.sqrt(Math.pow(Math.abs(ax - bx), 2) + Math.pow(Math.abs(ay - by), 2));
+    }
+
+    //checks base terrain only, so temporary blob terrain (e.g. webs) doesn't count; upstream v4.0.0 inverted this by mistake
+    public boolean invalidHeroPos(int tile) {
+        int flags = Terrain.flags[map[tile]];
+        return (flags & Terrain.PASSABLE) == 0 && (flags & Terrain.AVOID) == 0;
     }
 
     //returns true if the input is a valid tile within the level

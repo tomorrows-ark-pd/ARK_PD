@@ -40,12 +40,13 @@ public class PoisonDartTrap extends Trap {
 	{
 		color = GREEN;
 		shape = CROSSHAIR;
+		avoidsClosedSpaces = true;
 		
 		canBeHidden = false;
 	}
 	
 	protected int poisonAmount(){
-		return 8 + Math.round(2*Dungeon.depth / 3f);
+		return 8 + Math.round(2*scalingDepth() / 3f);
 	}
 	
 	protected boolean canTarget( Char ch ){

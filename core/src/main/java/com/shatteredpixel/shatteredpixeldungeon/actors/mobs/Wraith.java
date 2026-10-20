@@ -118,7 +118,7 @@ public class Wraith extends Mob {
 			} else {
 				w = new Wraith();
 			}
-			w.adjustStats( Dungeon.depth );
+			w.adjustStats( Dungeon.scalingDepth() );
 			w.pos = pos;
 			w.state = w.HUNTING;
 			GameScene.add( w, SPAWN_DELAY );

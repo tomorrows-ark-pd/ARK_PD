@@ -219,7 +219,7 @@ public class Bomb extends Item {
                     continue;
                 }
 
-                int dmg = Random.NormalIntRange(8 + Dungeon.depth, 16 + Dungeon.depth * 2);
+                int dmg = Random.NormalIntRange(8 + Dungeon.scalingDepth(), 16 + Dungeon.scalingDepth() * 2);
 
                 IsekaiItem.IsekaiBuff BombBuff = !isProcByHero ? null : Dungeon.hero.buff(IsekaiItem.IsekaiBuff.class);
                 if (BombBuff != null) {

@@ -40,6 +40,7 @@ public class GrimTrap extends Trap {
 	{
 		color = GREY;
 		shape = LARGE_DOT;
+		avoidsClosedSpaces = true;
 		
 		canBeHidden = false;
 	}

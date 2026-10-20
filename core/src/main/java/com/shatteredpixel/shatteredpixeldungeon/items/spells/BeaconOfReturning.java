@@ -111,7 +111,7 @@ public class BeaconOfReturning extends Spell {
 	}
 	
 	private void returnBeacon( Hero hero ){
-		if (Dungeon.bossLevel() || Dungeon.isInRhodes() || Dungeon.depth >= 31) {
+		if (!Dungeon.interfloorTeleportAllowed() || Dungeon.depth >= 31) {
 			GLog.w( Messages.get(this, "preventing") );
 			return;
 		}
