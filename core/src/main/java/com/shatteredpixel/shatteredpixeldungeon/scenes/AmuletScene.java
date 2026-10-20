@@ -35,6 +35,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
+import com.watabou.utils.RectF;
 
 public class AmuletScene extends PixelScene {
 	
@@ -93,28 +94,32 @@ public class AmuletScene extends PixelScene {
 		btnStay.setSize( WIDTH, BTN_HEIGHT );
 		add( btnStay );
 		
+		RectF insets = getCommonInsets();
+		float w = Camera.main.width - insets.left - insets.right;
+		float h = Camera.main.height - insets.top - insets.bottom;
+
 		float height;
 		if (noText) {
 			height = amulet.height + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
 			
-			amulet.x = (Camera.main.width - amulet.width) / 2;
-			amulet.y = (Camera.main.height - height) / 2;
+			amulet.x = insets.left + (w - amulet.width) / 2;
+			amulet.y = insets.top + (h - height) / 2;
 			align(amulet);
 
-			btnExit.setPos( (Camera.main.width - btnExit.width()) / 2, amulet.y + amulet.height + LARGE_GAP );
+			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, amulet.y + amulet.height + LARGE_GAP );
 			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
 			
 		} else {
 			height = amulet.height + LARGE_GAP + text.height() + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
 			
-			amulet.x = (Camera.main.width - amulet.width) / 2;
-			amulet.y = (Camera.main.height - height) / 2;
+			amulet.x = insets.left + (w - amulet.width) / 2;
+			amulet.y = insets.top + (h - height) / 2;
 			align(amulet);
 
-			text.setPos((Camera.main.width - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
+			text.setPos(insets.left + (w - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
 			align(text);
 			
-			btnExit.setPos( (Camera.main.width - btnExit.width()) / 2, text.top() + text.height() + LARGE_GAP );
+			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, text.top() + text.height() + LARGE_GAP );
 			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
 		}
 

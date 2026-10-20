@@ -82,13 +82,32 @@ public class StatusPane extends Component {
 
     private BitmapText version;
 
+    private Button heroInfo;
+
+    public static final int HP_WIDTH = 64;
+    //width of the depth/journal/menu cluster on the right of the pane
+    public static final int MENU_WIDTH = 45;
+
+    //potentially extends the hero portrait space to avoid some cutouts
+    public static float heroPaneExtraWidth = 0;
+    private NinePatch heroPaneCutout;
+    //potentially shrinks the hp bar to avoid some cutouts
+    public static int hpBarMaxWidth = HP_WIDTH;
+    //potentially adjusts the row(s) of the the buff indicator to avoid some cutouts
+    public static float[] buffBarRowMaxWidths;
+    public static float[] buffBarRowAdjusts;
+
     @Override
     protected void createChildren() {
 
         bg = new NinePatch(Assets.Interfaces.STATUS, 0, 0, 128, 36, 85, 0, 45, 0);
         add(bg);
 
-        add(new Button() {
+        heroPaneCutout = new NinePatch(Assets.Interfaces.STATUS, 0, 0, 5, 36, 4, 0, 0, 0);
+        heroPaneCutout.visible = false;
+        add(heroPaneCutout);
+
+        heroInfo = new Button() {
             @Override
             protected void onClick() {
                 Camera.main.panTo(Dungeon.hero.sprite.center(), 5f);
@@ -99,7 +118,8 @@ public class StatusPane extends Component {
             public GameAction keyAction() {
                 return SPDAction.HERO_INFO;
             }
-        }.setRect(0, 1, 30, 30));
+        };
+        add(heroInfo);
 
         btnJournal = new JournalButton();
         add(btnJournal);
@@ -173,7 +193,23 @@ public class StatusPane extends Component {
 
         height = 32;
 
-        bg.size(width, bg.height);
+        float heroPaneWidth = 30 + heroPaneExtraWidth;
+
+        bg.x = x + heroPaneExtraWidth;
+        bg.y = y;
+        bg.size(width - heroPaneExtraWidth, bg.height);
+
+        if (heroPaneExtraWidth > 0) {
+            heroPaneCutout.visible = true;
+            heroPaneCutout.x = x;
+            heroPaneCutout.y = y;
+            heroPaneCutout.size(heroPaneExtraWidth + 4, heroPaneCutout.height);
+        }
+
+        heroInfo.setRect(x, y + 1, heroPaneWidth, 30);
+
+        exp.x = x;
+        exp.y = y;
 
         avatar.x = bg.x + 15 - avatar.width / 2f;
         avatar.y = bg.y + 16 - avatar.height / 2f;
@@ -183,8 +219,8 @@ public class StatusPane extends Component {
         compass.y = avatar.y + avatar.height / 2f - compass.origin.y;
         PixelScene.align(compass);
 
-        hp.x = shieldedHP.x = rawShielding.x = 30;
-        hp.y = shieldedHP.y = rawShielding.y = 3;
+        hp.x = shieldedHP.x = rawShielding.x = x + heroPaneWidth;
+        hp.y = shieldedHP.y = rawShielding.y = y + 3;
 
         hpText.scale.set(PixelScene.align(0.5f));
         hpText.x = hp.x + 1;
@@ -192,28 +228,42 @@ public class StatusPane extends Component {
         hpText.y -= 0.001f; //prefer to be slightly higher
         PixelScene.align(hpText);
 
-        bossHP.setPos(6 + (width - bossHP.width()) / 2, 20);
+        layoutLevel();
 
-        bossMultiHP.setPos(6 + (width - bossHP.width()) / 2, 20);
+        if (buffBarRowMaxWidths != null) {
+            buffs.rowWidthLimits = buffBarRowMaxWidths;
+        }
+        if (buffBarRowAdjusts != null) {
+            buffs.rowHeightAdjusts = buffBarRowAdjusts;
+        }
+        buffs.setPos(x + heroPaneWidth + 1, y + 9);
 
-        depth.x = width - 35.5f - depth.width() / 2f;
-        depth.y = 8f - depth.baseLine() / 2f;
+        //lowered by each extra buff row a cutout can cause
+        float bossTop = y + 20;
+        for (int row = 1; row < buffs.rowWidthLimits.length - 1 && buffs.rowWidthLimits[row] != 0; row++) {
+            bossTop += BuffIndicator.SIZE + 1 + buffs.rowHeightAdjusts[row + 1];
+        }
+
+        bossHP.setPos(x + 6 + (width - bossHP.width()) / 2, bossTop);
+
+        bossMultiHP.setPos(x + 6 + (width - bossHP.width()) / 2, bossTop);
+
+        depth.x = x + width - 35.5f - depth.width() / 2f;
+        depth.y = y + 8f - depth.baseLine() / 2f;
         PixelScene.align(depth);
 
-        danger.setPos(width - danger.width(), 20);
+        danger.setPos(x + width - danger.width(), y + 20);
 
-        stairUp.setPos(width - stairUp.width(), danger.bottom() + 1);
-        stairDown.setPos(width - stairDown.width(), stairUp.bottom() + 1);
+        stairUp.setPos(x + width - stairUp.width(), danger.bottom() + 1);
+        stairDown.setPos(x + width - stairDown.width(), stairUp.bottom() + 1);
 
-        buffs.setPos(31, 9);
+        btnJournal.setPos(x + width - 42, y + 1);
 
-        btnJournal.setPos(width - 42, 1);
-
-        btnMenu.setPos(width - btnMenu.width(), 1);
+        btnMenu.setPos(x + width - btnMenu.width(), y + 1);
 
         version.scale.set(PixelScene.align(0.5f));
         version.measure();
-        version.x = width - version.width();
+        version.x = x + width - version.width();
         version.y = btnMenu.bottom() + (4 - version.baseLine());
         PixelScene.align(version);
     }
@@ -241,9 +291,10 @@ public class StatusPane extends Component {
             avatar.resetColor();
         }
 
-        hp.scale.x = Math.max(0, (health - shield) / (float) max);
-        shieldedHP.scale.x = health / (float) max;
-        rawShielding.scale.x = shield / (float) max;
+        float hpScale = Math.min(hpBarMaxWidth, HP_WIDTH) / (float) HP_WIDTH;
+        hp.scale.x = hpScale * Math.max(0, (health - shield) / (float) max);
+        shieldedHP.scale.x = hpScale * health / (float) max;
+        rawShielding.scale.x = hpScale * shield / (float) max;
 
         if (shield <= 0) {
             hpText.text(health + "/" + max);
@@ -258,16 +309,13 @@ public class StatusPane extends Component {
             if (lastLvl != -1) {
                 Emitter emitter = (Emitter) recycle(Emitter.class);
                 emitter.revive();
-                emitter.pos(27, 27);
+                emitter.pos(x + heroPaneExtraWidth + 27, y + 27);
                 emitter.burst(Speck.factory(Speck.STAR), 12);
             }
 
             lastLvl = Dungeon.hero.lvl;
             level.text(Integer.toString(lastLvl));
-            level.measure();
-            level.x = 27.5f - level.width() / 2f;
-            level.y = 28.0f - level.baseLine() / 2f;
-            PixelScene.align(level);
+            layoutLevel();
         }
 
         int tier = Dungeon.hero.tier();
@@ -275,6 +323,13 @@ public class StatusPane extends Component {
             lastTier = tier;
             avatar.copy(HeroSprite.avatar(Dungeon.hero.heroClass, tier));
         }
+    }
+
+    private void layoutLevel() {
+        level.measure();
+        level.x = x + heroPaneExtraWidth + 27.5f - level.width() / 2f;
+        level.y = y + 28.0f - level.baseLine() / 2f;
+        PixelScene.align(level);
     }
 
     public void Avaterupdate() {

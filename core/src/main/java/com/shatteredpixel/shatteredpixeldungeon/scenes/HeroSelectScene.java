@@ -52,6 +52,7 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.PointerArea;
+import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.GameMath;
@@ -196,6 +197,16 @@ public class HeroSelectScene extends PixelScene {
             add(button);
             heroBtns.add(button);
             i++;
+        }
+
+        //add a darkening bar along bottom
+        if (insets.bottom > 0) {
+            SkinnedBlock bar = new SkinnedBlock(Camera.main.width, insets.bottom, TextureCache.createSolid(0xAA000000));
+            bar.y = Camera.main.height - insets.bottom;
+            add(bar);
+
+            PointerArea blocker = new PointerArea(0, Camera.main.height - insets.bottom, Camera.main.width, insets.bottom);
+            add(blocker);
         }
 
 

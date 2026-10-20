@@ -116,6 +116,9 @@ public class BuffIndicator extends Component {
     private boolean needsRefresh;
     private Char ch;
 
+    public float[] rowWidthLimits = new float[9]; //0 = no limit
+    public float[] rowHeightAdjusts = new float[9];
+
     public BuffIndicator(Char ch) {
         super();
 
@@ -195,11 +198,21 @@ public class BuffIndicator extends Component {
         }
 
         //layout
+        int row = 1;
+        float rowTop = 0;
         int pos = 0;
         for (BuffIcon icon : buffIcons.values()) {
             icon.updateIcon();
-            icon.setRect(x + pos * (SIZE + 2), y, 9, 12);
+            icon.setRect(x + pos * (SIZE + 2), y + rowTop, 9, 12);
             pos++;
+
+            //wraps only when a cutout limits this row
+            if (row < rowWidthLimits.length - 1 && rowWidthLimits[row] != 0
+                    && pos * (SIZE + 2) + SIZE > rowWidthLimits[row]) {
+                row++;
+                rowTop += SIZE + 1 + rowHeightAdjusts[row];
+                pos = 0;
+            }
         }
     }
 

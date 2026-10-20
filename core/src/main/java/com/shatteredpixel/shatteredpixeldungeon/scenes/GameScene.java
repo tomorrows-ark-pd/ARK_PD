@@ -120,6 +120,10 @@ import com.watabou.noosa.Group;
 import com.watabou.noosa.NoosaScript;
 import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.SkinnedBlock;
+import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Tag;
+import com.watabou.noosa.PointerArea;
+import com.watabou.gltextures.TextureCache;
 import com.watabou.noosa.Visual;
 import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.audio.Sample;
@@ -249,6 +253,8 @@ public class GameScene extends PixelScene {
         Camera.main.zoom(GameMath.gate(minZoom, defaultZoom + SPDSettings.zoom(), maxZoom));
 
         RectF insets = getCommonInsets();
+        //we want to check if large is the same as blocking here
+        float largeInsetTop = Game.platform.getSafeInsets(PlatformSupport.INSET_LRG).scale(1f / defaultZoom).top;
 
         scene = this;
 
@@ -378,15 +384,111 @@ public class GameScene extends PixelScene {
 
         add(cellSelector = new CellSelector(tiles));
 
+        //display cutouts can obstruct various UI elements, so we need to adjust for that sometimes
+        float heroPaneExtraWidth = insets.left;
+        float menuBarMaxLeft = uiCamera.width - insets.right - StatusPane.MENU_WIDTH;
+        int hpBarMaxWidth = StatusPane.HP_WIDTH;
+        float[] buffBarRowLimits = new float[9];
+        float[] buffBarRowAdjusts = new float[9];
+
+        if (largeInsetTop == 0 && insets.top > 0) {
+            //smaller non-notch cutouts are of varying size and may obstruct various UI elements
+            // some are small hole punches, some are huge dynamic islands
+            RectF cutout = Game.platform.getDisplayCutout().scale(1f / defaultZoom);
+            //if the cutout is positioned to obstruct the hero portrait in the status pane
+            if (cutout.top < 30
+                    && cutout.left < 20
+                    && cutout.right > 12) {
+                heroPaneExtraWidth = Math.max(heroPaneExtraWidth, cutout.right - 12);
+                //make sure we have space to actually move it though
+                heroPaneExtraWidth = Math.min(heroPaneExtraWidth, uiCamera.width - PixelScene.MIN_WIDTH_P);
+            }
+            //if the cutout is positioned to obstruct the depth/journal/menu buttons
+            else if (cutout.top < 20
+                    && cutout.left < menuBarMaxLeft + StatusPane.MENU_WIDTH
+                    && cutout.right > menuBarMaxLeft) {
+                menuBarMaxLeft = Math.min(menuBarMaxLeft, cutout.left - StatusPane.MENU_WIDTH);
+                //make sure we have space to actually move it though
+                menuBarMaxLeft = Math.max(menuBarMaxLeft, PixelScene.MIN_WIDTH_P - StatusPane.MENU_WIDTH);
+            }
+            //if the cutout is positioned to obstruct the HP bar
+            else if (cutout.left < 30 + StatusPane.HP_WIDTH - 2
+                    && cutout.top < 7
+                    && cutout.right > 32) {
+                //subtract starting position, but add a bit back due to end of bar
+                hpBarMaxWidth = Math.round(cutout.left - 32 + 4);
+                hpBarMaxWidth = Math.max(hpBarMaxWidth, 30);
+            }
+            //if the cutout is positioned to obstruct the buff bar
+            if (cutout.left < menuBarMaxLeft
+                    && cutout.top < 11
+                    && cutout.right > 32
+                    && cutout.bottom > 12) {
+                int i = 1;
+                int rowTop = 12;
+                //in most cases this just obstructs one row, but dynamic island can block more =S
+                while (cutout.bottom > rowTop && i < buffBarRowLimits.length - 1) {
+                    if (i == 1 || cutout.bottom > rowTop + 2) { //always shorten first row
+                        //subtract starting position, add a bit back to allow slight overlap
+                        buffBarRowLimits[i] = cutout.left - 32 + 3;
+                    } else {
+                        //if row is only slightly cut off, lower it instead of limiting width
+                        buffBarRowAdjusts[i] = cutout.bottom - rowTop + 1;
+                        rowTop += buffBarRowAdjusts[i];
+                    }
+                    i++;
+                    rowTop += BuffIndicator.SIZE + 1;
+                }
+            }
+        }
+
+        float extraRight = uiCamera.width - (menuBarMaxLeft + StatusPane.MENU_WIDTH);
+
         status = new StatusPane();
         status.camera = uiCamera;
-        status.setSize(uiCamera.width, 0);
+        StatusPane.heroPaneExtraWidth = heroPaneExtraWidth - insets.left;
+        StatusPane.hpBarMaxWidth = hpBarMaxWidth;
+        StatusPane.buffBarRowMaxWidths = buffBarRowLimits;
+        StatusPane.buffBarRowAdjusts = buffBarRowAdjusts;
+        status.setRect(insets.left, largeInsetTop, uiCamera.width - insets.left - extraRight, 0);
         add(status);
+
+        if (extraRight > 0) {
+            SkinnedBlock bar = new SkinnedBlock(extraRight, status.bottom(), TextureCache.createSolid(0x88000000));
+            bar.x = uiCamera.width - extraRight;
+            bar.camera = uiCamera;
+            add(bar);
+
+            PointerArea blocker = new PointerArea(uiCamera.width - extraRight, 0, extraRight, status.bottom());
+            blocker.camera = uiCamera;
+            add(blocker);
+        }
+
+        if (largeInsetTop != 0) {
+            SkinnedBlock bar = new SkinnedBlock(uiCamera.width, largeInsetTop, TextureCache.createSolid(0x88000000));
+            bar.camera = uiCamera;
+            add(bar);
+
+            PointerArea blocker = new PointerArea(0, 0, uiCamera.width, largeInsetTop);
+            blocker.camera = uiCamera;
+            add(blocker);
+        }
 
         toolbar = new Toolbar();
         toolbar.camera = uiCamera;
         toolbar.setRect(insets.left, uiCamera.height - toolbar.height() - insets.bottom, uiCamera.width - insets.right, toolbar.height());
         add(toolbar);
+
+        if (insets.bottom > 0) {
+            SkinnedBlock bar = new SkinnedBlock(uiCamera.width, insets.bottom, TextureCache.createSolid(0x88000000));
+            bar.camera = uiCamera;
+            bar.y = uiCamera.height - insets.bottom;
+            add(bar);
+
+            PointerArea blocker = new PointerArea(0, uiCamera.height - insets.bottom, uiCamera.width, insets.bottom);
+            blocker.camera = uiCamera;
+            add(blocker);
+        }
 
         attack = new AttackIndicator();
         attack.camera = uiCamera;
@@ -413,7 +515,7 @@ public class GameScene extends PixelScene {
 
         busy = new BusyIndicator();
         busy.camera = uiCamera;
-        busy.x = 1;
+        busy.x = status.left() + 1;
         busy.y = status.bottom() + 1;
         add(busy);
 
@@ -804,40 +906,45 @@ public class GameScene extends PixelScene {
 
         if (scene == null) return;
 
+        //adjust spacing for elements based on display cutouts
+        // We use ALL here as some elements can be a fair but up the side of the screen
         RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_ALL);
         insets = insets.scale(1f / uiCamera.zoom);
 
-        float tagLeft = SPDSettings.flipTags() ? 0 : uiCamera.width - scene.attack.width();
+        boolean tagsOnLeft = SPDSettings.flipTags();
+        float tagWidth = Tag.SIZE + (tagsOnLeft ? insets.left : insets.right);
+        float tagLeft = tagsOnLeft ? 0 : uiCamera.width - tagWidth;
 
-        if (SPDSettings.flipTags()) {
-            scene.log.setRect(scene.attack.width(), scene.toolbar.top() - 2, uiCamera.width - scene.attack.width() - insets.right, 0);
+        float y = scene.toolbar.top() - 2;
+        if (tagsOnLeft) {
+            scene.log.setRect(tagWidth, y, uiCamera.width - tagWidth - insets.right, 0);
         } else {
-            scene.log.setRect(insets.left, scene.toolbar.top() - 2, uiCamera.width - scene.attack.width(), 0);
+            scene.log.setRect(insets.left, y, uiCamera.width - tagWidth - insets.left, 0);
         }
 
         float pos = scene.toolbar.top();
 
         if (scene.tagAttack) {
-            scene.attack.setPos(tagLeft, pos - scene.attack.height());
-            scene.attack.flip(tagLeft == 0);
+            scene.attack.setRect(tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE);
+            scene.attack.flip(tagsOnLeft);
             pos = scene.attack.top();
         }
 
         if (scene.tagLoot) {
-            scene.loot.setPos(tagLeft, pos - scene.loot.height());
-            scene.loot.flip(tagLeft == 0);
+            scene.loot.setRect(tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE);
+            scene.loot.flip(tagsOnLeft);
             pos = scene.loot.top();
         }
 
         if (scene.tagAction) {
-            scene.action.setPos(tagLeft, pos - scene.action.height());
-            scene.action.flip(tagLeft == 0);
+            scene.action.setRect(tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE);
+            scene.action.flip(tagsOnLeft);
             pos = scene.action.top();
         }
 
         if (scene.tagResume) {
-            scene.resume.setPos(tagLeft, pos - scene.resume.height());
-            scene.resume.flip(tagLeft == 0);
+            scene.resume.setRect(tagLeft, pos - Tag.SIZE, tagWidth, Tag.SIZE);
+            scene.resume.flip(tagsOnLeft);
         }
     }
 
