@@ -2,13 +2,13 @@ apply plugin: 'com.android.application'
 
 android {
     namespace 'com.shatteredpixel.shatteredpixeldungeon.android'
-    compileSdkVersion appAndroidCompileSDK
+    compileSdk appAndroidCompileSDK
     compileOptions.sourceCompatibility = compileOptions.targetCompatibility = appJavaCompatibility
 
     sourceSets.main.assets.srcDirs = [new File(project(':core').projectDir, "/src/main/assets")]
 
-    signingConfigs {
-
+    androidResources {
+        localeFilters += ['en', 'cs', 'de', 'el', 'es', 'fr', 'hu', 'in', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'vi', 'zh-rCN']
     }
 
     defaultConfig {
@@ -18,10 +18,8 @@ android {
         versionCode appVersionCode
         versionName appVersionName
 
-        //noinspection MinSdkTooLow
         minSdkVersion appAndroidMinSDK
         targetSdkVersion appAndroidTargetSDK
-        resourceConfigurations += ['en_US', 'cs', 'de', 'el', 'es', 'fr', 'hu', 'in', 'it', 'ja', 'ko', 'nl', 'pl', 'pt', 'ru', 'tr', 'uk', 'vi', 'zh_CN']
     }
 
     buildTypes {
@@ -36,17 +34,12 @@ android {
             //This makes release APKs smaller and more efficient, but also makes debugging trickier
             //as the information produced in stack traces must be de-obfuscated.
             //See here: https://developer.android.com/studio/build/shrink-code#decode-stack-trace
-            //R8 is disabled for now as it's causing issues TODO: investigate
-            shrinkResources false
-            minifyEnabled false
+            shrinkResources true
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             applicationIdSuffix '.Release'
             versionNameSuffix '-Release'
         }
-
-        applicationVariants.all { variant ->
-            variant.outputs.all {
-                outputFileName = parent.project.getName() + "-v${variant.versionName}.apk"}}
     }
 
     sourceSets {
@@ -103,4 +96,19 @@ task copyAndroidNatives() {
 
 tasks.matching { it.name.contains("merge") && it.name.contains("JniLibFolders") }.configureEach { packageTask ->
     packageTask.dependsOn 'copyAndroidNatives'
+}
+
+//AGP 9 removed outputFileName, so named APKs are copied to build/outputs/apk/named/ after assemble
+androidComponents {
+    onVariants(selector().all()) { variant ->
+        def variantName = variant.name.capitalize()
+        def nameSuffix = variant.buildType == 'release' ? '-Release' : '-INDEV'
+        def renameTask = tasks.register("rename${variantName}Apk", Copy) {
+            from(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK.INSTANCE))
+            include '*.apk'
+            into layout.buildDirectory.dir("outputs/apk/named")
+            rename { "${project.name}-v${appVersionName}${nameSuffix}.apk" }
+        }
+        tasks.matching { it.name == "assemble${variantName}" }.configureEach { finalizedBy renameTask }
+    }
 }

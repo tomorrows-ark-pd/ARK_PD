@@ -41,8 +41,6 @@ import com.watabou.utils.Random;
 import java.util.HashSet;
 import java.util.Set;
 
-import lombok.Getter;
-
 //패턴 : 1) 발판 파괴 미법공격 레이저; 2) 근거리 물리공격; 3) 파도 특수패턴
 public class IsharmlaSeabornHead extends Mob {
     {
@@ -62,8 +60,11 @@ public class IsharmlaSeabornHead extends Mob {
     }
 
     // 모든 믈라 파츠가 파괴되면 사망
-    @Getter
     private boolean isDead = false;
+
+    public boolean isDead() {
+        return isDead;
+    }
 
     private int laserCooldown = 6;
     private static boolean isAngry = false;

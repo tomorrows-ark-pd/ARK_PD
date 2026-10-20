@@ -111,7 +111,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import lombok.Setter;
 
 public abstract class Level implements Bundlable {
 
@@ -156,10 +155,16 @@ public abstract class Level implements Bundlable {
 
     public Feeling feeling = Feeling.NONE;
 
-    @Setter
     int entrance;
-    @Setter
     int exit;
+
+    public void setEntrance(int entrance) {
+        this.entrance = entrance;
+    }
+
+    public void setExit(int exit) {
+        this.exit = exit;
+    }
 
     public ArrayList<LevelTransition> transitions = new ArrayList<>();
 
