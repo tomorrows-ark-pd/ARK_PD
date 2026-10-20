@@ -232,7 +232,7 @@ public class ShopRoom extends SpecialRoom {
                     w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
                     itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
                     itemsToSpawn.add(new PlateArmor().identify(false));
-                    itemsToSpawn.add(new ScrollOfUpgrade());
+                    if (!Dungeon.isChallenged(Challenges.NO_SCROLLS)) itemsToSpawn.add(new ScrollOfUpgrade());
                     itemsToSpawn.add(new SanityPotion());
                     itemsToSpawn.add(new SanityPotion());
                     break;
@@ -241,7 +241,7 @@ public class ShopRoom extends SpecialRoom {
                     itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
                     itemsToSpawn.add(new PlateArmor().identify(false));
                     itemsToSpawn.add(new ScrollOfUpgrade());
-                    itemsToSpawn.add(new ScrollOfUpgrade());
+                    if (!Dungeon.isChallenged(Challenges.NO_SCROLLS)) itemsToSpawn.add(new ScrollOfUpgrade());
                     break;
                 }
 

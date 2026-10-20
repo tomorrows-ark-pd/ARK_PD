@@ -1157,18 +1157,26 @@ public class Tengu extends Mob {
         int targetCell = -1;
         int targetCell2 = -1;
 
-        //Targets closest cell which is adjacent to target, and at least 3 tiles away
+        //Targets the two closest open cells adjacent to target; the second is for the SPECIAL_BOSS double mine
         for (int i : PathFinder.NEIGHBOURS8) {
             int cell = target.pos + i;
-                if (targetCell == -1 ||
-                        Dungeon.level.trueDistance(cell, thrower.pos) < Dungeon.level.trueDistance(targetCell, thrower.pos)) {
-                    targetCell = cell; } }
+            if (Dungeon.level.solid[cell]) continue;
+            if (targetCell == -1 ||
+                    Dungeon.level.trueDistance(cell, thrower.pos) < Dungeon.level.trueDistance(targetCell, thrower.pos)) {
+                targetCell2 = targetCell;
+                targetCell = cell;
+            } else if (targetCell2 == -1 ||
+                    Dungeon.level.trueDistance(cell, thrower.pos) < Dungeon.level.trueDistance(targetCell2, thrower.pos)) {
+                targetCell2 = cell;
+            }
+        }
 
         if (targetCell == -1) {
             return false;
         }
 
         final int finalTargetCell = targetCell;
+        final int finalTargetCell2 = targetCell2;
         throwingChar = thrower;
         final WMine.BombItem item = new WMine.BombItem();
         thrower.sprite.zap(finalTargetCell);
@@ -1180,7 +1188,10 @@ public class Tengu extends Mob {
                             @Override
                             public void call() {
                                 item.onThrow(finalTargetCell);
-                                if (Dungeon.isChallenged(Challenges.SPECIAL_BOSS) && Dungeon.mboss9 == 1) item.onThrow(finalTargetCell+1);
+                                if (Dungeon.isChallenged(Challenges.SPECIAL_BOSS) && Dungeon.mboss9 == 1 && finalTargetCell2 != -1) {
+                                    throwingChar = thrower;
+                                    new WMine.BombItem().onThrow(finalTargetCell2);
+                                }
                                 thrower.next();
                             }
                         });

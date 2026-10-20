@@ -1,6 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ceylon;
 import com.shatteredpixel.shatteredpixeldungeon.items.PortableCover;
@@ -52,7 +53,10 @@ public class GavialLevel2 extends RegularLevel {
 
         if (Dungeon.depth == 32 || Dungeon.depth == 34 || Dungeon.depth == 37 || Dungeon.depth == 39) {
             addItemToSpawn(new PotionOfStrength());}
-        else  if (Dungeon.depth == 31 || Dungeon.depth == 33 || Dungeon.depth == 36 || Dungeon.depth == 38) addItemToSpawn(new ScrollOfUpgrade());
+        else  if (Dungeon.depth == 31 || Dungeon.depth == 33 || Dungeon.depth == 36 || Dungeon.depth == 38) {
+            //NO_SCROLLS removes the 33 and 38 scrolls
+            if (!Dungeon.isChallenged(Challenges.NO_SCROLLS) || (Dungeon.depth != 33 && Dungeon.depth != 38)) addItemToSpawn(new ScrollOfUpgrade());
+        }
 
         super.createItems();
     }

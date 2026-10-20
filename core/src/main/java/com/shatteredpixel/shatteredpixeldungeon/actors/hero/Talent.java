@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -670,7 +671,7 @@ public enum Talent {
                     Buff.affect(mob, Blindness.class, 1f + hero.pointsInTalent(PUERLIGHT));
                 }
             }
-            Buff.affect(hero, Light.class, hero.pointsInTalent(PUERLIGHT) * 50);
+            Buff.affect(hero, Light.class, hero.pointsInTalent(PUERLIGHT) * (Dungeon.isChallenged(Challenges.DARKNESS) ? 10 : 50));
         }
     }
 

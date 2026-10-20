@@ -316,9 +316,9 @@ public class StaffOfMudrock extends DamageWand {
         @Override
         public String description() {
             if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
-                return Messages.get(this, "desc", wandLevel, 2 + wandLevel);
+                return Messages.get(this, "desc", wandLevel, 4 + wandLevel);
             } else {
-                return Messages.get(this, "desc", wandLevel, 3 + 3*wandLevel);
+                return Messages.get(this, "desc", 2 + wandLevel, 5 + 3*wandLevel);
             }
 
         }
