@@ -3,7 +3,7 @@
  * Copyright (C) 2012-2015 Oleg Dolya
  *
  * Shattered Pixel Dungeon
- * Copyright (C) 2014-2021 Evan Debenham
+ * Copyright (C) 2014-2026 Evan Debenham
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -39,6 +39,7 @@ import java.io.OutputStreamWriter;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.zip.GZIPInputStream;
 import java.util.zip.GZIPOutputStream;
 
@@ -47,35 +48,63 @@ public class Bundle {
 	private static final String CLASS_NAME = "__className";
 
 	public static final String DEFAULT_KEY = "key";
-	
+
 	private static HashMap<String,String> aliases = new HashMap<>();
-	
+
+	/*
+		WARNING: NOT ALL METHODS IN ORG.JSON ARE PRESENT ON ANDROID/IOS!
+		Many methods which work on desktop will cause the game to crash on Android and iOS
+
+		This is because the Android runtime includes its own version of org.json which does not
+		implement all methods. MobiVM uses the Android runtime and so this applies to iOS as well.
+
+		org.json is very fast (~2x faster than libgdx JSON), which is why the game uses it despite
+		this dependency conflict.
+
+		See https://developer.android.com/reference/org/json/package-summary for details on
+		what methods exist in all versions of org.json. This class is also commented in places
+		Where Android/iOS force the use of unusual methods.
+	 */
 	private JSONObject data;
-	
+
 	public Bundle() {
 		this( new JSONObject() );
 	}
-	
+
 	public String toString() {
 		return data.toString();
 	}
-	
+
 	private Bundle( JSONObject data ) {
 		this.data = data;
 	}
-	
+
 	public boolean isNull() {
 		return data == null;
 	}
-	
+
 	public boolean contains( String key ) {
-		return !data.isNull( key );
+		return !isNull() && !data.isNull( key );
 	}
-	
+
+	public boolean remove( String key ){
+		return data.remove(key) != null;
+	}
+
+	//JSONObject.keyset() doesn't exist on Android/iOS
+	public ArrayList<String> getKeys(){
+		Iterator<String> keys = data.keys();
+		ArrayList<String> result = new ArrayList<>();
+		while (keys.hasNext()){
+			result.add(keys.next());
+		}
+		return result;
+	}
+
 	public boolean getBoolean( String key ) {
 		return data.optBoolean( key );
 	}
-	
+
 	public int getInt( String key ) {
 		return data.optInt( key );
 	}
@@ -83,11 +112,11 @@ public class Bundle {
 	public long getLong( String key ) {
 		return data.optLong( key );
 	}
-	
+
 	public float getFloat( String key ) {
 		return (float)data.optDouble( key, 0.0 );
 	}
-	
+
 	public String getString( String key ) {
 		return data.optString( key );
 	}
@@ -98,24 +127,24 @@ public class Bundle {
 			if (aliases.containsKey( clName )) {
 				clName = aliases.get( clName );
 			}
-			
+
 			return Reflection.forName( clName );
 		}
 		return null;
 	}
-	
+
 	public Bundle getBundle( String key ) {
 		return new Bundle( data.optJSONObject( key ) );
 	}
-	
+
 	private Bundlable get() {
 		if (data == null) return null;
-		
+
 		String clName = getString( CLASS_NAME );
 		if (aliases.containsKey( clName )) {
 			clName = aliases.get( clName );
 		}
-		
+
 		Class<?> cl = Reflection.forName( clName );
 		//Skip none-static inner classes as they can't be instantiated through bundle restoring
 		//Classes which make use of none-static inner classes must manage instantiation manually
@@ -126,14 +155,14 @@ public class Bundle {
 				return object;
 			}
 		}
-		
+
 		return null;
 	}
-	
+
 	public Bundlable get( String key ) {
 		return getBundle( key ).get();
 	}
-	
+
 	public <E extends Enum<E>> E getEnum( String key, Class<E> enumClass ) {
 		try {
 			return Enum.valueOf( enumClass, data.getString( key ) );
@@ -145,7 +174,7 @@ public class Bundle {
 			return enumClass.getEnumConstants()[0];
 		}
 	}
-	
+
 	public int[] getIntArray( String key ) {
 		try {
 			JSONArray array = data.getJSONArray( key );
@@ -157,10 +186,26 @@ public class Bundle {
 			return result;
 		} catch (JSONException e) {
 			Game.reportException(e);
+			//mod divergence: callers expect an empty array, not null
 			return new int[]{};
 		}
 	}
-	
+
+	public long[] getLongArray( String key ) {
+		try {
+			JSONArray array = data.getJSONArray( key );
+			int length = array.length();
+			long[] result = new long[length];
+			for (int i=0; i < length; i++) {
+				result[i] = array.getLong( i );
+			}
+			return result;
+		} catch (JSONException e) {
+			Game.reportException(e);
+			return null;
+		}
+	}
+
 	public float[] getFloatArray( String key ) {
 		try {
 			JSONArray array = data.getJSONArray( key );
@@ -175,7 +220,7 @@ public class Bundle {
 			return null;
 		}
 	}
-	
+
 	public boolean[] getBooleanArray( String key ) {
 		try {
 			JSONArray array = data.getJSONArray( key );
@@ -190,7 +235,7 @@ public class Bundle {
 			return null;
 		}
 	}
-	
+
 	public String[] getStringArray( String key ) {
 		try {
 			JSONArray array = data.getJSONArray( key );
@@ -244,11 +289,11 @@ public class Bundle {
 			return null;
 		}
 	}
-	
+
 	public Collection<Bundlable> getCollection( String key ) {
-		
+
 		ArrayList<Bundlable> list = new ArrayList<>();
-		
+
 		try {
 			JSONArray array = data.getJSONArray( key );
 			for (int i=0; i < array.length(); i++) {
@@ -258,10 +303,10 @@ public class Bundle {
 		} catch (JSONException e) {
 			Game.reportException(e);
 		}
-		
+
 		return list;
 	}
-	
+
 	public void put( String key, boolean value ) {
 		try {
 			data.put( key, value );
@@ -269,7 +314,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, int value ) {
 		try {
 			data.put( key, value );
@@ -285,7 +330,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, float value ) {
 		try {
 			data.put( key, value );
@@ -293,7 +338,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, String value ) {
 		try {
 			data.put( key, value );
@@ -309,7 +354,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, Bundle bundle ) {
 		try {
 			data.put( key, bundle.data );
@@ -317,7 +362,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, Bundlable object ) {
 		if (object != null) {
 			try {
@@ -330,7 +375,7 @@ public class Bundle {
 			}
 		}
 	}
-	
+
 	public void put( String key, Enum<?> value ) {
 		if (value != null) {
 			try {
@@ -340,7 +385,7 @@ public class Bundle {
 			}
 		}
 	}
-	
+
 	public void put( String key, int[] array ) {
 		try {
 			JSONArray jsonArray = new JSONArray();
@@ -352,7 +397,19 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
+	public void put( String key, long[] array ) {
+		try {
+			JSONArray jsonArray = new JSONArray();
+			for (int i=0; i < array.length; i++) {
+				jsonArray.put( i, array[i] );
+			}
+			data.put( key, jsonArray );
+		} catch (JSONException e) {
+			Game.reportException(e);
+		}
+	}
+
 	public void put( String key, float[] array ) {
 		try {
 			JSONArray jsonArray = new JSONArray();
@@ -364,7 +421,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, boolean[] array ) {
 		try {
 			JSONArray jsonArray = new JSONArray();
@@ -376,7 +433,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, String[] array ) {
 		try {
 			JSONArray jsonArray = new JSONArray();
@@ -400,7 +457,7 @@ public class Bundle {
 			Game.reportException(e);
 		}
 	}
-	
+
 	public void put( String key, Collection<? extends Bundlable> collection ) {
 		JSONArray array = new JSONArray();
 		for (Bundlable object : collection) {
@@ -427,7 +484,7 @@ public class Bundle {
 	private static final boolean compressByDefault = true;
 
 	private static final int GZIP_BUFFER = 1024*4; //4 kb
-	
+
 	public static Bundle read( InputStream stream ) throws IOException {
 
 		try {
@@ -440,20 +497,33 @@ public class Bundle {
 			byte[] header = new byte[2];
 			stream.read( header );
 			stream.reset();
-			
+
 			//GZIP header is 0x1f8b
 			if( header[ 0 ] == (byte) 0x1f && header[ 1 ] == (byte) 0x8b ) {
 				stream = new GZIPInputStream( stream, GZIP_BUFFER );
 			}
 
-			//cannot just tokenize the stream directly as that constructor doesn't exist on Android
+			//JSONTokenizer only has a string-based constructor on Android/iOS
 			BufferedReader reader = new BufferedReader( new InputStreamReader( stream ));
-			Object json = new JSONTokener( reader.readLine() ).nextValue();
+			StringBuilder jsonBuilder = new StringBuilder();
+
+			String line;
+			while ((line = reader.readLine()) != null) {
+				jsonBuilder.append(line);
+				jsonBuilder.append("\n");
+			}
+			String jsonString = jsonBuilder.toString();
+
+			Object json = new JSONTokener(jsonString).nextValue();
 			reader.close();
 
 			//if the data is an array, put it in a fresh object with the default key
 			if (json instanceof JSONArray){
 				json = new JSONObject().put( DEFAULT_KEY, json );
+			}
+
+			if (!(json instanceof JSONObject)){
+				throw new JSONException("Malformed JSON Object: " + jsonString);
 			}
 
 			return new Bundle( (JSONObject) json );
@@ -473,7 +543,8 @@ public class Bundle {
 			if (compressed) writer = new BufferedWriter( new OutputStreamWriter( new GZIPOutputStream(stream, GZIP_BUFFER ) ) );
 			else writer = new BufferedWriter( new OutputStreamWriter( stream ) );
 
-			writer.write( bundle.data.toString() );
+			//JSONObject.write does not exist on Android/iOS
+			writer.write(bundle.data.toString());
 			writer.close();
 
 			return true;
