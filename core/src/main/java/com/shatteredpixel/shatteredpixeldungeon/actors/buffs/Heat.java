@@ -44,11 +44,20 @@ public class Heat extends Buff implements ActionIndicator.Action {
     @Override
     public void restoreFromBundle(Bundle bundle) {
         super.restoreFromBundle(bundle);
+        //pre-v774 saves stored this buff dormant
+        if (cooldown() == Float.MAX_VALUE) timeToNow();
         state = bundle.getEnum(STATE, Heat.State.class);
         power = bundle.getFloat(POWER);
         overheatlife = bundle.getInt(HEAL);
 
         if (power >= 50 && state != State.OVERHEAT) ActionIndicator.setAction(this);
+    }
+
+    @Override
+    public boolean act() {
+        Timeproc(TICK);
+        spend(TICK);
+        return true;
     }
 
     public void Timeproc(float time) {

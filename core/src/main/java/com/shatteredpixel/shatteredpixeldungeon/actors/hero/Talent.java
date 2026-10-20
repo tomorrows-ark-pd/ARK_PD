@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
@@ -83,6 +84,8 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 public enum Talent {
@@ -1083,6 +1086,16 @@ public enum Talent {
         }
     }
 
+    private static final HashSet<String> removedTalents = new HashSet<>();
+    static {
+        //nothing atm
+    }
+
+    private static final HashMap<String, String> renamedTalents = new HashMap<>();
+    static {
+        //nothing atm
+    }
+
     public static void restoreTalentsFromBundle(Bundle bundle, Hero hero) {
         if (hero.heroClass != null) initClassTalents(hero);
         if (hero.subClass != null) initSubclassTalents(hero);
@@ -1096,9 +1109,18 @@ public enum Talent {
             }
 
             if (tierBundle != null) {
-                for (Talent talent : tier.keySet()) {
-                    if (tierBundle.contains(talent.name())) {
-                        tier.put(talent, Math.min(tierBundle.getInt(talent.name()), talent.maxPoints()));
+                for (String tName : tierBundle.getKeys()) {
+                    int points = tierBundle.getInt(tName);
+                    if (renamedTalents.containsKey(tName)) tName = renamedTalents.get(tName);
+                    if (!removedTalents.contains(tName)) {
+                        try {
+                            Talent talent = Talent.valueOf(tName);
+                            if (tier.containsKey(talent)) {
+                                tier.put(talent, Math.min(points, talent.maxPoints()));
+                            }
+                        } catch (Exception e) {
+                            Game.reportException(e);
+                        }
                     }
                 }
             }

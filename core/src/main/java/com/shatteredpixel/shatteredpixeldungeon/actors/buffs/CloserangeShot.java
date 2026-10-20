@@ -40,6 +40,13 @@ public class CloserangeShot extends Buff {
         else { return Messages.get(this, "passive"); }
     }
 
+    @Override
+    public boolean act() {
+        isActived();
+        spend(TICK);
+        return true;
+    }
+
     public void isActived() {
         int range = 2;
         if (Dungeon.hero.hasTalent(Talent.ZERO_RANGE_SHOT)) range -= 1;
@@ -70,6 +77,8 @@ public class CloserangeShot extends Buff {
     @Override
     public void restoreFromBundle( Bundle bundle ) {
         super.restoreFromBundle( bundle );
+        //pre-v774 saves stored this buff dormant
+        if (cooldown() == Float.MAX_VALUE) timeToNow();
         actived = bundle.getBoolean( ACTIVE );
     }
 }

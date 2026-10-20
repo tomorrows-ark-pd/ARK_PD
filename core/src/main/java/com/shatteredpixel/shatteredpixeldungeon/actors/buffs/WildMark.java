@@ -62,6 +62,13 @@ public class WildMark extends Buff implements ActionIndicator.Action {
         return Messages.get(this, "desc", charge, Math.floor(pcharge));
     }
 
+    @Override
+    public boolean act() {
+        Charged(TICK);
+        spend(TICK);
+        return true;
+    }
+
     public void Charged(float time) {
         if (charge >= maxcharge) {
             ActionIndicator.setAction(this);
@@ -212,6 +219,8 @@ public class WildMark extends Buff implements ActionIndicator.Action {
     @Override
     public void restoreFromBundle(Bundle bundle) {
         super.restoreFromBundle(bundle);
+        //pre-v774 saves stored this buff dormant
+        if (cooldown() == Float.MAX_VALUE) timeToNow();
 
         charge = bundle.getInt(CHARGE);
         if (charge > 0) ActionIndicator.setAction(this);

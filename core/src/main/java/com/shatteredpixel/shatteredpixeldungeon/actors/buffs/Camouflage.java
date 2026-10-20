@@ -50,4 +50,34 @@ public class Camouflage extends Invisibility {
         }
         return false;
     }
+
+    //ends the hero's Camouflage once an enemy is within 2 tiles, checked right after each hero turn
+    public static class HeroReveal extends Buff {
+        {
+            actPriority = HERO_PRIO - 1;
+        }
+
+        @Override
+        public boolean act() {
+            if (target.buff(Camouflage.class) == null) {
+                detach();
+                return true;
+            }
+
+            PathFinder.buildDistanceMap(target.pos, BArray.not(Dungeon.level.solid, null), 2);
+            for (int cell = 0; cell < PathFinder.distance.length; cell++) {
+                if (PathFinder.distance[cell] < Integer.MAX_VALUE) {
+                    Char ch = Actor.findChar(cell);
+                    if (ch != null && ch != target && ch.alignment == Char.Alignment.ENEMY) {
+                        Buff.detach(target, Camouflage.class);
+                        detach();
+                        return true;
+                    }
+                }
+            }
+
+            spend(TICK);
+            return true;
+        }
+    }
 }

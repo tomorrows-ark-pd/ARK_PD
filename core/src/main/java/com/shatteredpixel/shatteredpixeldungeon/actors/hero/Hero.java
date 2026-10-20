@@ -905,66 +905,9 @@ public class Hero extends Char {
             return;
         }
 
-        CloserangeShot crshot = buff(CloserangeShot.class);
-        if (crshot != null) {
-            crshot.isActived();
-        }
-
-        WildMark mark = buff(WildMark.class);
-        if (mark != null) {
-            mark.Charged(time);
-        } else if (subClass == HeroSubClass.WILD) Buff.affect(this, WildMark.class);
-
         if (Dungeon.depth > 35 && Dungeon.extrastage_Sea && Dungeon.level.seaTerrors.get(pos) != null) {
             Dungeon.level.seaTerrors.get(pos).spendTime(this, time);
         }
-
-        if (belongings.weapon() instanceof PatriotSpear) {
-            if (belongings.armor() instanceof PlateArmor) {
-                if (belongings.getItem(RingOfMight.class) != null && belongings.getItem(RingOfTenacity.class) != null) {
-                    if (belongings.getItem(RingOfTenacity.class).isEquipped(this) && belongings.getItem(RingOfMight.class).isEquipped(this)) {
-                        for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-                            if (Dungeon.level.adjacent(mob.pos, pos) && mob.alignment != Char.Alignment.ALLY && !mob.properties().contains(Property.NPC)
-                                    && !(mob instanceof Shopkeeper) && !(mob instanceof ImpShopkeeper)) {
-                                mob.sprite.emitter().burst(ShadowParticle.CURSE, 15);
-                                Buff.affect(mob, Hex.class, 3f);
-                                int dmg = mob.HP / 8;
-                                dmg = Math.min(dmg, 30);
-                                dmg = Math.max(3, dmg);
-                                mob.damage(dmg, this);
-                            }
-                        }
-                        this.sprite.emitter().burst(ShadowParticle.UP, 2);
-                    }
-                }
-            }
-        }
-
-        if (belongings.weapon() instanceof Gluttony) {
-            if (Random.Int(6) == 0) ((Gluttony) belongings.weapon()).SPCharge(1);
-        }
-
-        if (belongings.weapon() instanceof Echeveria && STR() >= ((Echeveria) belongings.weapon()).STRReq())
-            ((Echeveria) belongings.weapon()).SPCharge(time);
-        if (belongings.weapon() instanceof Suffering && STR() >= ((Suffering) belongings.weapon()).STRReq())
-            ((Suffering) belongings.weapon()).SPCharge(2f * time);
-
-        if (subClass == HeroSubClass.HEAT) {
-            Heat heat = buff(Heat.class);
-            if (heat == null) {
-                Buff.affect(this, Heat.class);
-            } else heat.Timeproc(time);
-        }
-        PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.not(Dungeon.level.solid, null), 2);
-        for (int cell = 0; cell < PathFinder.distance.length; cell++) {
-            if (PathFinder.distance[cell] < Integer.MAX_VALUE) {
-                Char ch = Actor.findChar(cell);
-                if (ch != null && !(ch instanceof Hero) && ch.alignment == Char.Alignment.ENEMY) {
-                    Buff.detach(Dungeon.hero, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Camouflage.class);
-                }
-            }
-        }
-
 
         super.spend(time);
     }

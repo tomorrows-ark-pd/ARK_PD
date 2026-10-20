@@ -81,6 +81,16 @@ public class Echeveria extends MeleeWeapon{
     }
 
     @Override
+    protected boolean hasPassive() {
+        return true;
+    }
+
+    @Override
+    protected void passiveTurn(Hero hero) {
+        if (hero.STR() >= STRReq()) SPCharge(1f);
+    }
+
+    @Override
     public void SPCharge(float value) {
         if (Dungeon.bossLevel()) value = 2;
         super.SPCharge(value);

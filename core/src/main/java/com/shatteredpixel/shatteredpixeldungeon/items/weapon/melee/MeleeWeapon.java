@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.RingOfEvasion;
@@ -65,6 +66,36 @@ public class MeleeWeapon extends Weapon {
 		chargevalue *= RingOfMistress.SPMultiplier(Dungeon.hero);
 		charge = Math.min(charge+chargevalue, chargeCap);
 		updateQuickslot();
+	}
+
+	//weapons returning true get passiveTurn() called once per turn while wielded
+	protected boolean hasPassive() {
+		return false;
+	}
+
+	protected void passiveTurn(Hero hero) {
+	}
+
+	@Override
+	public void activate(Char ch) {
+		super.activate(ch);
+		if (hasPassive() && ch instanceof Hero) Buff.affect(ch, PassiveTracker.class);
+	}
+
+	public static class PassiveTracker extends Buff {
+
+		@Override
+		public boolean act() {
+			Hero hero = (Hero) target;
+			if (hero.belongings.weapon instanceof MeleeWeapon && ((MeleeWeapon) hero.belongings.weapon).hasPassive()) {
+				//skipped, not detached, while the weapon is lost to LostInventory
+				if (hero.belongings.weapon() != null) ((MeleeWeapon) hero.belongings.weapon).passiveTurn(hero);
+				spend(TICK);
+			} else {
+				detach();
+			}
+			return true;
+		}
 	}
 	
 	@Override

@@ -101,6 +101,7 @@ public class CloakOfShadows extends Artifact {
 				else if (charge <= 0) {
 					if (hero.hasTalent(Talent.LIGHT_CLOAK) && hero.buff(Talent.LightClockCooldown.class) == null) {
 						Buff.affect(hero, Camouflage.class, 10f);
+						Buff.affect(hero, Camouflage.HeroReveal.class);
 						Buff.affect(hero, Talent.LightClockCooldown.class, 250 - hero.pointsInTalent(Talent.LIGHT_CLOAK) * 50);
 						hero.spend( 1f );
 						hero.sprite.operate( hero.pos );
