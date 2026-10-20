@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.utils.Holiday;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
 import com.watabou.input.PointerEvent;
@@ -82,6 +83,11 @@ public class PixelScene extends Scene {
 		super.create();
 
 		GameScene.scene = null;
+
+		//leaving a game scene for a menu clears the holiday cache
+		if (!inGameScene && !(this instanceof InterlevelScene)){
+			Holiday.clearCachedHoliday();
+		}
 
 		float minWidth, minHeight;
 		if (landscape()) {

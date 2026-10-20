@@ -766,7 +766,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_item");
                     String hint = Messages.get(item, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -812,7 +812,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_enchantment");
                     String hint = Messages.get(ench, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -832,7 +832,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_glyph");
                     String hint = Messages.get(glyph, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -915,7 +915,7 @@ public class WndJournal extends WndTabbed {
                         desc = Messages.get(CatalogTab.class, "not_seen_ally");
                     }
                     String hint = Messages.get(mob, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -954,7 +954,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_trap");
                     String hint = Messages.get(trap, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -978,7 +978,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_plant");
                     String hint = Messages.get(plant, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;

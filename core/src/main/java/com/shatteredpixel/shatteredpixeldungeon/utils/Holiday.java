@@ -42,10 +42,18 @@ public enum Holiday {
 	WINTER_HOLIDAYS,        //3rd week of December through 1st week of January
 	NEW_YEARS;              //Dec 27th to Jan 2nd                                   (7 days)
 
-	//no caching here (unlike upstream) - this fork's PixelScene has no invalidation hook to
-	//clear a cache against, so we just recompute on every call instead
+	//we cache the holiday here so that holiday logic doesn't suddenly shut off mid-game
+	//this gets cleared on game launch (of course), and whenever leaving a game scene
+	private static Holiday cached;
+	public static void clearCachedHoliday(){
+		cached = null;
+	}
+
 	public static Holiday getCurrentHoliday(){
-		return getHolidayForDate((GregorianCalendar) GregorianCalendar.getInstance());
+		if (cached == null){
+			cached = getHolidayForDate((GregorianCalendar) GregorianCalendar.getInstance());
+		}
+		return cached;
 	}
 
 	//requires a gregorian calendar

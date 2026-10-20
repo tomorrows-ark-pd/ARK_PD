@@ -184,7 +184,7 @@ public enum Document {
 
 	public String discoverHint( String page ){
 		String hint = Messages.get( this, name() + "." + page + ".discover_hint" );
-		if (hint.equals("!!!NO TEXT FOUND!!!")){
+		if (hint.equals(Messages.NO_TEXT_FOUND)){
 			hint = Messages.get( Document.class, "discover_hint_generic" );
 		}
 		return hint;
@@ -192,7 +192,7 @@ public enum Document {
 
 	public String discoverHint(){
 		String hint = Messages.get( this, name() + ".discover_hint" );
-		if (hint.equals("!!!NO TEXT FOUND!!!")){
+		if (hint.equals(Messages.NO_TEXT_FOUND)){
 			hint = Messages.get( Document.class, "discover_hint_generic" );
 		}
 		return hint;
