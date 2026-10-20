@@ -44,6 +44,13 @@ import java.util.Collection;
 
 public class LaboratoryRoom extends SpecialRoom {
 
+	//up to 13 items plus the pot, so a 5x5 room could run out of floor
+	@Override
+	public int minWidth() { return 6; }
+
+	@Override
+	public int minHeight() { return 6; }
+
 	public void paint( Level level ) {
 		
 		Painter.fill( level, this, Terrain.WALL );

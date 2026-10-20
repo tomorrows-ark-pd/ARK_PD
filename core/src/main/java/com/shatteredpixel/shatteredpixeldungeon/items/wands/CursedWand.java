@@ -280,12 +280,14 @@ public class CursedWand {
 
             //inter-level teleportation
             case 2:
-                if (Dungeon.depth > 1 && !Dungeon.bossLevel() && user == Dungeon.hero) {
+                //extra stages (31+) only send the hero to earlier extra-stage floors, 27-30 don't exist
+                int minDepth = Dungeon.depth > 30 ? 31 : 1;
+                if (Dungeon.depth > minDepth && !Dungeon.bossLevel() && user == Dungeon.hero) {
 
                     //each depth has 1 more weight than the previous depth.
-                    float[] depths = new float[Dungeon.depth - 1];
-                    for (int i = 1; i < Dungeon.depth; i++) depths[i - 1] = i;
-                    int depth = 1 + Random.chances(depths);
+                    float[] depths = new float[Dungeon.depth - minDepth];
+                    for (int i = minDepth; i < Dungeon.depth; i++) depths[i - minDepth] = i;
+                    int depth = minDepth + Random.chances(depths);
 
                     Buff buff = Dungeon.hero.buff(TimekeepersHourglass.timeFreeze.class);
                     if (buff != null) buff.detach();
@@ -295,6 +297,7 @@ public class CursedWand {
 
                     InterlevelScene.mode = InterlevelScene.Mode.RETURN;
                     InterlevelScene.returnDepth = depth;
+                    InterlevelScene.returnBranch = 0;
                     InterlevelScene.returnPos = -1;
                     Game.switchScene(InterlevelScene.class);
 

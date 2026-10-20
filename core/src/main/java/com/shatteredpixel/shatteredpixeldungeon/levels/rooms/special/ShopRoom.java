@@ -192,30 +192,30 @@ public class ShopRoom extends SpecialRoom {
                     w = new Enfild();
                 }
                 w2 = new Usg();
-                itemsToSpawn.add(Generator.random(Generator.misTiers[1]).quantity(2).identify());
-                itemsToSpawn.add(new LeatherArmor().identify());
+                itemsToSpawn.add(Generator.random(Generator.misTiers[1]).quantity(2).identify(false));
+                itemsToSpawn.add(new LeatherArmor().identify(false));
                 if (Dungeon.isChallenged(Challenges.NO_HERBALISM))
                     itemsToSpawn.add(new StoneOfAugmentation());
                 break;
 
             case 11:
                 w = (MeleeWeapon) Generator.random(Generator.wepTiers[2]);
-                itemsToSpawn.add(new Ragesawblade().quantity(1).identify());
-                itemsToSpawn.add(new PurgatoryKnife().quantity(1).identify());
-                itemsToSpawn.add(new MailArmor().identify());
+                itemsToSpawn.add(new Ragesawblade().quantity(1).identify(false));
+                itemsToSpawn.add(new PurgatoryKnife().quantity(1).identify(false));
+                itemsToSpawn.add(new MailArmor().identify(false));
                 break;
 
             case 16:
                 w = (MeleeWeapon) Generator.random(Generator.wepTiers[3]);
-                itemsToSpawn.add(Generator.random(Generator.misTiers[3]).quantity(2).identify());
-                itemsToSpawn.add(new ScaleArmor().identify());
+                itemsToSpawn.add(Generator.random(Generator.misTiers[3]).quantity(2).identify(false));
+                itemsToSpawn.add(new ScaleArmor().identify(false));
                 break;
 
             case 20:
             case 21:
                 w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-                itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify());
-                itemsToSpawn.add(new PlateArmor().identify());
+                itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
+                itemsToSpawn.add(new PlateArmor().identify(false));
                 itemsToSpawn.add(new Torch());
                 itemsToSpawn.add(new Torch());
                 if (!Dungeon.isChallenged(Challenges.NO_HERBALISM)) itemsToSpawn.add(new Torch());
@@ -224,22 +224,22 @@ public class ShopRoom extends SpecialRoom {
             case 31:
                 if (Dungeon.extrastage_Gavial) {
                     w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify());
-                    itemsToSpawn.add(new PlateArmor().identify());
+                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
+                    itemsToSpawn.add(new PlateArmor().identify(false));
                     itemsToSpawn.add(new PotionOfHolyFuror());
                     break;
                 } else if (Dungeon.extrastage_Sea) {
                     w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify());
-                    itemsToSpawn.add(new PlateArmor().identify());
+                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
+                    itemsToSpawn.add(new PlateArmor().identify(false));
                     itemsToSpawn.add(new ScrollOfUpgrade());
                     itemsToSpawn.add(new SanityPotion());
                     itemsToSpawn.add(new SanityPotion());
                     break;
                 } else {
                     w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify());
-                    itemsToSpawn.add(new PlateArmor().identify());
+                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
+                    itemsToSpawn.add(new PlateArmor().identify(false));
                     itemsToSpawn.add(new ScrollOfUpgrade());
                     itemsToSpawn.add(new ScrollOfUpgrade());
                     break;
@@ -248,8 +248,8 @@ public class ShopRoom extends SpecialRoom {
             case 36:
                 if (Dungeon.extrastage_Gavial) {
                     w = (MeleeWeapon) Generator.random(Generator.wepTiers[4]);
-                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify());
-                    itemsToSpawn.add(new PlateArmor().identify());
+                    itemsToSpawn.add(Generator.random(Generator.misTiers[4]).quantity(2).identify(false));
+                    itemsToSpawn.add(new PlateArmor().identify(false));
                     itemsToSpawn.add(new PortableCover());
                     itemsToSpawn.add(new PortableCover());
                     break;
@@ -263,14 +263,14 @@ public class ShopRoom extends SpecialRoom {
         w.enchant(null);
         w.cursed = false;
         w.level(0);
-        w.identify();
+        w.identify(false);
         itemsToSpawn.add(w);
 
         if (w2 != null) {
             w2.enchant(null);
             w2.cursed = false;
             w2.level(0);
-            w2.identify();
+            w2.identify(false);
             itemsToSpawn.add(w2);
         }
 
@@ -278,8 +278,12 @@ public class ShopRoom extends SpecialRoom {
 
         itemsToSpawn.add(new MerchantsBeacon());
 
-        if (!Dungeon.isChallenged(Challenges.NO_HERBALISM) || Dungeon.depth != 6)
-            itemsToSpawn.add(ChooseBag(Dungeon.hero.belongings));
+        if (!Dungeon.isChallenged(Challenges.NO_HERBALISM) || Dungeon.depth != 6) {
+            Bag bag = ChooseBag(Dungeon.hero.belongings);
+            if (bag != null) {
+                itemsToSpawn.add(bag);
+            }
+        }
 
         itemsToSpawn.add(new PotionOfHealing());
         if (!Dungeon.isChallenged(Challenges.NO_HERBALISM))
