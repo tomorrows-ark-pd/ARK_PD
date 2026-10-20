@@ -640,19 +640,12 @@ public enum Catalog {
 		//old logic for pre-2.5 catalog-specific badges
 		Badges.loadGlobal();
 
-		//if ALL_ITEMS_IDENTIFIED was unlocked, every item in every category is seen
-		if (Badges.isUnlocked(Badges.Badge.ALL_ITEMS_IDENTIFIED)){
-			for (Catalog cat : values()){
+		//ALL_ITEMS_IDENTIFIED only ever covered the badge-tracked catalogs
+		boolean allIdentified = Badges.isUnlocked(Badges.Badge.ALL_ITEMS_IDENTIFIED);
+		for (Catalog cat : catalogBadges.keySet()){
+			if (allIdentified || Badges.isUnlocked(catalogBadges.get(cat))){
 				for (Class<?> item : cat.items()){
 					cat.seen.put(item, true);
-				}
-			}
-		} else {
-			for (Catalog cat : values()){
-				if (Badges.isUnlocked(catalogBadges.get(cat))){
-					for (Class<?> item : cat.items()){
-						cat.seen.put(item, true);
-					}
 				}
 			}
 		}
