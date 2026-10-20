@@ -163,7 +163,6 @@ public class MissileSprite extends ItemSprite implements Tweener.Listener {
 			speed *= 3f;
 			
 		} else if (item instanceof SpiritBow.SpiritArrow
-				|| item instanceof ScorpioSprite.ScorpioShot
 				|| item instanceof WSprite.TenguShuriken){
 			speed *= 1.5f;
 		}
