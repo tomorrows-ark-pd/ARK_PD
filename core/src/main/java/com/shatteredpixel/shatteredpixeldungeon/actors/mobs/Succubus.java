@@ -96,8 +96,8 @@ public class Succubus extends Mob {
     }
 
     @Override
-    public void move(int step) {
-        super.move(step);
+    public void move(int step, boolean travelling) {
+        super.move(step, travelling);
         if (state == HUNTING && buff(Acceleration.class) == null) {
             Buff.affect(this, Acceleration.class, 15f);
             Buff.affect(this, Camouflage.class, 15f);

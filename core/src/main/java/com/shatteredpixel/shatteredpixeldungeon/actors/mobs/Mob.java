@@ -357,29 +357,35 @@ public abstract class Mob extends Char {
     }
 
     @Override
-    public void add(Buff buff) {
-        super.add(buff);
-        if (buff instanceof Amok || buff instanceof Corruption) {
-            state = HUNTING;
-        } else if (buff instanceof Terror) {
-            state = FLEEING;
-        } else if (buff instanceof Sleep) {
-            state = SLEEPING;
-            postpone(Sleep.SWS);
+    public boolean add(Buff buff) {
+        if (super.add(buff)) {
+            if (buff instanceof Amok || buff instanceof Corruption) {
+                state = HUNTING;
+            } else if (buff instanceof Terror) {
+                state = FLEEING;
+            } else if (buff instanceof Sleep) {
+                state = SLEEPING;
+                postpone(Sleep.SWS);
+            }
+            return true;
         }
+        return false;
     }
 
     @Override
-    public void remove(Buff buff) {
-        super.remove(buff);
-        if (buff instanceof Terror) {
-            if (enemySeen) {
-                sprite.showStatus(CharSprite.NEGATIVE, Messages.get(this, "rage"));
-                state = HUNTING;
-            } else {
-                state = WANDERING;
+    public boolean remove(Buff buff) {
+        if (super.remove(buff)) {
+            if (buff instanceof Terror) {
+                if (enemySeen) {
+                    sprite.showStatus(CharSprite.NEGATIVE, Messages.get(this, "rage"));
+                    state = HUNTING;
+                } else {
+                    state = WANDERING;
+                }
             }
+            return true;
         }
+        return false;
     }
 
     protected boolean canAttack(Char enemy) {
