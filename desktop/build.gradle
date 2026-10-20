@@ -134,9 +134,6 @@ dependencies {
     implementation "org.lwjgl:lwjgl-tinyfd:3.3.3:natives-linux-arm64"
 
     compileOnly project(':services:updates:debugUpdates')
-    compileOnly project(':services:news:debugNews')
     debugServices project(':services:updates:debugUpdates')
-    debugServices project(':services:news:debugNews')
     runtimeOnly project(':services:updates:githubUpdates')
-    runtimeOnly project(':services:news:shatteredNews')
 }

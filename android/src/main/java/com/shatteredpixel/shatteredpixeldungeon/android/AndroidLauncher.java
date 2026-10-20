@@ -21,6 +21,8 @@ import com.badlogic.gdx.graphics.g2d.freetype.FreeType;
 import com.badlogic.gdx.utils.GdxNativesLoader;
 import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
+import com.shatteredpixel.shatteredpixeldungeon.services.updates.UpdateImpl;
+import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.watabou.input.KeyEvent;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.ui.Button;
@@ -62,6 +64,26 @@ public class AndroidLauncher extends AndroidApplication {
 				Game.versionCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 			} catch (PackageManager.NameNotFoundException e) {
 				Game.versionCode = 0;
+			}
+
+			//we want to try and ID if we were installed by a 3rd party appstore.
+			// If so we vary update checking a bit.
+			String installer;
+			try {
+				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R){
+					installer = getPackageManager().getInstallSourceInfo(getPackageName()).getInstallingPackageName();
+				} else {
+					installer = getPackageManager().getInstallerPackageName(getPackageName());
+				}
+				if (installer == null) installer = "???";
+			} catch (Exception e) {
+				installer = "???";
+			}
+
+			//if we were installed by a known 3rd party appstore that auto-updates, disable update checking
+			if (UpdateImpl.supportsUpdates()
+					&& !installer.contains("fdroid") && !installer.contains("com.looker.droidify") && !installer.contains("com.uptodown")) {
+				Updates.service = UpdateImpl.getUpdateService();
 			}
 
 			FileUtils.setDefaultFileProperties(Files.FileType.Local, "");

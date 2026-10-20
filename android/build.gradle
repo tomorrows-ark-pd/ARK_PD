@@ -26,6 +26,9 @@ android {
         debug {
             applicationIdSuffix ".indev"
             versionNameSuffix '-INDEV'
+            dependencies {
+                debugImplementation project(':services:updates:debugUpdates')
+            }
         }
 
         release {
@@ -39,6 +42,10 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             applicationIdSuffix '.Release'
             versionNameSuffix '-Release'
+
+            dependencies {
+                releaseImplementation project(':services:updates:githubUpdates')
+            }
         }
     }
 

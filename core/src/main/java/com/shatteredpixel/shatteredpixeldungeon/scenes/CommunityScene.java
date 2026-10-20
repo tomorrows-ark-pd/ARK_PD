@@ -24,7 +24,6 @@ package com.shatteredpixel.shatteredpixeldungeon.scenes;
 import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Archs;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ExitButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
@@ -35,9 +34,7 @@ import com.watabou.noosa.Camera;
 import com.watabou.utils.DeviceCompat;
 import com.watabou.utils.RectF;
 
-public class NewsScene extends PixelScene {
-
-	boolean displayingNoArticles = false;
+public class CommunityScene extends PixelScene {
 
 	private static final int BTN_HEIGHT = 44;
 	private static final int BTN_WIDTH = 100;
@@ -124,14 +121,6 @@ public class NewsScene extends PixelScene {
 	@Override
 	protected void onBackPressed() {
 		TomorrowRogueNight.switchNoFade( TitleScene.class );
-	}
-
-	@Override
-	public void update() {
-		if (displayingNoArticles && News.articlesAvailable()){
-			TomorrowRogueNight.seamlessResetScene();
-		}
-		super.update();
 	}
 
 }
