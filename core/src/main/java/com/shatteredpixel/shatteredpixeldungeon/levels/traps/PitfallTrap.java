@@ -53,7 +53,7 @@ public class PitfallTrap extends Trap {
 			return;
 		}
 
-		DelayedPit p = Buff.affect(Dungeon.hero, DelayedPit.class, 1);
+		DelayedPit p = Buff.append(Dungeon.hero, DelayedPit.class, 1);
 		p.depth = Dungeon.depth;
 		p.pos = pos;
 
@@ -82,16 +82,18 @@ public class PitfallTrap extends Trap {
 
 		@Override
 		public boolean act() {
+			boolean herofell = false;
 			if (depth == Dungeon.depth) {
 				for (int i : PathFinder.NEIGHBOURS9) {
 
 					int cell = pos + i;
 
-					if (Dungeon.level.solid[pos+i] && !Dungeon.level.passable[pos+i]){
+					if (!Dungeon.level.insideMap(cell)
+							|| (Dungeon.level.solid[cell] && !Dungeon.level.passable[cell])){
 						continue;
 					}
 
-					CellEmitter.floor(pos+i).burst(PitfallParticle.FACTORY8, 12);
+					CellEmitter.floor(cell).burst(PitfallParticle.FACTORY8, 12);
 
 					Heap heap = Dungeon.level.heaps.get(cell);
 
@@ -103,6 +105,7 @@ public class PitfallTrap extends Trap {
 						}
 						heap.sprite.kill();
 						GameScene.discard(heap);
+						heap.sprite.drop();
 						Dungeon.level.heaps.remove(cell);
 					}
 
@@ -112,7 +115,7 @@ public class PitfallTrap extends Trap {
 					if (ch != null && !ch.flying
 						&& !(ch.alignment == Char.Alignment.NEUTRAL && Char.hasProp(ch, Char.Property.IMMOVABLE))) {
 						if (ch == Dungeon.hero) {
-							Chasm.heroFall(cell);
+							herofell = true;
 						} else {
 							Chasm.mobFall((Mob) ch);
 						}
@@ -121,8 +124,13 @@ public class PitfallTrap extends Trap {
 				}
 			}
 
+			//process hero falling last
+			if (herofell){
+				Chasm.heroFall(Dungeon.hero.pos);
+			}
+
 			detach();
-			return true;
+			return !herofell;
 		}
 
 		private static final String POS = "pos";

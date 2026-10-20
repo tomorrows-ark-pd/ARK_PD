@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -82,15 +83,16 @@ public class TeleportationTrap extends Trap {
 
 		Heap heap = Dungeon.level.heaps.get(pos);
 
-		if (heap != null){
+		if (heap != null && heap.type == Heap.Type.HEAP){
 			int cell = Dungeon.level.randomRespawnCell( null );
 
 			Item item = heap.pickUp();
 
 			if (cell != -1) {
-				Heap dropped = Dungeon.level.drop( item, cell );
-				dropped.type = heap.type;
-				dropped.sprite.view( dropped );
+				Dungeon.level.drop( item, cell );
+				if (item instanceof Honeypot.ShatteredPot){
+					((Honeypot.ShatteredPot)item).movePot(pos, cell);
+				}
 			}
 		}
 	}
