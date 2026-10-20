@@ -72,11 +72,6 @@ public class ArcaneArmor extends Buff {
 	public int icon() {
 		return BuffIndicator.ARMOR;
 	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
 	
 	@Override
 	public String desc() {
@@ -98,5 +93,9 @@ public class ArcaneArmor extends Buff {
 		super.restoreFromBundle( bundle );
 		interval = bundle.getInt( INTERVAL );
 		level = bundle.getInt( LEVEL );
+	}
+
+	public void delay( float value ){
+		spend(value);
 	}
 }

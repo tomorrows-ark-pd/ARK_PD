@@ -70,7 +70,7 @@ public class ArtifactRecharge extends Buff {
 		return this;
 	}
 	
-	public ArtifactRecharge prolong( float amount ){
+	public ArtifactRecharge extend( float amount ){
 		left += amount;
 		return this;
 	}
@@ -88,11 +88,6 @@ public class ArtifactRecharge extends Buff {
 	@Override
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - left) / DURATION);
-	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
 	}
 	
 	@Override
@@ -115,5 +110,22 @@ public class ArtifactRecharge extends Buff {
 		super.restoreFromBundle(bundle);
 		left = bundle.getFloat(LEFT);
 		ignoreHornOfPlenty = bundle.getBoolean(IGNORE_HORN);
+	}
+
+	public float left(){
+		return left;
+	}
+
+	@Override
+	public String iconTextDisplay() {
+		return Integer.toString((int)left+1);
+	}
+
+	public static void chargeArtifacts( Hero hero, float turns ){
+		for (Buff b : hero.buffs()){
+			if (b instanceof Artifact.ArtifactBuff && !((Artifact.ArtifactBuff) b).isCursed()){
+				((Artifact.ArtifactBuff) b).charge(hero, turns);
+			}
+		}
 	}
 }

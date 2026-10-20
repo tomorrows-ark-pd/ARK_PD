@@ -978,10 +978,6 @@ public class Hero extends Char {
         return previousActionTime;
     }
 
-    public float getNextTime() {
-        return this.time;
-    }
-
     @Override
     public boolean act() {
 

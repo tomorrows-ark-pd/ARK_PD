@@ -130,11 +130,6 @@ public class Earthroot extends Plant {
 		public float iconFadePercent() {
 			return Math.max(0, (target.HT - level) / (float) target.HT);
 		}
-		
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
-		}
 
 		@Override
 		public String desc() {

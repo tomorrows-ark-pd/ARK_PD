@@ -61,16 +61,6 @@ public class Ooze extends Buff {
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - left) / DURATION);
 	}
-	
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
-	public String heroMessage() {
-		return Messages.get(this, "heromsg");
-	}
 
 	@Override
 	public String desc() {
@@ -104,5 +94,9 @@ public class Ooze extends Buff {
 			detach();
 		}
 		return true;
+	}
+
+	public void extend( float duration ) {
+		left += duration;
 	}
 }

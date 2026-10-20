@@ -190,11 +190,6 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 			return Math.min(1, (turnsForNext - turnsToNext)/(turnsForNext));
 		}
 	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
 	
 	@Override
 	public String desc() {

@@ -66,11 +66,6 @@ public class AdrenalineSurge extends Buff {
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
 	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
 	
 	@Override
 	public String desc() {
@@ -92,5 +87,9 @@ public class AdrenalineSurge extends Buff {
 		super.restoreFromBundle( bundle );
 		boost = bundle.getInt( BOOST );
 		interval = bundle.getFloat(INTERVAL);
+	}
+
+	public void delay( float value ){
+		spend(value);
 	}
 }

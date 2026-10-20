@@ -21,8 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 
@@ -39,7 +40,6 @@ public class MagicImmune extends FlavourBuff {
 		immunities.addAll(AntiMagic.RESISTS);
 	}
 	
-	//FIXME what about active buffs/debuffs?, what about rings? what about artifacts?
 	
 	@Override
 	public int icon() {
@@ -55,15 +55,32 @@ public class MagicImmune extends FlavourBuff {
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
 	}
-	
+
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
+	public boolean attachTo(Char target) {
+		if (super.attachTo(target)){
+			for (Buff b : target.buffs()){
+				for (Class immunity : immunities){
+					if (b.getClass().isAssignableFrom(immunity)){
+						b.detach();
+						break;
+					}
+				}
+			}
+			if (target instanceof Hero){
+				((Hero) target).updateHT(false);
+			}
+			return true;
+		} else {
+			return false;
+		}
 	}
-	
+
 	@Override
-	public String desc() {
-		return Messages.get(this, "desc", dispTurns());
+	public void detach() {
+		super.detach();
+		if (target instanceof Hero){
+			((Hero) target).updateHT(false);
+		}
 	}
-	
 }

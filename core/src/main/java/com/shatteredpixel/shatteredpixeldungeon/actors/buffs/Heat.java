@@ -114,7 +114,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
 
 
         target.sprite.showStatus(CharSprite.NEGATIVE, "%d", reduHP);
-        target.sprite.showStatus(CharSprite.NEGATIVE, toString());
+        target.sprite.showStatus(CharSprite.NEGATIVE, name());
 
         ActionIndicator.clearAction(this);
     }
@@ -124,7 +124,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
     }
 
     @Override
-    public String toString() {
+    public String name() {
         switch (state){
             case NORMAL: default:
                 return Messages.get(this, "normal");

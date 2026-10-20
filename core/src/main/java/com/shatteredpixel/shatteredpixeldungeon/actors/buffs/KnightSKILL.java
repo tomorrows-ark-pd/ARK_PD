@@ -52,11 +52,6 @@ public class KnightSKILL extends Buff implements ActionIndicator.Action {
         return Math.max(0, (initialComboTime - comboTime)/ initialComboTime);
     }
 
-    @Override
-    public String toString() {
-        return Messages.get(this, "name");
-    }
-
     public void hit( Char enemy ) {
         comboTime = 5f;
 

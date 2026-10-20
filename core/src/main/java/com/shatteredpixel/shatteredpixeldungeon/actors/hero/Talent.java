@@ -316,16 +316,6 @@ public enum Talent {
         public int icon() {
             return BuffIndicator.MARK;
         }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
-        }
     }
 
     ;
@@ -334,16 +324,6 @@ public enum Talent {
         @Override
         public int icon() {
             return BuffIndicator.COOL_TIME;
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
         }
     }
 
@@ -354,16 +334,6 @@ public enum Talent {
         public int icon() {
             return BuffIndicator.COOL_TIME;
         }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
-        }
     }
 
     ;
@@ -372,16 +342,6 @@ public enum Talent {
         @Override
         public int icon() {
             return BuffIndicator.COOL_TIME;
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
         }
     }
 

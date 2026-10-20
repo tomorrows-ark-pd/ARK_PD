@@ -65,11 +65,6 @@ public class ChenCombo extends Buff implements ActionIndicator.Action {
         return super.act();
     }
 
-    @Override
-    public String toString() {
-        return Messages.get(this, "name");
-    }
-
     public void hit(Char enemy) {
 
         count++;
@@ -96,11 +91,6 @@ public class ChenCombo extends Buff implements ActionIndicator.Action {
     public void detach() {
         super.detach();
         ActionIndicator.clearAction(this);
-    }
-
-    @Override
-    public String desc() {
-        return Messages.get(this, "desc");
     }
 
     private static final String COUNT = "count";

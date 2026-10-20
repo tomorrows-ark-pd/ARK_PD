@@ -81,11 +81,6 @@ public class Combo extends Buff implements ActionIndicator.Action {
 	public float iconFadePercent() {
 		return Math.max(0, (initialComboTime - comboTime)/ initialComboTime);
 	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
 	
 	public void hit( Char enemy ) {
 
@@ -150,11 +145,6 @@ public class Combo extends Buff implements ActionIndicator.Action {
 			detach();
 		}
 		return true;
-	}
-
-	@Override
-	public String desc() {
-		return Messages.get(this, "desc");
 	}
 
 	private static final String COUNT = "count";

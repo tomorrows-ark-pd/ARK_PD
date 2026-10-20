@@ -37,7 +37,7 @@ public abstract class Actor implements Bundlable {
 
     public static final float TICK = 1f;
 
-    protected float time;
+    private float time;
 
     private int id = 0;
 
@@ -56,13 +56,19 @@ public abstract class Actor implements Bundlable {
 
     protected abstract boolean act();
 
-    protected void spend(float time) {
+    //Always spends exactly the specified amount of time, regardless of time-influencing factors
+    protected void spendConstant(float time) {
         this.time += time;
         //if time is very close to a whole number, round to a whole number to fix errors
         float ex = Math.abs(this.time % 1f);
         if (ex < .001f) {
             this.time = Math.round(this.time);
         }
+    }
+
+    //spends time, but the amount can be influenced
+    protected void spend(float time) {
+        spendConstant(time);
     }
 
     public void spendToWhole() {
@@ -80,17 +86,26 @@ public abstract class Actor implements Bundlable {
         }
     }
 
-    //forces the actor to act at now + time, even if currently scheduled later
-    protected void forcePostpone(float time) {
-        this.time = now + time;
-        float ex = Math.abs(this.time % 1f);
-        if (ex < .001f) {
-            this.time = Math.round(this.time);
+    public float cooldown() {
+        return time - now;
+    }
+
+    public void clearTime() {
+        spendConstant(-Actor.now());
+        if (this instanceof Char) {
+            for (Buff b : ((Char) this).buffs()) {
+                b.spendConstant(-Actor.now());
+            }
         }
     }
 
-    public float cooldown() {
-        return time - now;
+    public void timeToNow() {
+        time = now;
+    }
+
+    //used when now is being cleared as a part of static fixTime()
+    public void fixTime(float decrement) {
+        time -= decrement;
     }
 
     protected void diactivate() {
@@ -174,7 +189,7 @@ public abstract class Actor implements Bundlable {
         //So that turns always align with a whole number
         min = (int) min;
         for (Actor a : all) {
-            a.time -= min;
+            a.fixTime(min);
         }
 
         if (Dungeon.hero != null && all.contains(Dungeon.hero)) {
@@ -224,7 +239,7 @@ public abstract class Actor implements Bundlable {
     }
 
     public static int curActorPriority() {
-        return current != null ? current.actPriority : DEFAULT;
+        return current != null ? current.actPriority : HERO_PRIO;
     }
 
     public static boolean keepActorThreadAlive = true;
@@ -318,7 +333,7 @@ public abstract class Actor implements Bundlable {
     }
 
     public static void addDelayed(Actor actor, float delay) {
-        add(actor, now + delay);
+        add(actor, now + Math.max(delay, 0));
     }
 
     private static synchronized void add(Actor actor, float time) {
@@ -352,6 +367,15 @@ public abstract class Actor implements Bundlable {
             if (actor.id > 0) {
                 ids.remove(actor.id);
             }
+        }
+    }
+
+    //'freezes' a character in time for a specified amount of time
+    //USE CAREFULLY! Manipulating time like this is useful for some gameplay effects but is tricky
+    public static void delayChar(Char ch, float time) {
+        ch.spendConstant(time);
+        for (Buff b : ch.buffs()) {
+            b.spendConstant(time);
         }
     }
 

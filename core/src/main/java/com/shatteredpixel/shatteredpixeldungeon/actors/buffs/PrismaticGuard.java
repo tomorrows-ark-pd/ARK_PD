@@ -120,11 +120,6 @@ public class PrismaticGuard extends Buff {
 	public float iconFadePercent() {
 		return 1f - HP/(float)maxHP();
 	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
 	
 	@Override
 	public String desc() {

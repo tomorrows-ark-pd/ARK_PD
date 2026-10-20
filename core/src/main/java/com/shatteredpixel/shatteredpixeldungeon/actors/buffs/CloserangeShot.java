@@ -33,11 +33,6 @@ public class CloserangeShot extends Buff {
     }
 
     @Override
-    public String toString() {
-        return Messages.get(this, "name");
-    }
-
-    @Override
     public String desc()
     {
         if (actived)

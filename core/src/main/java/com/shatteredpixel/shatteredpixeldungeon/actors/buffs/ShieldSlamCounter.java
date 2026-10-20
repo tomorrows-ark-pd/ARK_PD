@@ -104,11 +104,6 @@ public class ShieldSlamCounter extends CounterBuff implements ActionIndicator.Ac
     }
 
     @Override
-    public String toString() {
-        return Messages.get(this, "name");
-    }
-
-    @Override
     public String desc() {
         int accumulated = (int) count();
         int cap = (int) getCap();

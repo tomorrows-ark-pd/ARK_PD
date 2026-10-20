@@ -545,11 +545,6 @@ public class TheEndspeaker extends Mob {
         }
 
         @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
         public String desc() {
             return Messages.get(this, "desc", stacks, (int) (stacks * 5));
         }
@@ -618,16 +613,6 @@ public class TheEndspeaker extends Mob {
         }
 
         @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc");
-        }
-
-        @Override
         public boolean act() {
             // This buff is manually controlled, not time-based
             spend(TICK);
@@ -652,16 +637,6 @@ public class TheEndspeaker extends Mob {
         @Override
         public void tintIcon(Image icon) {
             icon.hardlight(0x2244CC);
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc");
         }
 
         @Override
