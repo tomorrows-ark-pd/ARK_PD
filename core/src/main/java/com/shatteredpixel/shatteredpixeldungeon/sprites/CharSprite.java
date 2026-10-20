@@ -900,6 +900,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 			if (jumpCallback != null) {
 				jumpCallback.call();
 			}
+			GameScene.sortMobSprites();
 
 		} else if (tweener == motion) {
 
@@ -909,6 +910,7 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 				motion.killAndErase();
 				motion = null;
 				if (ch != null) ch.onMotionComplete();
+				GameScene.sortMobSprites();
 
 				notifyAll();
 			}

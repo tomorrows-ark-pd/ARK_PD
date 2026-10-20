@@ -83,7 +83,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
@@ -2683,7 +2682,7 @@ public class Hero extends Char {
                 if (fieldOfView[p] && p != pos) {
 
                     if (intentional) {
-                        GameScene.effectOverFog(new CheckedCell(p, pos));
+                        GameScene.checkedCell(p, pos);
                     }
 
                     if (Dungeon.level.secret[p]) {

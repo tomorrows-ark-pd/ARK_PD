@@ -40,6 +40,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.TheEndspeaker;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.BlobEmitter;
+import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CircleArc;
 import com.shatteredpixel.shatteredpixeldungeon.effects.EmoIcon;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Flare;
@@ -56,6 +57,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.bags.PotionBandolier;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.ScrollHolder;
 import com.shatteredpixel.shatteredpixeldungeon.items.bags.VelvetPouch;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
@@ -136,6 +138,7 @@ import com.watabou.utils.RectF;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Locale;
 
 public class GameScene extends PixelScene {
@@ -143,6 +146,9 @@ public class GameScene extends PixelScene {
     static GameScene scene;
 
     public static boolean updateItemDisplays;
+
+    public static boolean tagDisappeared = false;
+    public static boolean updateTags = false;
 
     private SkinnedBlock water;
     private DungeonTerrainTilemap tiles;
@@ -180,6 +186,7 @@ public class GameScene extends PixelScene {
     private Group statuses;
     private Group emoicons;
     private Group overFogEffects;
+    private Group checkedCells;
     private Group healthIndicators;
 
     private Toolbar toolbar;
@@ -372,6 +379,9 @@ public class GameScene extends PixelScene {
         add(spells);
 
         add(overFogEffects);
+
+        checkedCells = new Group();
+        add(checkedCells);
 
         statuses = new Group();
         add(statuses);
@@ -870,7 +880,15 @@ public class GameScene extends PixelScene {
             log.newLine();
         }
 
-        if (tagAttack != attack.active ||
+        if (updateTags) {
+            tagAttack = attack.active;
+            tagLoot = loot.visible;
+            tagAction = action.visible;
+            tagResume = resume.visible;
+
+            layoutTags();
+
+        } else if (tagAttack != attack.active ||
                 tagLoot != loot.visible ||
                 tagAction != action.visible ||
                 tagResume != resume.visible) {
@@ -886,7 +904,9 @@ public class GameScene extends PixelScene {
             tagAction = action.visible;
             tagResume = resume.visible;
 
+            //re-layout at once when a tag appears, otherwise wait until the hero acts
             if (tagAppearing) layoutTags();
+            else tagDisappeared = true;
         }
 
         cellSelector.enable(Dungeon.hero.ready);
@@ -903,6 +923,8 @@ public class GameScene extends PixelScene {
     private boolean tagResume = false;
 
     public static void layoutTags() {
+
+        updateTags = false;
 
         if (scene == null) return;
 
@@ -991,11 +1013,36 @@ public class GameScene extends PixelScene {
         }
     }
 
-    private void addMobSprite(Mob mob) {
+    private synchronized void addMobSprite(Mob mob) {
         CharSprite sprite = mob.sprite();
         sprite.visible = Dungeon.level.heroFOV[mob.pos];
         mobs.add(sprite);
         sprite.link(mob);
+        sortMobSprites();
+    }
+
+    //ensures that mob sprites are drawn from top to bottom, in case of overlap
+    public static void sortMobSprites() {
+        if (scene != null) {
+            synchronized (scene) {
+                scene.mobs.sort(new Comparator() {
+                    @Override
+                    public int compare(Object a, Object b) {
+                        //elements that aren't visual go to the end of the list
+                        if (a instanceof Visual && b instanceof Visual) {
+                            return (int) Math.signum((((Visual) a).y + ((Visual) a).height())
+                                    - (((Visual) b).y + ((Visual) b).height()));
+                        } else if (a instanceof Visual) {
+                            return -1;
+                        } else if (b instanceof Visual) {
+                            return 1;
+                        } else {
+                            return 0;
+                        }
+                    }
+                });
+            }
+        }
     }
 
     private synchronized void prompt(String text) {
@@ -1100,7 +1147,17 @@ public class GameScene extends PixelScene {
     }
 
     public static void effectOverFog(Visual effect) {
-        scene.overFogEffects.add(effect);
+        if (scene != null) scene.overFogEffects.add(effect);
+    }
+
+    public static CheckedCell checkedCell(int pos, int source) {
+        if (scene != null) {
+            CheckedCell check = (CheckedCell) scene.checkedCells.recycle(CheckedCell.class);
+            check.reset(pos, source);
+            return check;
+        } else {
+            return null;
+        }
     }
 
     public static Ripple ripple(int pos) {
@@ -1368,6 +1425,47 @@ public class GameScene extends PixelScene {
         return wnd;
     }
 
+    //logic for preserving inventory selection windows on scene reset (e.g. via auto-rotate)
+    private static WndBag.ItemSelector savedSelector;
+    //legacy WndBag.Listener selection, until all selectors use ItemSelector
+    private static WndBag.Listener savedListener;
+    private static WndBag.Mode savedMode;
+    private static String savedTitle;
+
+    @Override
+    public synchronized void saveWindows() {
+        if (members == null) return;
+
+        super.saveWindows();
+        for (Gizmo g : members.toArray(new Gizmo[0])) {
+            if (g instanceof WndBag) {
+                savedSelector = ((WndBag) g).getSelector();
+                savedListener = ((WndBag) g).getListener();
+                savedMode = ((WndBag) g).getMode();
+                savedTitle = ((WndBag) g).getTitle();
+            //also keeps selector active over inventory scroll cancel
+            } else if (g instanceof InventoryScroll.WndConfirmCancel) {
+                savedListener = ((InventoryScroll.WndConfirmCancel) g).getItemSelector();
+                savedMode = ((InventoryScroll.WndConfirmCancel) g).getMode();
+                savedTitle = ((InventoryScroll.WndConfirmCancel) g).getTitle();
+            }
+        }
+    }
+
+    @Override
+    public synchronized void restoreWindows() {
+        super.restoreWindows();
+        if (savedSelector != null) {
+            addToFront(WndBag.lastBag(savedSelector));
+        } else if (savedListener != null) {
+            addToFront(WndBag.lastBag(savedListener, savedMode, savedTitle));
+        }
+        savedSelector = null;
+        savedListener = null;
+        savedMode = null;
+        savedTitle = null;
+    }
+
     public static boolean cancel() {
         if (Dungeon.hero != null && (Dungeon.hero.curAction != null || Dungeon.hero.resting)) {
 
@@ -1386,6 +1484,10 @@ public class GameScene extends PixelScene {
         selectCell(defaultCellListener);
         QuickSlotButton.cancel();
         if (scene != null && scene.toolbar != null) scene.toolbar.examining = false;
+        if (tagDisappeared) {
+            tagDisappeared = false;
+            updateTags = true;
+        }
     }
 
     public static void checkKeyHold() {

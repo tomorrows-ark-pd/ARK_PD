@@ -257,6 +257,18 @@ public class WndBag extends WndTabbed {
 		return selector;
 	}
 
+	public Listener getListener() {
+		return listener;
+	}
+
+	public Mode getMode() {
+		return mode;
+	}
+
+	public String getTitle() {
+		return title;
+	}
+
 	protected void placeTitle( Bag bag, int width ){
 		
 		ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
