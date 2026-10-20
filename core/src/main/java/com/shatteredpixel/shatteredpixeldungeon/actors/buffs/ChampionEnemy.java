@@ -55,7 +55,7 @@ public abstract class ChampionEnemy extends Buff {
 
 	@Override
 	public void fx(boolean on) {
-		if (on) target.sprite.aura( color );
+		if (on) target.sprite.aura( color, 5 );
 		else target.sprite.clearAura();
 	}
 

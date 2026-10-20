@@ -255,7 +255,7 @@ public abstract class FistSprite extends MobSprite {
 		}
 
 		{
-			boltType = MagicMissile.TOXIC_VENT;
+			boltType = MagicMissile.SPECK + Speck.TOXIC;
 		}
 
 		@Override

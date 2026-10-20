@@ -72,17 +72,20 @@ public class MagicMissile extends Emitter {
 	public static final int SHAMAN_RED      = 11;
 	public static final int SHAMAN_BLUE     = 12;
 	public static final int SHAMAN_PURPLE   = 13;
-	public static final int TOXIC_VENT      = 14;
 	public static final int ELMO            = 15;
 
-	public static final int FIRE_CONE       = 100;
-	public static final int FOLIAGE_CONE    = 101;
+	//cones share upstream's ids
+	public static final int FIRE_CONE       = 102;
+	public static final int FOLIAGE_CONE    = 104;
 
-	public static final int GUN_SHOT    = 102;
-	public static final int GUN_SHOT_FIRE    = 103;
+	//mod-only types, kept clear of upstream's ranges
+	public static final int GUN_SHOT        = 200;
+	public static final int GUN_SHOT_FIRE   = 201;
+	public static final int FIRE_SHOT       = 202;
+	public static final int TIME_CONE       = 203;
 
-	public static final int FIRE_SHOT    = 104;
-	public static final int TIME_CONE       = 105;
+	//use SPECK + the constant of the Speck you want. e.g. MagicMissile.SPECK + Speck.TOXIC
+	public static final int SPECK           = 1000;
 	
 	public void reset( int type, int from, int to, Callback callback ) {
 		reset( type,
@@ -120,6 +123,14 @@ public class MagicMissile extends Emitter {
 		sx = speed.x;
 		sy = speed.y;
 		time = d.length() / SPEED;
+
+		//for now all specks share the same size and volume, this can easily be customized later if needed
+		if (type >= SPECK){
+			size( 10 );
+			pour( Speck.factory(type-SPECK), 0.02f);
+			revive();
+			return;
+		}
 
 		switch(type){
 			case MAGIC_MISSILE: default:
@@ -175,10 +186,6 @@ public class MagicMissile extends Emitter {
 			case SHAMAN_PURPLE:
 				size( 2 );
 				pour( ShamanParticle.PURPLE, 0.01f );
-				break;
-			case TOXIC_VENT:
-				size( 10 );
-				pour( Speck.factory(Speck.TOXIC), 0.02f );
 				break;
 			case ELMO:
 				size( 5 );
