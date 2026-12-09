@@ -33,6 +33,8 @@ tasks.register('debug', JavaExec) {
     systemProperty 'Implementation-Title', appPackageName
     systemProperty 'Specification-Version', appVersionName + "-INDEV"
     systemProperty 'Implementation-Version', appVersionCode
+    //-PsaveFolder=X keeps another branch's saves apart (e.g. 0.5.4 save prep)
+    if (project.hasProperty('saveFolder')) systemProperty 'roguenights.folder', project.property('saveFolder')
 
     if (osName.contains('mac')) {
         jvmArgs '-XstartOnFirstThread'
