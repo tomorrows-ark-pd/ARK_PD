@@ -25,17 +25,22 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Skeleton;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.InterlevelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
+import com.watabou.noosa.Game;
 
 import java.util.ArrayList;
 
@@ -46,6 +51,7 @@ public class Heamyo extends MeleeWeapon {
     public static final String AC_JOURNAL_REVEAL = "JOURNAL_REVEAL";
     public static final String AC_JOURNAL_RESET = "JOURNAL_RESET";
     public static final String AC_KIT = "KIT";
+    public static final String AC_PLAYGROUND = "PLAYGROUND";
 
     {
         image = ItemSpriteSheet.HEAMYO;
@@ -67,6 +73,7 @@ public class Heamyo extends MeleeWeapon {
         actions.add(AC_JOURNAL_REVEAL);
         actions.add(AC_JOURNAL_RESET);
         actions.add(AC_KIT);
+        actions.add(AC_PLAYGROUND);
         return actions;
     }
 
@@ -95,6 +102,20 @@ public class Heamyo extends MeleeWeapon {
                     HeamyoKits.give(hero, index);
                 }
             });
+        } else if (action.equals(AC_PLAYGROUND)) {
+            Buff buff = hero.buff(TimekeepersHourglass.timeFreeze.class);
+            if (buff != null) buff.detach();
+            buff = hero.buff(Swiftthistle.TimeBubble.class);
+            if (buff != null) buff.detach();
+
+            hero.curAction = null;
+            InterlevelScene.curTransition = null;
+            InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+            InterlevelScene.returnDepth = 0;
+            InterlevelScene.returnBranch = 0;
+            InterlevelScene.returnPos = -1;
+            InterlevelScene.noStory = true;
+            Game.switchScene(InterlevelScene.class);
         }
     }
 

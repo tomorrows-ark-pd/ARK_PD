@@ -71,6 +71,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel1;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel2;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel3;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel4;
+import com.shatteredpixel.shatteredpixeldungeon.levels.PlaygroundLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.SeaBossLevel1;
@@ -362,6 +363,9 @@ public class Dungeon {
         Level level;
         if (branch == 0) {
             switch (depth) {
+                case 0:
+                    level = new PlaygroundLevel();
+                    break;
                 case 1:
                 case 2:
                 case 3:
@@ -464,7 +468,7 @@ public class Dungeon {
 
         level.create();
 
-        if (!(level instanceof DeadEndLevel)) {
+        if (!(level instanceof DeadEndLevel) && !(level instanceof PlaygroundLevel)) {
             //this assumes that we will never have a depth value outside the range 0 to 999
             if (!generatedLevels.contains(depth + 1000 * branch)) {
                 generatedLevels.add(depth + 1000 * branch);
