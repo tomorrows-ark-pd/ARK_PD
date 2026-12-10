@@ -366,6 +366,7 @@ public class Tengu extends Mob {
             Level level = Dungeon.level;
 
             newPos = level.randomRespawnCell(this);
+            if (newPos == -1) return;
 
             if (level.heroFOV[pos]) CellEmitter.get(pos).burst(Speck.factory(Speck.WOOL), 6);
 

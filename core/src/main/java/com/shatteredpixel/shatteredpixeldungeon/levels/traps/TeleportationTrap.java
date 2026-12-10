@@ -54,30 +54,9 @@ public class TeleportationTrap extends Trap {
 		if (ch != null && !ch.flying) {
 			if (ch instanceof Hero) {
 				ScrollOfTeleportation.teleportHero((Hero) ch);
-			} else {
-				int count = 20;
-				int pos;
-				do {
-					pos = Dungeon.level.randomRespawnCell( ch );
-					if (count-- <= 0) {
-						break;
-					}
-				} while (pos == -1 || Dungeon.level.secret[pos]);
-				
-				if (pos == -1 || Dungeon.bossLevel()) {
-					
-					GLog.w(Messages.get(ScrollOfTeleportation.class, "no_tele"));
-					
-				} else {
-					
-					ch.pos = pos;
-					if (ch instanceof Mob && ((Mob) ch).state == ((Mob) ch).HUNTING) {
-						((Mob) ch).state = ((Mob) ch).WANDERING;
-					}
-					ch.sprite.place(ch.pos);
-					ch.sprite.visible = Dungeon.level.heroFOV[pos];
-					
-				}
+			} else if (ScrollOfTeleportation.teleportChar(ch)
+					&& ch instanceof Mob && ((Mob) ch).state == ((Mob) ch).HUNTING) {
+				((Mob) ch).state = ((Mob) ch).WANDERING;
 			}
 		}
 

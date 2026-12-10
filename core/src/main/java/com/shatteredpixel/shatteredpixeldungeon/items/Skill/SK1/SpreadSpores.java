@@ -39,17 +39,16 @@ public class SpreadSpores extends Skill {
         @Override
         public void onSelect( Integer target ) {
             if (target != null) {
-                activated();
                 int targetCell = target;
                 Char mob = Actor.findChar(target);
-                if (mob != null) {
-                    mob.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
-                    Buff.affect(mob, Silence.class, 6f);
-                    Buff.affect(mob, Roots.class, 1f);
-                    CorrosiveGas gas = Blob.seed(targetCell, 40 + (Dungeon.hero.lvl * 5), CorrosiveGas.class);
-                    gas.setStrength(3);
-                    GameScene.add(gas);
-                }
+                if (!checkTarget(mob)) return;
+                activated();
+                mob.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
+                Buff.affect(mob, Silence.class, 6f);
+                Buff.affect(mob, Roots.class, 1f);
+                CorrosiveGas gas = Blob.seed(targetCell, 40 + (Dungeon.hero.lvl * 5), CorrosiveGas.class);
+                gas.setStrength(3);
+                GameScene.add(gas);
                 Sample.INSTANCE.play(Assets.Sounds.GAS);
                 curUser.sprite.zap(targetCell);
                 curUser.spendAndNext(1);

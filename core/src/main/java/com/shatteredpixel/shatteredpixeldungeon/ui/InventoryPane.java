@@ -162,9 +162,7 @@ public class InventoryPane extends Component {
         goldTxt.hardlight(Window.TITLE_COLOR);
         add(goldTxt);
 
-        //no small energy icon in icons.png, so the crystal sprite is shrunk instead
-        energy = new ItemSprite(ItemSpriteSheet.ENERGY);
-        energy.scale.set(0.5f);
+        energy = Icons.get(Icons.ENERGY_SML);
         add(energy);
         energyTxt = new BitmapText(PixelScene.pixelFont);
         energyTxt.hardlight(0x44CCFF);

@@ -127,7 +127,10 @@ public enum Icons {
 	POTION,
 	STONE,
 	SCROLL,
-	BOMB;
+	BOMB,
+	//small title icons (upstream art)
+	COIN_SML,
+	ENERGY_SML;
 
 
 
@@ -413,6 +416,12 @@ public enum Icons {
 				break;
 			case BOMB:
 				icon.frame(icon.texture.uvRect(86, 168, 105, 189));
+				break;
+			case COIN_SML:
+				icon.frame(icon.texture.uvRect(168, 80, 175, 87));
+				break;
+			case ENERGY_SML:
+				icon.frame(icon.texture.uvRect(168, 88, 176, 95));
 				break;
 		}
 		return icon;

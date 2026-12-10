@@ -348,7 +348,7 @@ public class TheEndspeaker extends Mob {
                             Buff.affect(TheEndspeaker.this, RampUpStacks.class).addStack();
                         }
                         if (ch instanceof Hero && !ch.isAlive()) {
-                            Dungeon.fail(getClass());
+                            Dungeon.fail(TheEndspeaker.class);
                             GLog.n(Messages.get(Char.class, "kill", name()));
                         } else if (ch.isAlive()) {
                             Buff.prolong(ch, Cripple.class, 3f);

@@ -594,9 +594,11 @@ public class InterlevelScene extends PixelScene {
                 tries++;
 
                 //prevents spawning on traps or plants, prefers farther locations first
-            } while (level.traps.get(Dungeon.hero.pos) != null
+            } while (Dungeon.hero.pos == -1 ? tries < 1000 : (level.traps.get(Dungeon.hero.pos) != null
                     || (level.plants.get(Dungeon.hero.pos) != null && tries < 500)
-                    || level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries / 10));
+                    || level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries / 10)));
+            //no respawn cell on tiny/crowded floors: revive in place
+            if (Dungeon.hero.pos == -1) Dungeon.hero.pos = invPos;
 
             //directly trample grass
             if (level.map[Dungeon.hero.pos] == Terrain.HIGH_GRASS || level.map[Dungeon.hero.pos] == Terrain.FURROWED_GRASS) {

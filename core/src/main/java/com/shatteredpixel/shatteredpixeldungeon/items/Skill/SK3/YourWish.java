@@ -49,6 +49,10 @@ public class YourWish extends Skill {
         public void onSelect(Integer target) {
             YourWish.EX43 EX43 = new YourWish.EX43();
             if (target != null) {
+                if (target == curUser.pos) {
+                    GLog.w(Messages.get(Skill.class, "no_target"));
+                    return;
+                }
                 activated();
                 Camera.main.shake(5, 0.5f);
                 Char mob = Actor.findChar(target);

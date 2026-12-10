@@ -270,38 +270,57 @@ public class WndBag extends WndTabbed {
 	}
 
 	protected void placeTitle( Bag bag, int width ){
-		
-		ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
-		gold.x = width - gold.width() - 1;
-		gold.y = (TITLE_HEIGHT - gold.height())/2f - 1;
-		PixelScene.align(gold);
-		add(gold);
-		
-		BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
-		amt.hardlight(TITLE_COLOR);
-		amt.measure();
-		amt.x = width - gold.width() - amt.width() - 2;
-		amt.y = (TITLE_HEIGHT - amt.baseLine())/2f - 1;
-		PixelScene.align(amt);
-		add(amt);
 
-		float titleWidth = amt.x;
-		if (Dungeon.energy > 0) {
-			ItemSprite energy = new ItemSprite(ItemSpriteSheet.ENERGY, null);
-			energy.x = titleWidth - energy.width() - 2;
-			energy.y = (TITLE_HEIGHT - energy.height())/2f - 1;
+		//as upstream: with energy, gold and energy stack on two rows of small icons so the title keeps its width
+		float titleWidth;
+		if (Dungeon.energy == 0) {
+			ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
+			gold.x = width - gold.width() - 1;
+			gold.y = (TITLE_HEIGHT - gold.height())/2f - 1;
+			PixelScene.align(gold);
+			add(gold);
+
+			BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
+			amt.hardlight(TITLE_COLOR);
+			amt.measure();
+			amt.x = width - gold.width() - amt.width() - 2;
+			amt.y = (TITLE_HEIGHT - amt.baseLine())/2f - 1;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = amt.x;
+		} else {
+			Image gold = Icons.get(Icons.COIN_SML);
+			gold.x = width - gold.width() - 0.5f;
+			gold.y = 0;
+			PixelScene.align(gold);
+			add(gold);
+
+			BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
+			amt.hardlight(TITLE_COLOR);
+			amt.measure();
+			amt.x = width - gold.width() - amt.width() - 2f;
+			amt.y = 0;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = amt.x;
+
+			Image energy = Icons.get(Icons.ENERGY_SML);
+			energy.x = width - energy.width();
+			energy.y = gold.height();
 			PixelScene.align(energy);
 			add(energy);
 
-			BitmapText energyAmt = new BitmapText( Integer.toString(Dungeon.energy), PixelScene.pixelFont );
-			energyAmt.hardlight(0x44CCFF);
-			energyAmt.measure();
-			energyAmt.x = energy.x - energyAmt.width() - 1;
-			energyAmt.y = amt.y;
-			PixelScene.align(energyAmt);
-			add(energyAmt);
+			amt = new BitmapText( Integer.toString(Dungeon.energy), PixelScene.pixelFont );
+			amt.hardlight(0x44CCFF);
+			amt.measure();
+			amt.x = width - energy.width() - amt.width() - 1;
+			amt.y = energy.y;
+			PixelScene.align(amt);
+			add(amt);
 
-			titleWidth = energyAmt.x;
+			titleWidth = Math.min(titleWidth, amt.x);
 		}
 
 		RenderedTextBlock txtTitle = PixelScene.renderTextBlock(

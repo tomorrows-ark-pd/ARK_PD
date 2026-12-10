@@ -444,7 +444,7 @@ public class Talu_BlackSnake extends Mob {
         InvincibilityCooldown = bundle.getInt(SKILL4CD);
         InvincibilityTime = bundle.getInt(SKILL4TIME);
         drup = bundle.getInt(DRUPTIME);
-        fx = phase > 3;
+        fx = false; //the loaded sprite has no aura yet: act() re-adds it from phase 4
         BossHealthBar.assignBoss(this);
 
     }

@@ -91,6 +91,12 @@ public class SiestaBoss extends Mob {
         return super.act();
     }
 
+    // baseSpeed 0 makes Mob.act spend 1/speed() = Infinity, which breaks saving
+    @Override
+    protected void spend(float time) {
+        super.spend(Float.isFinite(time) ? time : TICK);
+    }
+
     // runs on the first act, or earlier if the hero damages the boss before it acts
     private void startFight() {
         mySchwarz = new Schwarz();

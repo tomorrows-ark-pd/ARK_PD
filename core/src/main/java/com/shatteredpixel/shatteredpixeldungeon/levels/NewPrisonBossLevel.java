@@ -538,7 +538,8 @@ public class NewPrisonBossLevel extends Level {
 	protected void createItems() {
 		Item item = Bones.get();
 		if (item != null) {
-			drop( item, randomRespawnCell( null ) ).setHauntedIfCursed().type = Heap.Type.REMAINS;
+			int cell = randomRespawnCell( null );
+			if (cell != -1) drop( item, cell ).setHauntedIfCursed().type = Heap.Type.REMAINS;
 		}
 		drop(new IronKey(10), randomPrisonCellPos());
 	}

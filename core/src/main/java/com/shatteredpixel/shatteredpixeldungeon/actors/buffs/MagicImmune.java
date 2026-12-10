@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
@@ -67,20 +66,10 @@ public class MagicImmune extends FlavourBuff {
 					}
 				}
 			}
-			if (target instanceof Hero){
-				((Hero) target).updateHT(false);
-			}
 			return true;
 		} else {
 			return false;
 		}
 	}
 
-	@Override
-	public void detach() {
-		super.detach();
-		if (target instanceof Hero){
-			((Hero) target).updateHT(false);
-		}
-	}
 }

@@ -45,18 +45,22 @@ public class ArtifactRecharge extends Buff {
 
 		if (target instanceof Hero) {
 			float chargeAmount = Math.min(1, left);
-			for (Buff b : target.buffs()) {
-				if (b instanceof Artifact.ArtifactBuff) {
-					if (b instanceof HornOfPlenty.hornRecharge && ignoreHornOfPlenty){
-						continue;
+			if (chargeAmount > 0){
+				for (Buff b : target.buffs()) {
+					if (b instanceof Artifact.ArtifactBuff) {
+						if (b instanceof HornOfPlenty.hornRecharge && ignoreHornOfPlenty){
+							continue;
+						}
+						if (!((Artifact.ArtifactBuff) b).isCursed()) {
+							((Artifact.ArtifactBuff) b).charge((Hero) target, chargeAmount);
+						}
 					}
-					((Artifact.ArtifactBuff) b).charge((Hero) target, chargeAmount);
 				}
 			}
 		}
 
 		left--;
-		if (left <= 0){
+		if (left < 0){ //expire after 0, consistent with wand recharging visually
 			detach();
 		} else {
 			spend(TICK);

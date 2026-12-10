@@ -40,7 +40,7 @@ public class DeepSeaPredators extends Skill {
         public void onSelect(Integer target) {
             if (target != null) {
                 Char mob = Actor.findChar(target);
-                if (mob != null) {
+                if (checkTarget(mob)) {
                     activated();
                     Dungeon.hero.sprite.zap(mob.pos);
 

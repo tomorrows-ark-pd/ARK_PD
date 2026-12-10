@@ -197,7 +197,7 @@ public class NewCavesBossLevel extends Level {
 			do {
 				pos = randomRespawnCell(null);
 			} while (pos == entrance);
-			drop( item, pos ).setHauntedIfCursed().type = Heap.Type.REMAINS;
+			if (pos != -1) drop( item, pos ).setHauntedIfCursed().type = Heap.Type.REMAINS;
 		}
 	}
 

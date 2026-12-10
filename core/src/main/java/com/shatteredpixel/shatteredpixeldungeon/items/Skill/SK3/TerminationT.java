@@ -57,6 +57,8 @@ public class TerminationT extends Skill {
                     final TerminationT.SpiritArrow Arrow = new TerminationT.SpiritArrow();
 
                     curUser.sprite.zap(targetCell);
+                    //no input while the arrow flies; isHit ends the turn (upstream Item.cast does the same)
+                    curUser.busy();
 
                     ((MissileSprite) curUser.sprite.parent.recycle(MissileSprite.class)).
                             reset(curUser.sprite,

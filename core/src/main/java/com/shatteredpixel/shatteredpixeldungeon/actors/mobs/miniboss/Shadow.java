@@ -46,6 +46,7 @@ import com.watabou.utils.Random;
 
 public class Shadow extends Mob {
     {
+        spriteClass = ShadowSprite.ShadowAmiya.class; //bestiary icon; each Type sets its own
         viewDistance = Light.DISTANCE;
 
         //for doomed resistance

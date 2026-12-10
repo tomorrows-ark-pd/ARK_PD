@@ -432,9 +432,12 @@ public class AlchemyScene extends PixelScene {
 			}
 
 			updateState();
-			//the result may have merged into a backpack stack, so show the crafted amount instead
-			result.quantity(resultQuantity);
-			outputs[0].item(result);
+			//show the result only if slot 0 isn't now previewing a recipe for the remaining inputs
+			if (Recipe.findRecipes(filterInput(Item.class)).isEmpty()) {
+				//the result may have merged into a backpack stack, so show the crafted amount instead
+				result.quantity(resultQuantity);
+				outputs[0].item(result);
+			}
 		}
 
 	}

@@ -37,34 +37,35 @@ public class AncientKin extends Skill {
     protected CellSelector.Listener Kin = new CellSelector.Listener() {
         public void onSelect(Integer target) {
             if (target != null) {
-                activated();
                 Char mob = Actor.findChar(target);
+                //failures cost nothing: no SP, turn, talent proc or Terror
+                if (!(mob instanceof Mob) || mob.alignment == Char.Alignment.ALLY) {
+                    GLog.n(Messages.get(AncientKin.class, "fail"));
+                    return;
+                }
+                activated();
 
-                if (mob instanceof Mob) {
-                    if (mob.alignment != Char.Alignment.ALLY) {
-                        if (!mob.properties().contains(Char.Property.BOSS)
-                                && !mob.properties().contains(Char.Property.MINIBOSS)
-                                && !mob.properties().contains(Char.Property.NPC)) {
-                            Seaborn seaborn = new Seaborn();
-                            seaborn.pos = mob.pos;
+                if (!mob.properties().contains(Char.Property.BOSS)
+                        && !mob.properties().contains(Char.Property.MINIBOSS)
+                        && !mob.properties().contains(Char.Property.NPC)) {
+                    Seaborn seaborn = new Seaborn();
+                    seaborn.pos = mob.pos;
 
-                            try {
-                                ((Mob) mob).rollToDropLoot();
-                                ((Mob) mob).onConvertKilled(Dungeon.hero);
-                                ((Mob) mob).destroy();
-                                if (mob.sprite != null) mob.sprite.killAndErase();
-                                TargetHealthIndicator.instance.target(null);
-                                GameScene.add(seaborn);
-                                CellEmitter.get(seaborn.pos).burst(Speck.factory(Speck.WOOL), 4);
-                            } catch (RuntimeException e) {
-                                TomorrowRogueNight.reportException(
-                                        new RuntimeException("AncientKin Seaborn conversion failed; victim="
-                                                + mob.getClass().getSimpleName(), e));
-                                throw e;
-                            }
-                        } else Buff.affect(mob, Paralysis.class, 5f);
+                    try {
+                        ((Mob) mob).rollToDropLoot();
+                        ((Mob) mob).onConvertKilled(Dungeon.hero);
+                        ((Mob) mob).destroy();
+                        if (mob.sprite != null) mob.sprite.killAndErase();
+                        TargetHealthIndicator.instance.target(null);
+                        GameScene.add(seaborn);
+                        CellEmitter.get(seaborn.pos).burst(Speck.factory(Speck.WOOL), 4);
+                    } catch (RuntimeException e) {
+                        TomorrowRogueNight.reportException(
+                                new RuntimeException("AncientKin Seaborn conversion failed; victim="
+                                        + mob.getClass().getSimpleName(), e));
+                        throw e;
                     }
-                } else GLog.n(Messages.get(AncientKin.class, "fail"));
+                } else Buff.affect(mob, Paralysis.class, 5f);
 
                 for (Mob Mob : Dungeon.level.mobs.toArray(new Mob[0])) {
                     if (Mob.alignment != Char.Alignment.ALLY && Dungeon.level.heroFOV[Mob.pos]) {

@@ -232,7 +232,7 @@ public class Necromancer extends Mob {
 						if (blocker.alignment != alignment){
 							blocker.damage( Random.NormalIntRange(2, 10), this );
 							if (blocker == Dungeon.hero && !blocker.isAlive()){
-								Dungeon.fail(getClass());
+								Dungeon.fail(Necromancer.class);
 								GLog.n( Messages.capitalize(Messages.get(Char.class, "kill", name())) );
 							}
 						}

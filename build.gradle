@@ -14,7 +14,7 @@ allprojects {
         appName = 'RogueNights'
         appPackageName = 'com.shatteredpixel.tomorrowpixel'
 
-        appVersionCode = 778
+        appVersionCode = 779
         appVersionName = '0.5.5'
 
         appJavaCompatibility = JavaVersion.VERSION_11

@@ -253,23 +253,35 @@ public class TimekeepersHourglass extends Artifact {
 			actPriority = BUFF_PRIO-3; //acts after all other buffs, so they are prevented
 		}
 
+		//set when loaded from a save: charge, time and hunger were already applied
+		private boolean restored = false;
+
+		@Override
+		public void restoreFromBundle(Bundle bundle) {
+			super.restoreFromBundle(bundle);
+			restored = true;
+		}
+
 		@Override
 		public boolean attachTo(Char target) {
 
 			if (super.attachTo(target)) {
 
-				Invisibility.dispel();
+				if (!restored) {
+					Invisibility.dispel();
 
-				int usedCharge = Math.min(charge, 2);
-				spend(5*usedCharge);
+					int usedCharge = Math.min(charge, 2);
+					spend(5 * usedCharge);
 
-				//shouldn't punish the player for going into stasis frequently
-				Hunger hunger = Buff.affect(target, Hunger.class);
-				if (hunger != null && !hunger.isStarving()) {
-					hunger.satisfy(5 * usedCharge);
+					//shouldn't punish the player for going into stasis frequently
+					Hunger hunger = Buff.affect(target, Hunger.class);
+					if (hunger != null && !hunger.isStarving()) {
+						hunger.satisfy(5 * usedCharge);
+					}
+
+					charge -= usedCharge;
 				}
-
-				charge -= usedCharge;
+				restored = false;
 
 				target.invisible++;
 				target.paralysed++;

@@ -53,6 +53,8 @@ public class Thoughts extends Skill {
                 final Thoughts.SpiritArrow Arrow = new Thoughts.SpiritArrow();
 
                 curUser.sprite.zap(targetCell);
+                //no input while the arrow flies; isHit ends the turn (upstream Item.cast does the same)
+                curUser.busy();
 
                 ((MissileSprite) curUser.sprite.parent.recycle(MissileSprite.class)).
                         reset(curUser.sprite,

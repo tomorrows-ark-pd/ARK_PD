@@ -90,23 +90,26 @@ public class DisarmingTrap extends Trap{
 				do {
 					cell = Dungeon.level.randomRespawnCell( null );
 					if (tries-- < 0 && cell != -1) break;
+					if (tries < -100) break; //no respawn cell at all: don't disarm
 
 					PathFinder.buildDistanceMap(pos, Dungeon.level.passable);
 				} while (cell == -1 || PathFinder.distance[cell] < 10 || PathFinder.distance[cell] > 20);
 
-				hero.belongings.weapon = null;
-				Dungeon.quickslot.clearItem(weapon);
-				weapon.updateQuickslot();
+				if (cell != -1) {
+					hero.belongings.weapon = null;
+					Dungeon.quickslot.clearItem(weapon);
+					weapon.updateQuickslot();
 
-				Dungeon.level.drop(weapon, cell).seen = true;
-				for (int i : PathFinder.NEIGHBOURS9)
-					Dungeon.level.mapped[cell+i] = true;
-				GameScene.updateFog(cell, 1);
+					Dungeon.level.drop(weapon, cell).seen = true;
+					for (int i : PathFinder.NEIGHBOURS9)
+						Dungeon.level.mapped[cell+i] = true;
+					GameScene.updateFog(cell, 1);
 
-				GLog.w( Messages.get(this, "disarm") );
+					GLog.w( Messages.get(this, "disarm") );
 
-				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
+					Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+					CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
+				}
 
 			}
 		}

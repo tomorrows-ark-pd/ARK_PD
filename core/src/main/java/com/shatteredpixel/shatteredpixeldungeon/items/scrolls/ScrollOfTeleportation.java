@@ -25,6 +25,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Roots;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
@@ -55,12 +57,10 @@ public class ScrollOfTeleportation extends Scroll {
 	public void doRead() {
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		
-		teleportPreferringUnseen( curUser );
-		identify();
-
-		if (!Dungeon.bossLevel()) {
+		if (teleportPreferringUnseen( curUser )){
 			readAnimation();
 		}
+		identify();
 	}
 	
 	public static boolean teleportToLocation(Hero hero, int pos){
@@ -80,15 +80,24 @@ public class ScrollOfTeleportation extends Scroll {
 		
 	}
 	
-	public static void teleportHero( Hero hero ) {
-		teleportChar( hero );
+	public static boolean teleportHero( Hero hero ) {
+		return teleportChar( hero );
 	}
 	
-	public static void teleportChar( Char ch ) {
+	public static boolean teleportChar( Char ch ) {
+		return teleportChar( ch, ScrollOfTeleportation.class );
+	}
 
-		if (Dungeon.bossLevel() || Dungeon.isInRhodes()){
+	//upstream rule: boss, special and locked floors teleport within the reachable area instead of refusing
+	public static boolean teleportChar( Char ch, Class source ) {
+
+		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked){
+			return teleportInNonRegularLevel( ch, false );
+		}
+
+		if (Char.hasProp(ch, Char.Property.IMMOVABLE) || ch.isImmune(source)){
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
-			return;
+			return false;
 		}
 		
 		int count = 20;
@@ -103,18 +112,22 @@ public class ScrollOfTeleportation extends Scroll {
 		if (pos == -1) {
 			
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			return false;
 			
 		} else {
 			
 			appear( ch, pos );
 			Dungeon.level.occupyCell( ch );
+			Buff.detach(ch, Roots.class);
 			
 			if (ch == Dungeon.hero) {
 				GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
 				
 				Dungeon.observe();
 				GameScene.updateFog();
+				Dungeon.hero.interrupt();
 			}
+			return true;
 			
 		}
 	}
@@ -148,11 +161,10 @@ public class ScrollOfTeleportation extends Scroll {
 		}
 	}
 	
-	public static void teleportPreferringUnseen( Hero hero ){
+	public static boolean teleportPreferringUnseen( Hero hero ){
 		
-		if (Dungeon.bossLevel() || !(Dungeon.level instanceof RegularLevel)){
-			teleportHero( hero );
-			return;
+		if (!(Dungeon.level instanceof RegularLevel) || Dungeon.level.locked){
+			return teleportInNonRegularLevel( hero, true );
 		}
 		
 		RegularLevel level = (RegularLevel) Dungeon.level;
@@ -184,7 +196,7 @@ public class ScrollOfTeleportation extends Scroll {
 		}
 		
 		if (candidates.isEmpty()){
-			teleportHero( hero );
+			return teleportHero( hero );
 		} else {
 			int pos = Random.element(candidates);
 			boolean secretDoor = false;
@@ -207,6 +219,7 @@ public class ScrollOfTeleportation extends Scroll {
 			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
 			appear( hero, pos );
 			Dungeon.level.occupyCell(hero );
+			Buff.detach(hero, Roots.class);
 			if (secretDoor && level.map[doorPos] == Terrain.SECRET_DOOR){
 				Sample.INSTANCE.play( Assets.Sounds.SECRET );
 				int oldValue = Dungeon.level.map[doorPos];
@@ -216,8 +229,67 @@ public class ScrollOfTeleportation extends Scroll {
 			}
 			Dungeon.observe();
 			GameScene.updateFog();
+			return true;
 		}
 		
+	}
+
+	//teleports to a random pathable location on the floor; prefers not seen (optional) > not visible > visible
+	private static boolean teleportInNonRegularLevel( Char ch, boolean preferNotSeen ){
+
+		if (Char.hasProp(ch, Char.Property.IMMOVABLE)){
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			return false;
+		}
+
+		ArrayList<Integer> visibleValid = new ArrayList<>();
+		ArrayList<Integer> notVisibleValid = new ArrayList<>();
+		ArrayList<Integer> notSeenValid = new ArrayList<>();
+
+		boolean[] passable = Dungeon.level.passable;
+		if (Char.hasProp(ch, Char.Property.LARGE)){
+			passable = BArray.and(passable, Dungeon.level.openSpace, null);
+		}
+
+		PathFinder.buildDistanceMap(ch.pos, passable);
+
+		for (int i = 0; i < Dungeon.level.length(); i++){
+			if (PathFinder.distance[i] < Integer.MAX_VALUE
+					&& !Dungeon.level.secret[i]
+					&& Actor.findChar(i) == null){
+				if (preferNotSeen && !Dungeon.level.visited[i]){
+					notSeenValid.add(i);
+				} else if (Dungeon.level.heroFOV[i]){
+					visibleValid.add(i);
+				} else {
+					notVisibleValid.add(i);
+				}
+			}
+		}
+
+		int pos;
+		if (!notSeenValid.isEmpty()){
+			pos = Random.element(notSeenValid);
+		} else if (!notVisibleValid.isEmpty()){
+			pos = Random.element(notVisibleValid);
+		} else if (!visibleValid.isEmpty()){
+			pos = Random.element(visibleValid);
+		} else {
+			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
+			return false;
+		}
+
+		appear( ch, pos );
+		Dungeon.level.occupyCell( ch );
+		Buff.detach(ch, Roots.class);
+
+		if (ch == Dungeon.hero) {
+			GLog.i( Messages.get(ScrollOfTeleportation.class, "tele") );
+			Dungeon.observe();
+			GameScene.updateFog();
+			Dungeon.hero.interrupt();
+		}
+		return true;
 	}
 
 	public static void appear( Char ch, int pos ) {

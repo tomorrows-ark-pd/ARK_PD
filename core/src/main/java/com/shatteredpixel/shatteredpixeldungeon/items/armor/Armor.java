@@ -330,10 +330,11 @@ public class Armor extends EquipableItem {
 		}
 
 		int max = DRMax(lvl, multiplier);
+		//the multiplier (CHAOS) halves the min as well as the max
 		if (lvl >= max){
-			return (lvl - max);
+			return (int)((lvl - max) * multiplier);
 		} else {
-			return lvl;
+			return (int)(lvl * multiplier);
 		}
 	}
 	

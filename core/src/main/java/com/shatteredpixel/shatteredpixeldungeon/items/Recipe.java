@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
@@ -190,7 +191,8 @@ public abstract class Recipe {
     private static Recipe[] oneIngredientRecipes = new Recipe[]{
             new Scroll.ScrollToStone(),
             new StewedMeat.oneMeat(),
-            new SmokeEgg.Recipe()
+            new SmokeEgg.Recipe(),
+            new Alchemize.Recipe() //also in the 2-slot list: catalyst + anything shows it as an extra arrow
     };
 
     private static Recipe[] twoIngredientRecipes = new Recipe[]{
@@ -278,6 +280,7 @@ public abstract class Recipe {
     public static boolean usableInRecipe(Item item) {
         if ((item instanceof  NormalMagazine)) return true;
         if (item.isEquipped(Dungeon.hero)) return false;
+        if (item instanceof Bag) return false; //picking a bag duplicated it
         //equipment and wands must be known uncursed, other items just uncursed (upstream rule)
         if (item instanceof EquipableItem || item instanceof Wand) {
             return item.cursedKnown && !item.cursed;

@@ -108,7 +108,7 @@ public class ItemSpriteSheet {
         assignItemRect(PETAL, 16, 16);
         assignItemRect(SANDBAG, 16, 16);
         assignItemRect(SPIRIT_ARROW, 11, 11);
-        assignItemRect(ENERGY, 16, 16);
+        assignItemRect(ENERGY, 8, 8);
 
         assignItemRect(GUIDE_PAGE, 10, 11);
         assignItemRect(ALCH_PAGE, 10, 11);

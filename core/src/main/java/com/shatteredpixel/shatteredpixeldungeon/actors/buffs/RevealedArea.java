@@ -81,6 +81,11 @@ public class RevealedArea extends FlavourBuff{
 		super.restoreFromBundle(bundle);
 		depth = bundle.getInt(DEPTH);
 		pos = bundle.getInt(POS);
-		branch = bundle.getInt(BRANCH);
+		//pre-0.5.5 saves have no branch: match any (the buff only lasts a few turns)
+		branch = bundle.contains(BRANCH) ? bundle.getInt(BRANCH) : -1;
+	}
+
+	public boolean onCurrentFloor() {
+		return Dungeon.depth == depth && (branch == -1 || Dungeon.branch == branch);
 	}
 }
