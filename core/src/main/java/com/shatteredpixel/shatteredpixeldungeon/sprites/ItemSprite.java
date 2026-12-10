@@ -199,6 +199,8 @@ public class ItemSprite extends MovieClip {
 	}
 	
 	public ItemSprite view( Heap heap ){
+		//containers draw at full size; recycled sprites may still carry the 0.625 item scale
+		scale.set(1f);
 		if (heap.size() <= 0 || heap.items == null){
 			return view( 0, null );
 		}

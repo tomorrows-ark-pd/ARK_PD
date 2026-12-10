@@ -520,8 +520,9 @@ public abstract class RegularLevel extends Level {
             }
         }
 
-        //Duck Lords (upstream ebony mimics) lurk on loose items, doors or the exit
+        //Duck Lords (upstream ebony mimics) lurk on loose items, the stairs or grass
         if (Dungeon.depth > 1 && OriginiumIngot.duckLordChance() > 0 && Random.Float() < OriginiumIngot.duckLordChance()) {
+            Random.pushGenerator(Random.Long());
             ArrayList<Integer> candidateCells = new ArrayList<>();
             if (Random.Int(2) == 0) {
                 for (Heap h : heaps.valueList()) {
@@ -530,20 +531,24 @@ public abstract class RegularLevel extends Level {
                     }
                 }
             }
+            if (candidateCells.isEmpty() && Random.Int(5) == 0) {
+                for (int stairs : new int[]{entrance(), exit()}) {
+                    if (stairs >= 0 && findMob(stairs) == null) candidateCells.add(stairs);
+                }
+            }
             if (candidateCells.isEmpty()) {
-                if (Random.Int(5) == 0 && findMob(exit()) == null) {
-                    candidateCells.add(exit());
-                } else {
-                    for (int i = 0; i < length(); i++) {
-                        if (map[i] == Terrain.DOOR && findMob(i) == null) {
-                            candidateCells.add(i);
-                        }
+                for (int i = 0; i < length(); i++) {
+                    if ((map[i] == Terrain.GRASS || map[i] == Terrain.HIGH_GRASS || map[i] == Terrain.FURROWED_GRASS)
+                            && traps.get(i) == null && heaps.get(i) == null && findMob(i) == null
+                            && !(room(i) instanceof SpecialRoom)) {
+                        candidateCells.add(i);
                     }
                 }
             }
             if (!candidateCells.isEmpty()) {
                 mobs.add(Mimic.spawnAt(Random.element(candidateCells), new ArrayList<Item>(), DuckLord.class));
             }
+            Random.popGenerator();
         }
 
         //guide pages

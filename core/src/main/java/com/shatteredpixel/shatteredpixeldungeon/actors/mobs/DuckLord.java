@@ -23,6 +23,15 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Terror;
+import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
+import com.watabou.utils.Bundle;
+import com.watabou.utils.PathFinder;
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
@@ -47,6 +56,92 @@ public class DuckLord extends Mimic {
 
 	{
 		spriteClass = MimicSprite.DuckLord.class;
+
+		FLEEING = new Fleeing();
+	}
+
+	//game turns out of the hero's sight before it looks for a new hiding spot
+	public static final int HIDE_DELAY = 5;
+	private static final int HIDE_RANGE = 8;
+	private static final float RUN_SPEED = 2.5f;
+
+	private final AiState SNEAKING = new Sneaking();
+	private float lastSeen = 0;
+	private int hideCell = -1;
+
+	//items, the stairs, grass and other non-plain floor it can blend into
+	public static boolean isHideCell( int cell ){
+		Heap heap = Dungeon.level.heaps.get(cell);
+		if (heap != null) return heap.type == Heap.Type.HEAP;
+		if (!Dungeon.level.passable[cell] || Dungeon.level.avoid[cell] || Dungeon.level.traps.get(cell) != null) return false;
+		switch (Dungeon.level.map[cell]){
+			case Terrain.GRASS: case Terrain.HIGH_GRASS: case Terrain.FURROWED_GRASS:
+			case Terrain.EMBERS: case Terrain.EMPTY_DECO: case Terrain.EMPTY_SP: case Terrain.WATER:
+			case Terrain.ENTRANCE: case Terrain.EXIT:
+				return true;
+			default:
+				return false;
+		}
+	}
+
+	private int findHideCell(){
+		PathFinder.buildDistanceMap(pos, Dungeon.level.passable, HIDE_RANGE);
+		int best = -1;
+		for (int i = 0; i < PathFinder.distance.length; i++){
+			if (PathFinder.distance[i] > HIDE_RANGE || Dungeon.level.heroFOV[i] || !isHideCell(i)) continue;
+			if (i != pos && Actor.findChar(i) != null) continue;
+			if (best == -1 || PathFinder.distance[i] < PathFinder.distance[best]
+					|| (PathFinder.distance[i] == PathFinder.distance[best] && Random.Int(2) == 0)){
+				best = i;
+			}
+		}
+		return best;
+	}
+
+	private boolean canRehide(){
+		if (alignment != Alignment.ENEMY || !isAlive()) return false;
+		for (Buff b : buffs()){
+			if (b.type == Buff.buffType.NEGATIVE) return false;
+		}
+		return true;
+	}
+
+	private void rehide(){
+		alignment = Alignment.NEUTRAL;
+		state = PASSIVE;
+		enemySeen = false;
+		hideCell = -1;
+		if (sprite instanceof MimicSprite) ((MimicSprite) sprite).hideMimic(this);
+		if (TargetHealthIndicator.instance != null && TargetHealthIndicator.instance.target() == this){
+			TargetHealthIndicator.instance.target(null);
+		}
+	}
+
+	@Override
+	protected boolean act() {
+		if (alignment == Alignment.ENEMY && state != PASSIVE){
+			if (Dungeon.level.heroFOV[pos]){
+				lastSeen = Actor.now();
+				hideCell = -1;
+				if (state == WANDERING || state == SNEAKING) state = FLEEING;
+			} else if (state != SNEAKING && Actor.now() - lastSeen >= HIDE_DELAY && canRehide()){
+				hideCell = findHideCell();
+				if (hideCell != -1) state = SNEAKING;
+			}
+		}
+		return super.act();
+	}
+
+	@Override
+	public float speed() {
+		return alignment == Alignment.NEUTRAL ? super.speed() : super.speed() * RUN_SPEED;
+	}
+
+	@Override
+	public int attackProc(Char enemy, int damage) {
+		//one hit, then run
+		if (alignment == Alignment.ENEMY && state == HUNTING) state = FLEEING;
+		return super.attackProc(enemy, damage);
 	}
 
 	@Override
@@ -74,11 +169,13 @@ public class DuckLord extends Mimic {
 
 	@Override
 	public void stopHiding(){
-		state = HUNTING;
+		state = FLEEING;
+		lastSeen = Actor.now();
+		hideCell = -1;
 		if (sprite != null) sprite.idle();
+		enemy = Dungeon.hero;
+		target = Dungeon.hero.pos;
 		if (Actor.chars().contains(this) && Dungeon.level.heroFOV[pos]) {
-			enemy = Dungeon.hero;
-			target = Dungeon.hero.pos;
 			enemySeen = true;
 			GLog.w(Messages.get(this, "reveal") );
 			CellEmitter.get(pos).burst(Speck.factory(Speck.STAR), 10);
@@ -120,5 +217,68 @@ public class DuckLord extends Mimic {
 				}
 			}
 		}
+	}
+
+	private class Fleeing extends Mob.Fleeing {
+		@Override
+		protected void nowhereToRun() {
+			//cornered in sight: strike back once, attackProc sends it running again
+			if (buff(Terror.class) == null && buff(Corruption.class) == null && Dungeon.level.heroFOV[pos]) {
+				state = HUNTING;
+			} else {
+				super.nowhereToRun();
+			}
+		}
+	}
+
+	//walks unseen to hideCell, then hides there again
+	private class Sneaking implements AiState {
+		@Override
+		public boolean act(boolean enemyInFOV, boolean justAlerted) {
+			enemySeen = enemyInFOV;
+			if (hideCell == -1 || Dungeon.level.heroFOV[hideCell] || (hideCell != pos && Actor.findChar(hideCell) != null)){
+				hideCell = findHideCell();
+			}
+			if (hideCell == -1){
+				state = FLEEING;
+				spend(TICK);
+				return true;
+			}
+			if (hideCell == pos){
+				rehide();
+				spend(TICK);
+				return true;
+			}
+			int oldPos = pos;
+			if (getCloser(hideCell)){
+				spend(1 / speed());
+				return moveSprite(oldPos, pos);
+			}
+			hideCell = -1;
+			spend(TICK);
+			return true;
+		}
+	}
+
+	private static final String LAST_SEEN = "last_seen";
+	private static final String HIDE_CELL = "hide_cell";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		boolean sneaking = state == SNEAKING;
+		if (sneaking) state = WANDERING;
+		super.storeInBundle(bundle);
+		if (sneaking) state = SNEAKING;
+		bundle.put(LAST_SEEN, lastSeen);
+		bundle.put(HIDE_CELL, sneaking ? hideCell : -1);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		lastSeen = bundle.getFloat(LAST_SEEN);
+		hideCell = bundle.contains(HIDE_CELL) ? bundle.getInt(HIDE_CELL) : -1;
+		//Mob doesn't save custom states, so sneaking resumes from the saved hide cell
+		if (hideCell != -1 && alignment == Alignment.ENEMY) state = SNEAKING;
 	}
 }

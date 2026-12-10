@@ -30,6 +30,9 @@ import com.watabou.noosa.TextureFilm;
 public class MimicSprite extends MobSprite {
 
 	private Animation hiding;
+	//Originium Ingot +0: chest border added; +1: exact chest item art
+	private Animation borderHiding;
+	private Animation stealthHiding;
 	//static chest frame, no tell animation (Originium Ingot +2)
 	protected Animation advancedHiding;
 
@@ -53,11 +56,14 @@ public class MimicSprite extends MobSprite {
 
 		TextureFilm frames = new TextureFilm( texture, 32, 32 );
 
-		hiding = new Animation( 8, true );
-		hiding.frames( frames, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 1+c, 2+c, 3+c, 4+c, 5+c, 1+c);
+		//row 3: chest item art per mimic type (cols 0-2), bordered hiding frame (cols 3-5)
+		int d = 90 + c/30;
+		hiding = hidingAnim( frames, 0+c, c );
+		borderHiding = hidingAnim( frames, d+3, c );
+		stealthHiding = hidingAnim( frames, d, c );
 
 		advancedHiding = new Animation( 1, true );
-		advancedHiding.frames( frames, 0+c );
+		advancedHiding.frames( frames, d );
 
 		idle = new Animation( 5, true );
 		idle.frames( frames, 2+c, 2+c, 2+c, 3+c, 3+c );
@@ -74,6 +80,17 @@ public class MimicSprite extends MobSprite {
 		play( idle );
 	}
 	
+	//still frame for 43 ticks, then the tell
+	private static Animation hidingAnim( TextureFilm frames, int still, int c ){
+		Object[] f = new Object[49];
+		for (int i = 0; i < 43; i++) f[i] = still;
+		int[] tell = {1+c, 2+c, 3+c, 4+c, 5+c, 1+c};
+		for (int i = 0; i < 6; i++) f[43+i] = tell[i];
+		Animation a = new Animation( 8, true );
+		a.frames( frames, f );
+		return a;
+	}
+
 	@Override
 	public void linkVisuals(Char ch) {
 		super.linkVisuals(ch);
@@ -82,24 +99,43 @@ public class MimicSprite extends MobSprite {
 		}
 	}
 
+	//real chests never face left, so a mirrored label would give the mimic away (+1)
+	private boolean chestFacing(){
+		return curAnim != null && (curAnim == stealthHiding || curAnim == advancedHiding);
+	}
+
+	@Override
+	public void turnTo(int from, int to) {
+		if (chestFacing()) return;
+		super.turnTo(from, to);
+	}
+
 	public void hideMimic(Char ch){
 		int stealth = ch instanceof Mimic ? ((Mimic) ch).stealthLevel() : -1;
-		play(stealth >= OriginiumIngot.STEALTH_NO_ANIM ? advancedHiding : hiding);
+		if (stealth >= OriginiumIngot.STEALTH_NO_ANIM)          play(advancedHiding);
+		else if (stealth >= OriginiumIngot.STEALTH_CHEST_ART)   play(stealthHiding);
+		else if (stealth >= 0)                                  play(borderHiding);
+		else                                                    play(hiding);
 		visibleOutOfFOV = stealth >= 0;
+		if (chestFacing()) { flipHorizontal = false; updateFrame(); }
 		hideSleep();
 	}
 
 	@Override
 	public void play(Animation anim) {
 		super.play(anim);
-		if (anim != hiding && anim != advancedHiding){
+		if (!isHiding(anim)){
 			visibleOutOfFOV = false;
 		}
 	}
 
+	private boolean isHiding(Animation anim){
+		return anim != null && (anim == hiding || anim == borderHiding || anim == stealthHiding || anim == advancedHiding);
+	}
+
 	@Override
 	public void showSleep() {
-		if (curAnim == hiding || curAnim == advancedHiding){
+		if (isHiding(curAnim)){
 			return;
 		}
 		super.showSleep();

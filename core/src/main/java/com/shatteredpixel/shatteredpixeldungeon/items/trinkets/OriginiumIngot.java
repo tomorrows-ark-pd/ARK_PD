@@ -27,7 +27,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 //upstream Mimic Tooth slot: more and stealthier mimics with better loot, Duck Lord spawns
 public class OriginiumIngot extends Trinket {
 
-	//stealth tiers: lvl 0+ camouflage (hidden from mind vision, stays visible out of view), lvl 2+ no tell animation, lvl 3+ no examine hint
+	//stealth tiers: lvl 0+ chest border, hidden from mind vision, visible out of view; 1+ exact chest art; 2+ no tell animation; 3+ no examine hint
+	public static final int STEALTH_CHEST_ART = 1;
 	public static final int STEALTH_NO_ANIM = 2;
 	public static final int STEALTH_NO_HINT = 3;
 
