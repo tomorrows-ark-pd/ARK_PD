@@ -326,7 +326,10 @@ import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicl
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.BlackTulip;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.LeithanienSceptre;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThornRing;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.UrsusScimitar;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
@@ -460,8 +463,11 @@ public class Generator {
                     BlackTulip.class,
                     DamagedCylinder.class,
                     ThornRing.class,
+                    OriginiumIngot.class,
+                    UrsusScimitar.class,
+                    LeithanienSceptre.class,
             };
-            TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+            TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
             TRINKET.probs = TRINKET.defaultProbs.clone();
 
             GOLD.classes = new Class<?>[]{

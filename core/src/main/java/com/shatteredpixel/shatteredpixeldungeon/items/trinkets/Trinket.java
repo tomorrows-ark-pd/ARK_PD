@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
+import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
@@ -51,6 +52,12 @@ public abstract class Trinket extends Item {
 	}
 
 	protected abstract int upgradeEnergyCost();
+
+	//1-in-n roll scaled by a trinket multiplier; keeps the original Random.Int roll at 1x so seeded levels don't shift
+	public static boolean scaledOneIn( int n, float mult ){
+		if (mult == 1f) return Random.Int(n) == 0;
+		return Random.Float() < mult/n;
+	}
 
 	protected static int trinketLevel(Class<? extends Trinket> trinketType ){
 		if (Dungeon.hero == null || Dungeon.hero.belongings == null){

@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.GopnikSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GuerrillaSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.UrsusScimitar;
 import com.watabou.utils.Random;
 
 public class Statue extends Mob {
@@ -178,7 +180,7 @@ public class Statue extends Mob {
 	}
 
 	public static Statue random(){
-		if (Random.Int(10) == 0){
+		if (Trinket.scaledOneIn(10, UrsusScimitar.halfChanceMultiplier())){
 			return new ArmoredStatue();
 		} else {
 			return new Statue();

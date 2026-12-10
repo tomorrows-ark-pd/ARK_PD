@@ -1021,7 +1021,7 @@ public class GameScene extends PixelScene {
 
     private synchronized void addMobSprite(Mob mob) {
         CharSprite sprite = mob.sprite();
-        sprite.visible = Dungeon.level.heroFOV[mob.pos];
+        sprite.visible = sprite.visibleOutOfFOV || Dungeon.level.heroFOV[mob.pos];
         mobs.add(sprite);
         sprite.link(mob);
         sortMobSprites();
@@ -1326,7 +1326,7 @@ public class GameScene extends PixelScene {
         if (scene != null) {
             for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
                 if (mob.sprite != null)
-                    mob.sprite.visible = Dungeon.level.heroFOV[mob.pos];
+                    mob.sprite.visible = mob.sprite.visibleOutOfFOV || Dungeon.level.heroFOV[mob.pos];
             }
         }
     }

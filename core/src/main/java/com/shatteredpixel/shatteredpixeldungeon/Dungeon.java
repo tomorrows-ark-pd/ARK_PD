@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.TheEndspeaker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
@@ -1071,6 +1072,7 @@ public class Dungeon {
 
         if (hero.buff(MindVision.class) != null) {
             for (Mob m : level.mobs.toArray(new Mob[0])) {
+                if (Mimic.hiddenFromMindVision(m)) continue;
                 BArray.or(level.visited, level.heroFOV, m.pos - 1 - level.width(), 3, level.visited);
                 BArray.or(level.visited, level.heroFOV, m.pos - 1, 3, level.visited);
                 BArray.or(level.visited, level.heroFOV, m.pos - 1 + level.width(), 3, level.visited);

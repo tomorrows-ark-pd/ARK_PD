@@ -89,7 +89,7 @@ public class CrystalMimic extends Mimic {
 			if (desc == null) {
 				desc = Messages.get(Heap.class, "locked_chest_desc");
 			}
-			return desc + "\n\n" + Messages.get(this, "hidden_hint");
+			return desc + hiddenHint();
 		} else {
 			return super.description();
 		}

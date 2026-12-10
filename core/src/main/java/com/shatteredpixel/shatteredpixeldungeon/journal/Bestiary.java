@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DuckLord;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.BloodMagister;
@@ -103,6 +104,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ExplosiveTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlashingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlockTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FrostTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrippingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GuardianTrap;
@@ -237,7 +239,7 @@ public enum Bestiary {
                 Pompeii.class, TheBigUglyThing.class);
 
         UNIVERSAL.addEntities(Wraith.class, Fanatic.class, Piranha.class,
-                Mimic.class, GoldenMimic.class, CrystalMimic.class,
+                Mimic.class, GoldenMimic.class, CrystalMimic.class, DuckLord.class,
                 Statue.class, ArmoredStatue.class,
                 GuardianTrap.Guardian.class);
 
@@ -289,7 +291,7 @@ public enum Bestiary {
                 FrostTrap.class, BlazingTrap.class, StormTrap.class, GuardianTrap.class, FlashingTrap.class, WarpingTrap.class,
                 ConfusionTrap.class, ToxicTrap.class, CorrosionTrap.class,
                 FlockTrap.class, SummoningTrap.class, WeakeningTrap.class, CursingTrap.class,
-                ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class,
+                ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class, GeyserTrap.class,
                 DistortionTrap.class, DisarmingTrap.class, GrimTrap.class,
                 HallucinationTrap.class, OblivionTrap.class, OriginiumTrap.class);
 

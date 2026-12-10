@@ -55,6 +55,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
 import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.LeithanienSceptre;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -558,7 +559,21 @@ public abstract class Wand extends Item {
 						curWand.fx(shot, new Callback() {
 							public void call() {
 								curWand.onZap(shot);
-								curWand.wandUsed();
+								int extraZap = LeithanienSceptre.rollExtraZap();
+								if (extraZap != LeithanienSceptre.NONE) {
+									CursedWand.cursedZap(curWand, curUser,
+											new Ballistica(curUser.pos, target, Ballistica.MAGIC_BOLT),
+											extraZap >= LeithanienSceptre.NEUTRAL,
+											extraZap == LeithanienSceptre.POSITIVE,
+											new Callback() {
+												@Override
+												public void call() {
+													curWand.wandUsed();
+												}
+											});
+								} else {
+									curWand.wandUsed();
+								}
 							}
 						});
 					}

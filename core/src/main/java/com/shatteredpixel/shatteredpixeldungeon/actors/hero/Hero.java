@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -538,6 +540,9 @@ public class Hero extends Char {
 
     @Override
     public String name() {
+        if (buff(HeroDisguise.class) != null && buff(HeroDisguise.class).disguiseName() != null) {
+            return buff(HeroDisguise.class).disguiseName();
+        }
         return className();
     }
 
@@ -1775,7 +1780,7 @@ public class Hero extends Char {
 
     @Override
     public void damage(int dmg, Object src) {
-        if (buff(TimekeepersHourglass.timeStasis.class) != null)
+        if (buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null)
             return;
 
         if (!(src instanceof Hunger || src instanceof Viscosity.DeferedDamage) && damageInterrupt) {
@@ -2258,7 +2263,7 @@ public class Hero extends Char {
     @Override
     public boolean add(Buff buff) {
 
-        if (buff(TimekeepersHourglass.timeStasis.class) != null)
+        if (buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null)
             return false;
 
         boolean added = super.add(buff);

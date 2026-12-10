@@ -77,6 +77,7 @@ public class MagicMissile extends Emitter {
 	//cones share upstream's ids
 	public static final int FIRE_CONE       = 102;
 	public static final int FOLIAGE_CONE    = 104;
+	public static final int RAINBOW_CONE    = 108;
 
 	//mod-only types, kept clear of upstream's ranges
 	public static final int GUN_SHOT        = 200;
@@ -199,6 +200,10 @@ public class MagicMissile extends Emitter {
 			case FOLIAGE_CONE:
 				size( 10 );
 				pour( LeafParticle.GENERAL, 0.03f );
+				break;
+			case RAINBOW_CONE:
+				size( 10 );
+				pour( RainbowParticle.BURST, 0.03f );
 				break;
 
 			case GUN_SHOT:

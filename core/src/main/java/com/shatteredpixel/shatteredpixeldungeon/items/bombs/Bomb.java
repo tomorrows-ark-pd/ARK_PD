@@ -360,6 +360,13 @@ public class Bomb extends Item {
     }
 
 
+    //bomb blasts created by effects rather than thrown bombs (cursed wand, supernova)
+    public static class ConjuredBomb extends Bomb {
+        {
+            isProcByHero = false;
+        }
+    }
+
     public static class DoubleBomb extends Bomb {
 
         {

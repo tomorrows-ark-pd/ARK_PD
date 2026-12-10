@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ExplosiveTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlashingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlockTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FrostTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrippingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GuardianTrap;
@@ -86,7 +87,7 @@ public class PlaygroundLevel extends Level {
 			"#.......................................#",
 			"#..X..X..X..X..X..X..X..X..X..X..X......#",
 			"#.......................................#",
-			"#..X........x........x........x.........#",
+			"#..X........x........x........x......g..#",
 			"#.......................................#",
 			"#d####+#############+#############+####d#",
 			"#...........#.p.............#...........#",
@@ -324,6 +325,11 @@ public class PlaygroundLevel extends Level {
 								setTrap(trap.reveal(), cell);
 							}
 						}
+						break;
+					case 'g':
+						//geyser waters (and erases traps) within 2 cells, so it sits apart from the gallery
+						map[cell] = Terrain.TRAP;
+						setTrap(new GeyserTrap().reveal(), cell);
 						break;
 					case 'Y':
 						map[cell] = Terrain.TRAP;

@@ -35,6 +35,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -68,14 +69,19 @@ public class Mimic extends Mob {
 	
 	public ArrayList<Item> items;
 	
+	//Originium Ingot stealth tier at spawn, -1 = not stealthy
+	protected int stealth = -1;
+
 	private static final String LEVEL	= "level";
 	private static final String ITEMS	= "items";
+	private static final String STEALTH	= "stealth";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		if (items != null) bundle.put( ITEMS, items );
 		bundle.put( LEVEL, level );
+		bundle.put( STEALTH, stealth );
 	}
 	
 	@SuppressWarnings("unchecked")
@@ -85,6 +91,7 @@ public class Mimic extends Mob {
 			items = new ArrayList<>((Collection<Item>) ((Collection<?>) bundle.getCollection(ITEMS)));
 		}
 		level = bundle.getInt( LEVEL );
+		stealth = bundle.contains( STEALTH ) ? bundle.getInt( STEALTH ) : -1;
 		adjustStats(level);
 		super.restoreFromBundle(bundle);
 		if (state != PASSIVE && alignment == Alignment.NEUTRAL){
@@ -117,7 +124,7 @@ public class Mimic extends Mob {
 	@Override
 	public String description() {
 		if (alignment == Alignment.NEUTRAL){
-			return Messages.get(Heap.class, "chest_desc") + "\n\n" + Messages.get(this, "hidden_hint");
+			return Messages.get(Heap.class, "chest_desc") + hiddenHint();
 		} else {
 			return super.description();
 		}
@@ -137,8 +144,26 @@ public class Mimic extends Mob {
 	@Override
 	public CharSprite sprite() {
 		MimicSprite sprite = (MimicSprite) super.sprite();
-		if (alignment == Alignment.NEUTRAL) sprite.hideMimic();
+		if (alignment == Alignment.NEUTRAL) sprite.hideMimic(this);
 		return sprite;
+	}
+
+	public int stealthLevel(){
+		return stealth;
+	}
+
+	//stealthy mimics are hidden from mind vision and stay visible out of view like a real chest
+	public boolean stealthy(){
+		return stealthLevel() >= 0;
+	}
+
+	public static boolean hiddenFromMindVision( Char ch ){
+		return ch instanceof Mimic && ch.alignment == Alignment.NEUTRAL && ((Mimic) ch).stealthy();
+	}
+
+	protected String hiddenHint(){
+		if (stealthLevel() >= OriginiumIngot.STEALTH_NO_HINT) return "";
+		return "\n\n" + Messages.get(this, "hidden_hint");
 	}
 
 	@Override
@@ -196,7 +221,7 @@ public class Mimic extends Mob {
 	@Override
 	public int damageRoll() {
 		if (alignment == Alignment.NEUTRAL){
-			return Random.NormalIntRange( 2 + 2*level, 2 + 2*level);
+			return Math.round(Random.NormalIntRange( 2 + 2*level, 2 + 2*level) * OriginiumIngot.surpriseDamageMultiplier());
 		} else {
 			return Random.NormalIntRange( 1 + level, 2 + 2*level);
 		}
@@ -275,6 +300,8 @@ public class Mimic extends Mob {
 			m = new GoldenMimic();
 		} else if (mimicType == CrystalMimic.class) {
 			m = new CrystalMimic();
+		} else if (mimicType == DuckLord.class) {
+			m = new DuckLord();
 		} else {
 			m = new Mimic();
 		}
@@ -282,6 +309,7 @@ public class Mimic extends Mob {
 		m.items = new ArrayList<>( items );
 		m.setLevel( Dungeon.scalingDepth() );
 		m.pos = pos;
+		m.stealth = OriginiumIngot.stealthLevel();
 
 		//generate an extra reward for killing the mimic
 		m.generatePrize();
@@ -311,6 +339,11 @@ public class Mimic extends Mob {
 			}
 		} while (reward == null || Challenges.isItemBlocked(reward));
 		items.add(reward);
+
+		if (OriginiumIngot.stealthLevel() >= 0){
+			Item extra = Generator.randomUsingDefaults();
+			if (extra != null) items.add(extra);
+		}
 	}
 
 }

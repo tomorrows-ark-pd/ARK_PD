@@ -23,11 +23,15 @@ package com.shatteredpixel.shatteredpixeldungeon.sprites;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
 import com.watabou.noosa.TextureFilm;
 
 public class MimicSprite extends MobSprite {
 
 	private Animation hiding;
+	//static chest frame, no tell animation (Originium Ingot +2)
+	protected Animation advancedHiding;
 
 	{
 		//adjust shadow slightly to account for 1 empty bottom pixel (used for border while hiding)
@@ -52,6 +56,9 @@ public class MimicSprite extends MobSprite {
 		hiding = new Animation( 8, true );
 		hiding.frames( frames, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c, 0+c,0+c, 0+c, 0+c, 0+c, 0+c, 1+c, 2+c, 3+c, 4+c, 5+c, 1+c);
 
+		advancedHiding = new Animation( 1, true );
+		advancedHiding.frames( frames, 0+c );
+
 		idle = new Animation( 5, true );
 		idle.frames( frames, 2+c, 2+c, 2+c, 3+c, 3+c );
 
@@ -71,18 +78,28 @@ public class MimicSprite extends MobSprite {
 	public void linkVisuals(Char ch) {
 		super.linkVisuals(ch);
 		if (ch.alignment == Char.Alignment.NEUTRAL) {
-			hideMimic();
+			hideMimic(ch);
 		}
 	}
 
-	public void hideMimic(){
-		play(hiding);
+	public void hideMimic(Char ch){
+		int stealth = ch instanceof Mimic ? ((Mimic) ch).stealthLevel() : -1;
+		play(stealth >= OriginiumIngot.STEALTH_NO_ANIM ? advancedHiding : hiding);
+		visibleOutOfFOV = stealth >= 0;
 		hideSleep();
 	}
 
 	@Override
+	public void play(Animation anim) {
+		super.play(anim);
+		if (anim != hiding && anim != advancedHiding){
+			visibleOutOfFOV = false;
+		}
+	}
+
+	@Override
 	public void showSleep() {
-		if (curAnim == hiding){
+		if (curAnim == hiding || curAnim == advancedHiding){
 			return;
 		}
 		super.showSleep();
@@ -99,6 +116,25 @@ public class MimicSprite extends MobSprite {
 		@Override
 		protected int texOffset() {
 			return 60;
+		}
+	}
+
+	//placeholder art: dark-tinted base mimic, nearly transparent while hiding
+	public static class DuckLord extends MimicSprite{
+		@Override
+		public void resetColor() {
+			super.resetColor();
+			tint(0x2A1A40, 0.6f);
+			if (advancedHiding != null && curAnim == advancedHiding){
+				alpha(0.2f);
+			}
+		}
+
+		@Override
+		public void play(Animation anim) {
+			boolean wasHiding = advancedHiding != null && curAnim == advancedHiding;
+			super.play(anim);
+			if (wasHiding != (anim == advancedHiding)) resetColor();
 		}
 	}
 

@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DuckLord;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -404,6 +407,11 @@ public abstract class RegularLevel extends Level {
                 case 2:
                 case 3:
                 case 4:
+                    //base mimic chance is 1/20, regular chest is 4/20, so each +1x mimic rate converts 25% of chests
+                    if (Dungeon.depth > 1 && OriginiumIngot.mimicChanceMultiplier() > 1f && Random.Float() < (OriginiumIngot.mimicChanceMultiplier() - 1f) / 4f && findMob(cell) == null) {
+                        mobs.add(Mimic.spawnAt(cell, toDrop));
+                        continue;
+                    }
                     type = Heap.Type.CHEST;
                     break;
                 case 5:
@@ -421,7 +429,7 @@ public abstract class RegularLevel extends Level {
             if ((toDrop instanceof Artifact && Random.Int(2) == 0) ||
                     (toDrop.isUpgradable() && Random.Int(4 - toDrop.level()) == 0)) {
 
-                if (Dungeon.depth > 1 && Random.Int(10) == 0 && findMob(cell) == null) {
+                if (Dungeon.depth > 1 && Trinket.scaledOneIn(10, OriginiumIngot.mimicChanceMultiplier()) && findMob(cell) == null) {
                     mobs.add(Mimic.spawnAt(cell, toDrop, GoldenMimic.class));
                 } else {
                     Heap dropped = drop(toDrop, cell);
@@ -509,6 +517,32 @@ public abstract class RegularLevel extends Level {
                     drop(new SmallRation(), cell).type = Heap.Type.CHEST;
                     dropped.countUp(1);
                 }
+            }
+        }
+
+        //Duck Lords (upstream ebony mimics) lurk on loose items, doors or the exit
+        if (Dungeon.depth > 1 && OriginiumIngot.duckLordChance() > 0 && Random.Float() < OriginiumIngot.duckLordChance()) {
+            ArrayList<Integer> candidateCells = new ArrayList<>();
+            if (Random.Int(2) == 0) {
+                for (Heap h : heaps.valueList()) {
+                    if (h.type == Heap.Type.HEAP && !(room(h.pos) instanceof SpecialRoom) && findMob(h.pos) == null) {
+                        candidateCells.add(h.pos);
+                    }
+                }
+            }
+            if (candidateCells.isEmpty()) {
+                if (Random.Int(5) == 0 && findMob(exit()) == null) {
+                    candidateCells.add(exit());
+                } else {
+                    for (int i = 0; i < length(); i++) {
+                        if (map[i] == Terrain.DOOR && findMob(i) == null) {
+                            candidateCells.add(i);
+                        }
+                    }
+                }
+            }
+            if (!candidateCells.isEmpty()) {
+                mobs.add(Mimic.spawnAt(Random.element(candidateCells), new ArrayList<Item>(), DuckLord.class));
             }
         }
 

@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.UrsusScimitar;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
 import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.CrystalMimic;
@@ -70,7 +73,8 @@ public class VaultRoom extends SpecialRoom {
 		} while (level.adjacent(i1Pos, doorPos) || level.adjacent(i2Pos, doorPos));
 
 		level.drop( i1, i1Pos ).type = Heap.Type.CRYSTAL_CHEST;
-		if (Random.Int(10) == 0){
+		//Ursus Scimitar at half strength, Originium Ingot at full
+		if (Trinket.scaledOneIn(10, UrsusScimitar.halfChanceMultiplier() * OriginiumIngot.mimicChanceMultiplier())){
 			level.mobs.add(Mimic.spawnAt(i2Pos, i2, CrystalMimic.class));
 		} else {
 			level.drop(i2, i2Pos).type = Heap.Type.CRYSTAL_CHEST;

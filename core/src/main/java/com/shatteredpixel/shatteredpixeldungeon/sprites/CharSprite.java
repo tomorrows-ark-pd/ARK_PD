@@ -84,6 +84,9 @@ public class CharSprite extends MovieClip implements Tweener.Listener, MovieClip
 	protected float shadowHeight    = 0.25f;
 	protected float shadowOffset    = 0.25f;
 
+	//stays visible when out of the hero's view (stealthy mimics)
+	public boolean visibleOutOfFOV = false;
+
 	public enum State {
 		BURNING, LEVITATING, INVISIBLE, PARALYSED, FROZEN, ILLUMINATED, CHILLED, DARKENED, MARKED, HEALING, SHIELDED, HEARTS, AURA, TALU_BOSS, HIKARI, RING
 	}
