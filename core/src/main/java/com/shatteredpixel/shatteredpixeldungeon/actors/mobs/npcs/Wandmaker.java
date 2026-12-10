@@ -315,9 +315,15 @@ public class Wandmaker extends NPC {
 				wand1.cursed = false;
 				wand1.upgrade();
 
-				do {
+				wand2 = (Wand) Generator.random(Generator.Category.WAND);
+				ArrayList<Item> toUndo = new ArrayList<>();
+				while (wand2.getClass() == wand1.getClass()) {
+					toUndo.add(wand2);
 					wand2 = (Wand) Generator.random(Generator.Category.WAND);
-				} while (wand2.getClass().equals(wand1.getClass()));
+				}
+				for (Item i : toUndo) {
+					Generator.undoDrop(i);
+				}
 				wand2.cursed = false;
 				wand2.upgrade();
 				

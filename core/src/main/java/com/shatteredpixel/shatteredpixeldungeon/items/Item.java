@@ -138,7 +138,7 @@ public class Item implements Bundlable {
         return Messages.get(this, "ac_" + action);
     }
 
-    public boolean doPickUp(Hero hero) {
+    public final boolean doPickUp(Hero hero) {
         return doPickUp(hero, hero.pos);
     }
 
@@ -417,7 +417,12 @@ public class Item implements Bundlable {
     protected void onDetach() {
     }
 
-    //returns the true level of the item, only affected by modifiers which are persistent (e.g. curse infusion)
+    //returns the true level of the item, ignoring all modifiers aside from upgrades
+    public final int trueLevel() {
+        return level;
+    }
+
+    //returns the persistant level of the item, only affected by modifiers which are persistent (e.g. curse infusion)
     public int level() {
         return level;
     }
@@ -425,17 +430,21 @@ public class Item implements Bundlable {
     //returns the level of the item, after it may have been modified by temporary boosts/reductions
     //note that not all item properties should care about buffs/debuffs! (e.g. str requirement)
     public int buffedLvl() {
-        if (Dungeon.hero != null && Dungeon.hero.buff(Degrade.class) != null) {
+        //only the hero can be affected by Degradation
+        if (Dungeon.hero != null && Dungeon.hero.buff(Degrade.class) != null
+                && (isEquipped(Dungeon.hero) || Dungeon.hero.belongings.contains(this))) {
             return Degrade.reduceLevel(level());
         } else {
             return level();
         }
     }
 
-    public void level(int value) {
+    public Item level(int value) {
         level = value;
 
         updateQuickslot();
+
+        return this;
     }
 
     public Item upgrade() {
@@ -503,6 +512,7 @@ public class Item implements Bundlable {
 
         if (byHero && Dungeon.hero != null && Dungeon.hero.isAlive()) {
             Catalog.setSeen(getClass());
+            Statistics.itemTypesDiscovered.add(getClass());
             if (!isIdentified()) Talent.onItemIdentified(Dungeon.hero, this);
         }
 
@@ -679,7 +689,7 @@ public class Item implements Bundlable {
         Char enemy = Actor.findChar(cell);
         QuickSlotButton.target(enemy);
 
-        final float delay = castDelay(user, dst);
+        final float delay = castDelay(user, cell);
 
         if (enemy != null) {
             ((MissileSprite) user.sprite.parent.recycle(MissileSprite.class)).
@@ -745,7 +755,7 @@ public class Item implements Bundlable {
         }
     }
 
-    public float castDelay(Char user, int dst) {
+    public float castDelay(Char user, int cell) {
         return TIME_TO_THROW;
     }
 

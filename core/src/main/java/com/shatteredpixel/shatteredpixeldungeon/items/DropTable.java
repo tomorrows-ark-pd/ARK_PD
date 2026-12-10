@@ -50,12 +50,14 @@ public class DropTable {
         return disabled.contains(cls);
     }
 
-    //only naturally-dropping entries are toggleable
+    //only naturally-dropping entries are toggleable; reads the default weights, since deck probs run down
     public static List<Class<?>> droppable(Generator.Category cat) {
         ArrayList<Class<?>> result = new ArrayList<>();
-        if (cat == null || cat.classes == null || cat.probs == null) return result;
-        for (int i = 0; i < cat.probs.length && i < cat.classes.length; i++) {
-            if (cat.probs[i] > 0) result.add(cat.classes[i]);
+        if (cat == null || cat.classes == null) return result;
+        float[] probs = cat.defaultProbs != null ? cat.defaultProbs : cat.probs;
+        if (probs == null) return result;
+        for (int i = 0; i < probs.length && i < cat.classes.length; i++) {
+            if (probs[i] > 0) result.add(cat.classes[i]);
         }
         return result;
     }

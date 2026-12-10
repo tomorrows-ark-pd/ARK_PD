@@ -69,7 +69,7 @@ public class ThrowingKnife extends MissileWeapon {
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero) {
+	public boolean doPickUp(Hero hero, int pos) {
 		//only reject if the hero already holds a knife — everything else (stray
 		//ground copies, PinCushion leftovers, cross-floor junk) is cleaned up by
 		//clearFromLevel on level entry, so pickup should always succeed otherwise.
@@ -78,7 +78,7 @@ public class ThrowingKnife extends MissileWeapon {
 			hero.spendAndNext(TIME_TO_PICK_UP);
 			return true;
 		}
-		return super.doPickUp(hero);
+		return super.doPickUp(hero, pos);
 	}
 
 	@Override

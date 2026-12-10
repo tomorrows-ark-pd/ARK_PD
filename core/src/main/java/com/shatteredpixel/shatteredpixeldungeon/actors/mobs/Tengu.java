@@ -748,7 +748,7 @@ public class Tengu extends Mob {
             }
 
             @Override
-            public boolean doPickUp(Hero hero) {
+            public boolean doPickUp(Hero hero, int pos) {
                 GLog.w(Messages.get(this, "cant_pickup"));
                 return false;
             }
@@ -1124,7 +1124,7 @@ public class Tengu extends Mob {
             }
 
             @Override
-            public boolean doPickUp(Hero hero) {
+            public boolean doPickUp(Hero hero, int pos) {
                 GLog.w(Messages.get(this, "cant_pickup"));
                 return false;
             }
@@ -1310,7 +1310,7 @@ public class Tengu extends Mob {
             }
 
             @Override
-            public boolean doPickUp(Hero hero) {
+            public boolean doPickUp(Hero hero, int pos) {
                 GLog.w(Messages.get(this, "cant_pickup"));
                 return false;
             }

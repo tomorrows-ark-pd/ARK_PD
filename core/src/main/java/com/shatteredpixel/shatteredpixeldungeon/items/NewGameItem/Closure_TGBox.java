@@ -229,7 +229,7 @@ public class Closure_TGBox extends ClosuresBox {
         if (wandClass == null) return null;
         Wand n;
         do {
-            n = (Wand) Generator.random(Generator.Category.WAND);
+            n = (Wand) Generator.randomUsingDefaults(Generator.Category.WAND);
         } while (Challenges.isItemBlocked(n) || n.getClass() == wandClass);
         n.level(0);
         n.identify();
@@ -246,9 +246,7 @@ public class Closure_TGBox extends ClosuresBox {
             c = Generator.misTiers[((MissileWeapon) w).tier - 1];
         }
         do {
-            int i = Random.chances(DropTable.mask(c, c.probs));
-            if (i == -1) i = Random.chances(c.probs); //backstop: degrade to vanilla rather than crash
-            n = (Weapon) Reflection.newInstance(c.classes[i]);
+            n = (Weapon) Reflection.newInstance(Generator.randomClassUsingDefaults(c));
         } while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 
         int level = w.level();
@@ -268,7 +266,7 @@ public class Closure_TGBox extends ClosuresBox {
     private Ring changeRing(Ring r) {
         Ring n;
         do {
-            n = (Ring) Generator.random(Generator.Category.RING);
+            n = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
         } while (Challenges.isItemBlocked(n) || n.getClass() == r.getClass());
         n.level(0);
         int level = r.level();
@@ -295,7 +293,7 @@ public class Closure_TGBox extends ClosuresBox {
     private Wand changeWand(Wand w) {
         Wand n;
         do {
-            n = (Wand) Generator.random(Generator.Category.WAND);
+            n = (Wand) Generator.randomUsingDefaults(Generator.Category.WAND);
         } while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
         n.level(0);
         int level = w.level();

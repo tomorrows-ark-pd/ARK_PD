@@ -476,13 +476,13 @@ public class Armor extends EquipableItem {
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero) {
+	public boolean doPickUp(Hero hero, int pos) {
 		if (hero.hasTalent(Talent.EXPERIENCE)) {
 			if (hero.pointsInTalent(Talent.EXPERIENCE) == 2) {
 				this.cursedKnown=true;
 			}
 		}
-		return super.doPickUp(hero);
+		return super.doPickUp(hero, pos);
 	}
 
 	@Override

@@ -294,6 +294,7 @@ public class NewRhodesLevel2 extends Level {
         // 유물
         //listing must not consume the run's artifact deck; purchase removes it instead (WndTradeItem.buy_sp)
         float[] artifactDeck = Generator.Category.ARTIFACT.probs.clone();
+        int artifactsDropped = Generator.Category.ARTIFACT.dropped;
         for (int cell : new int[]{3980, 3981, 3982, 3912, 3913, 3914}) {
             Artifact art = Generator.randomArtifact();
             if (art != null) {
@@ -303,6 +304,7 @@ public class NewRhodesLevel2 extends Level {
             }
         }
         Generator.Category.ARTIFACT.probs = artifactDeck;
+        Generator.Category.ARTIFACT.dropped = artifactsDropped;
 
         // 반지
         for (int cell : new int[]{3985, 3986, 3987, 3917, 3918, 3919}) {
@@ -361,7 +363,7 @@ public class NewRhodesLevel2 extends Level {
                     : (Weapon) Reflection.newInstance(cls);
         } else {
             Generator.Category c = tiers[tierIndex];
-            w = (Weapon) Reflection.newInstance(c.classes[Random.chances(c.probs)]);
+            w = (Weapon) Reflection.newInstance(c.classes[Random.chances(c.defaultProbs)]);
         }
         w.random();
         //shop weapons: no curse, small upgrade chance only (rest of the game keeps default odds)

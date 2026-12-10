@@ -22,7 +22,7 @@ public class Closure_WandBox extends ClosuresBox {
 
         if (action.equals(AC_OPEN)) {
 
-            Item item = Generator.random( Generator.Category.WAND);
+            Item item = Generator.randomUsingDefaults(Generator.Category.WAND);
             item.cursed = false;
             if (!item.doPickUp( Dungeon.hero )) {
                 Dungeon.level.drop( item, hero.pos ).sprite.drop();

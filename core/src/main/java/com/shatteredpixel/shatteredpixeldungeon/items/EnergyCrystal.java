@@ -55,7 +55,7 @@ public class EnergyCrystal extends Item {
 	}
 
 	@Override
-	public boolean doPickUp( Hero hero ) {
+	public boolean doPickUp(Hero hero, int pos) {
 
 		Catalog.setSeen(getClass());
 		Dungeon.energy += quantity;

@@ -212,7 +212,7 @@ public class Jackinthebox extends Skill {
             }
 
             @Override
-            public boolean doPickUp( Hero hero ) {
+            public boolean doPickUp(Hero hero, int pos) {
                 GLog.w( Messages.get(this, "cant_pickup") );
                 return false;
             }

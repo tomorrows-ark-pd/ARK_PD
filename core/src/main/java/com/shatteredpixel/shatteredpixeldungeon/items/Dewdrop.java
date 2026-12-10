@@ -31,7 +31,9 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
@@ -48,7 +50,7 @@ public class Dewdrop extends Item {
 	}
 	
 	@Override
-	public boolean doPickUp( Hero hero ) {
+	public boolean doPickUp(Hero hero, int pos) {
 
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());
@@ -61,10 +63,13 @@ public class Dewdrop extends Item {
 				vial.collectDew(this);
 			}
 			else if (Random.Int(4) < 2) vial.collectDew(this);
+			GameScene.pickUp( this, pos );
 
 		} else {
 
-			if (!consumeDew(1, hero)){
+			//dew on stairs is always consumed, so it can't block them
+			int terr = Dungeon.level.map[pos];
+			if (!consumeDew(1, hero, terr == Terrain.ENTRANCE || terr == Terrain.EXIT || terr == Terrain.UNLOCKED_EXIT)){
 				return false;
 			} else {
 				Catalog.countUse(getClass());
@@ -73,7 +78,7 @@ public class Dewdrop extends Item {
 		}
 
 		Sample.INSTANCE.play( Assets.Sounds.DEWDROP );
-		hero.spendAndNext( TIME_TO_PICK_UP );
+		hero.spendAndNext( pickupDelay() );
 
 		return true;
 	}
@@ -95,7 +100,7 @@ public class Dewdrop extends Item {
 
 			} else {
 
-				if (!consumeDew(1, hero)) {
+				if (!consumeDew(1, hero, false)) {
 					return false;
 				} else {
 					Catalog.countUse(getClass());
@@ -108,7 +113,7 @@ public class Dewdrop extends Item {
 			return true;
 	}
 
-	public static boolean consumeDew(int quantity, Hero hero){
+	public static boolean consumeDew(int quantity, Hero hero, boolean force){
 		//20 drops for a full heal
 		int heal = Math.round( hero.HT * 0.05f * quantity );
 
@@ -127,12 +132,22 @@ public class Dewdrop extends Item {
 					hero.sprite.showStatus(CharSprite.POSITIVE, Messages.get(Dewdrop.class, "shield", shield));
 				}
 
-			} else {
+			} else if (!force) {
 				GLog.i(Messages.get(Dewdrop.class, "already_full"));
 				return false;
 			}
 		return true;
 		}
+
+	@Override
+	public boolean isUpgradable() {
+		return false;
+	}
+
+	@Override
+	public boolean isIdentified() {
+		return true;
+	}
 
 	//max of one dew in a stack
 	@Override

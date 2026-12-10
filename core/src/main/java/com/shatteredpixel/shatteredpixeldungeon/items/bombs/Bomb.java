@@ -141,12 +141,12 @@ public class Bomb extends Item {
     }
 
     @Override
-    public boolean doPickUp(Hero hero) {
+    public boolean doPickUp(Hero hero, int pos) {
         if (fuse != null) {
             GLog.w(Messages.get(this, "snuff_fuse"));
             fuse = null;
         }
-        return super.doPickUp(hero);
+        return super.doPickUp(hero, pos);
     }
 
     protected boolean isProcByHero = true;
@@ -368,7 +368,7 @@ public class Bomb extends Item {
         }
 
         @Override
-        public boolean doPickUp(Hero hero) {
+        public boolean doPickUp(Hero hero, int pos) {
             Bomb bomb = new Bomb();
             bomb.quantity(2);
             if (bomb.doPickUp(hero)) {
