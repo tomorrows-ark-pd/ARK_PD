@@ -58,6 +58,9 @@ public class ItemSpriteSheet {
     public static final int SCROLL_HOLDER = PLACEHOLDERS + 11;
     public static final int SEED_HOLDER = PLACEHOLDERS + 10;
     public static final int STONE_HOLDER = PLACEHOLDERS + 12;
+    //placeholder art until the trinket sprites are drawn
+    public static final int TRINKET_HOLDER = ARTIFACT_HOLDER;
+    public static final int TRINKET_CATA = xy(1, 4) + 2; //ORIGINIUM
     public static final int CATA_HOLDER = PLACEHOLDERS + 13;
     public static final int ELIXIR_HOLDER = PLACEHOLDERS + 14;
     public static final int SPELL_HOLDER = PLACEHOLDERS + 15;

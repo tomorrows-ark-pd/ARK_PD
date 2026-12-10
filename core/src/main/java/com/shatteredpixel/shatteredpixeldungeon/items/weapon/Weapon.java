@@ -75,6 +75,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundlable;
@@ -447,12 +448,13 @@ abstract public class Weapon extends KindOfWeapon {
 				n++;
 			}
 		}
+		n = HalfRefinedDiamond.extendLevelRoll(n);
 		level(n);
 		
 		//30% chance to be cursed
 		//10% chance to be enchanted
 		float effectRoll = Random.Float();
-		if (effectRoll < 0.3f) {
+		if (effectRoll < 0.3f * HalfRefinedDiamond.curseChanceMultiplier()) {
 			enchant(Enchantment.randomCurse());
 			cursed = true;
 		} else if (effectRoll >= 0.9f){

@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.darts.Dart;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -284,6 +285,11 @@ public class AlchemyScene extends PixelScene {
 		sparkEmitter.autoKill = false;
 		add(sparkEmitter);
 
+		TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
+		if (cata != null && cata.hasRolledTrinkets()){
+			addToFront(new TrinketCatalyst.WndTrinket(cata));
+		}
+
 		fadeIn();
 		
 		try {
@@ -403,41 +409,48 @@ public class AlchemyScene extends PixelScene {
 		}
 
 		if (result != null){
-			bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
-			smokeEmitter.burst(Speck.factory( Speck.WOOL ), 10 );
-			Sample.INSTANCE.play( Assets.Sounds.PUFF );
-			
-			int resultQuantity = result.quantity();
-			if (!result.collect()){
-				Dungeon.level.drop(result, Dungeon.hero.pos);
-			}
-			
-			try {
-				Dungeon.saveAll();
-			} catch (IOException e) {
-				TomorrowRogueNight.reportException(e);
-			}
-			
-			synchronized (inputs) {
-				for (int i = 0; i < inputs.length; i++) {
-					if (inputs[i] != null && inputs[i].item != null) {
-						if (inputs[i].item.quantity() <= 0) {
-							inputs[i].slot.item(new WndBag.Placeholder(ItemSpriteSheet.SOMETHING));
-							inputs[i].item = null;
-						} else {
-							inputs[i].slot.item(inputs[i].item);
-						}
+			craftItem(ingredients, result);
+		}
+
+	}
+
+	//also called by the trinket catalyst window once a trinket is picked (ingredients is then null)
+	public void craftItem( ArrayList<Item> ingredients, Item result ){
+
+		bubbleEmitter.start(Speck.factory( Speck.BUBBLE ), 0.01f, 100 );
+		smokeEmitter.burst(Speck.factory( Speck.WOOL ), 10 );
+		Sample.INSTANCE.play( Assets.Sounds.PUFF );
+		
+		int resultQuantity = result.quantity();
+		if (!result.collect()){
+			Dungeon.level.drop(result, Dungeon.hero.pos);
+		}
+		
+		try {
+			Dungeon.saveAll();
+		} catch (IOException e) {
+			TomorrowRogueNight.reportException(e);
+		}
+		
+		synchronized (inputs) {
+			for (int i = 0; i < inputs.length; i++) {
+				if (inputs[i] != null && inputs[i].item != null) {
+					if (inputs[i].item.quantity() <= 0) {
+						inputs[i].slot.item(new WndBag.Placeholder(ItemSpriteSheet.SOMETHING));
+						inputs[i].item = null;
+					} else {
+						inputs[i].slot.item(inputs[i].item);
 					}
 				}
 			}
+		}
 
-			updateState();
-			//show the result only if slot 0 isn't now previewing a recipe for the remaining inputs
-			if (Recipe.findRecipes(filterInput(Item.class)).isEmpty()) {
-				//the result may have merged into a backpack stack, so show the crafted amount instead
-				result.quantity(resultQuantity);
-				outputs[0].item(result);
-			}
+		updateState();
+		//show the result only if slot 0 isn't now previewing a recipe for the remaining inputs
+		if (Recipe.findRecipes(filterInput(Item.class)).isEmpty()) {
+			//the result may have merged into a backpack stack, so show the crafted amount instead
+			result.quantity(resultQuantity);
+			outputs[0].item(result);
 		}
 
 	}

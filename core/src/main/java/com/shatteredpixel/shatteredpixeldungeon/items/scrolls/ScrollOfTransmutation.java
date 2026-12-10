@@ -51,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -72,7 +73,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 				item instanceof Wand ||
 				item instanceof Plant.Seed ||
 				item instanceof Runestone ||
-				item instanceof Artifact;
+				item instanceof Artifact ||
+				item instanceof Trinket;
 	}
 	
 	@Override
@@ -96,6 +98,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			result = changeSeed((Plant.Seed) item);
 		} else if (item instanceof Runestone) {
 			result = changeStone((Runestone) item);
+		} else if (item instanceof Trinket) {
+			result = changeTrinket( (Trinket)item );
 		} else if (item instanceof Artifact) {
 			Artifact a = changeArtifact( (Artifact)item );
 			if (a == null){
@@ -198,6 +202,20 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 	}
 	
+	private static Trinket changeTrinket( Trinket t ){
+		Trinket n;
+		do {
+			n = (Trinket)Generator.random(Generator.Category.TRINKET);
+		} while ( n.getClass() == t.getClass());
+
+		n.level(t.trueLevel());
+		n.levelKnown = t.levelKnown;
+		n.cursedKnown = t.cursedKnown;
+		n.cursed = t.cursed;
+
+		return n;
+	}
+
 	private Ring changeRing( Ring r ) {
 		Ring n;
 		do {

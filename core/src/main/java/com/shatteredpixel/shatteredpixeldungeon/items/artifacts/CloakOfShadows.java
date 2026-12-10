@@ -316,7 +316,7 @@ public class CloakOfShadows extends Artifact {
 						Book.SetCharge(1);
 					}
 					if (curUser.HT/2 > curUser.HP) {
-						curUser.HP+=1;
+						curUser.heal(1);
 					}
 				}
 			}

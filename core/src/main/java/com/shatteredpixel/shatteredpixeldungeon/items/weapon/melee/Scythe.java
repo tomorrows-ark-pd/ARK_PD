@@ -99,7 +99,7 @@ public class Scythe extends MeleeWeapon {
                 heal /= 4;
             }}
 
-            attacker.HP = Math.min(attacker.HP + heal, attacker.HT);
+            attacker.heal(heal);
             attacker.sprite.emitter().burst(Speck.factory(Speck.HEALING), 2);
             attacker.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
             HealCount = 0;

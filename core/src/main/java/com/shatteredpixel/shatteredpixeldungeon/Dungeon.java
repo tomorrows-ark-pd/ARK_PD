@@ -141,7 +141,10 @@ public class Dungeon {
         SCROLL_HOLDER,
         POTION_BANDOLIER,
         MAGICAL_HOLSTER,
-        FOOD_BAG;
+        FOOD_BAG,
+
+        //trinkets
+        TRINKET_CATA;
 
         public int count = 0;
 
@@ -622,6 +625,11 @@ public class Dungeon {
             return Random.Int(5 - floorThisSet) < souLeftThisSet;
         }
         return false;
+    }
+
+    public static boolean trinketCataNeeded() {
+        //one catalyst on floors 1-3
+        return depth >= 1 && depth < 5 && !LimitedDrops.TRINKET_CATA.dropped() && Random.Int(4 - depth) == 0;
     }
 
     public static boolean asNeeded() {

@@ -92,7 +92,7 @@ public class Burning extends Buff implements Hero.Doom {
 
 		if (target.buff(ElixirOfDragonsBlood.Dragonsblood.class) != null) {
 			int Heal = Random.NormalIntRange(1, 2);
-			target.HP = Math.min(target.HP + Heal, target.HT);
+			target.heal(Heal);
 		}
 		
 		else if (target.isAlive() && !target.isImmune(getClass())) {

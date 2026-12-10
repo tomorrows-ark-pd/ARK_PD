@@ -238,6 +238,10 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicles;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GoldenChalice;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.KingsArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -356,6 +360,7 @@ public class Hero extends Char {
         else HT = 20 + 5 * (lvl - 1) + HTBoost;
         float multiplier = RingOfMight.HTMultiplier(this);
         HT = Math.round(multiplier * HT);
+        HT = Math.max(1, Math.round(KingsArmor.HTMultiplier() * HT));
 
         if (buff(ElixirOfMight.HTBoost.class) != null) {
             HT += buff(ElixirOfMight.HTBoost.class).boost();
@@ -742,6 +747,8 @@ public class Hero extends Char {
             dr += Random.NormalIntRange(0, drplus);
         }
 
+        dr = Math.round(dr * SiracusanWrath.armorMultiplier(this));
+
         return dr;
     }
 
@@ -885,6 +892,8 @@ public class Hero extends Char {
         if (subClass == HeroSubClass.KNIGHT && buff(Haste.class) != null) {
             delay /= 1.2f;
         }
+
+        delay /= GoldenChalice.attackSpeedFactor();
 
         return delay;
     }
@@ -1585,7 +1594,7 @@ public class Hero extends Char {
             if (hasTalent(Talent.HEAT_OF_ABSORPTION) && heat.state() == Heat.State.OVERHEAT) {
                 int heal = Math.min(10, (int) ((damage + bonusDamage) * (0.01f + (pointsInTalent(Talent.HEAT_OF_ABSORPTION) * 0.01f))));
                 if (heal > 0) {
-                    HP = Math.min(HP + heal, HT);
+                    heal(heal);
                     sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
                 }
             }
@@ -1790,6 +1799,7 @@ public class Hero extends Char {
         }
 
         dmg = (int) Math.ceil(dmg * RingOfTenacity.damageMultiplier(this));
+        dmg = (int) Math.ceil(dmg * KingsArmor.damageMultiplier());
 
         //TODO improve this when I have proper damage source logic
         if (belongings.armor() != null && belongings.armor().hasGlyph(AntiMagic.class, this)
@@ -2158,6 +2168,7 @@ public class Hero extends Char {
 
     public void earnExp(int exp, Class source) {
 
+        exp = Math.round(exp * CursedWarChronicles.expMultiplier());
         this.exp += exp;
         float percent = exp / (float) maxExp();
 
@@ -2535,7 +2546,7 @@ public class Hero extends Char {
 
         if (Dungeon.hero.hasTalent(Talent.SPARKOFLIFE)) {
             if (1 + Dungeon.hero.pointsInTalent(Talent.SPARKOFLIFE) > Random.Int(33)) {
-                HP = Math.min(HP + HT / 20, HT);
+                heal(HT / 20);
             }
         }
 
@@ -2709,10 +2720,12 @@ public class Hero extends Char {
                             //unintentional trap detection scales from 40% at floor 0 to 30% at floor 25
                         } else if (Dungeon.level.map[p] == Terrain.SECRET_TRAP) {
                             chance = 0.4f - (Dungeon.depth / 250f);
+                            chance *= CursedWarChronicles.searchChanceMultiplier();
 
                             //unintentional door detection scales from 20% at floor 0 to 0% at floor 20
                         } else {
                             chance = 0.2f - (Dungeon.depth / 100f);
+                            chance *= CursedWarChronicles.searchChanceMultiplier();
                         }
 
                         if (Random.Float() < chance) {

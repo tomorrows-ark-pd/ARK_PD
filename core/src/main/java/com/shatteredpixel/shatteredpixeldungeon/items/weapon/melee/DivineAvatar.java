@@ -62,7 +62,7 @@ public class DivineAvatar extends MeleeWeapon {
                 }
 
                 int heal = Dungeon.hero.HT / 5;
-                Dungeon.hero.HP = Math.min(Dungeon.hero.HP + heal, Dungeon.hero.HT);
+                Dungeon.hero.heal(heal);
                 Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
 
                 GameScene.flash( 0x80FFFFFF );

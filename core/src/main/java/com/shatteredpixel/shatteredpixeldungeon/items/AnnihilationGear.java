@@ -343,7 +343,7 @@ public class AnnihilationGear extends Item {
             Buff.affect(enemy, Weakness.class, 7f);
         }
         if (Dungeon.hero.buff(MeatPower_Frozen.class) != null) {
-            Dungeon.hero.HP += Dungeon.hero.HT / 20;
+            Dungeon.hero.heal(Dungeon.hero.HT / 20);
             Dungeon.hero.updateHT(true);
         }
 

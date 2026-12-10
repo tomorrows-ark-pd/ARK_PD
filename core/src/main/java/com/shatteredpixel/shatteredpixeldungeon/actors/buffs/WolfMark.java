@@ -150,7 +150,7 @@ public class WolfMark extends FlavourBuff implements ActionIndicator.Action  {
 
             if (hero.hasTalent(Talent.TRACKER)) {
                 int heal = 1 + hero.pointsInTalent(Talent.TRACKER) * 3;
-                hero.HP = Math.min(hero.HP + heal, hero.HT);
+                hero.heal(heal);
                 hero.sprite.emitter().start(Speck.factory(Speck.HEALING), 0.4f, 1);
                 hero.sprite.showStatus(CharSprite.POSITIVE, Integer.toString(heal));
             }

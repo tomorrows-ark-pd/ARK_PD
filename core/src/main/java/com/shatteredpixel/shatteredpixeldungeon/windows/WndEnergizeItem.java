@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 
 public class WndEnergizeItem extends WndInfoItem {
 
@@ -53,6 +54,21 @@ public class WndEnergizeItem extends WndInfoItem {
 			RedButton btnEnergize = new RedButton( Messages.get(this, "energize", item.energyVal()) ) {
 				@Override
 				protected void onClick() {
+					if (item instanceof Trinket) {
+						GameScene.show(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
+								Messages.get(WndEnergizeItem.class, "trinket_warn"),
+								Messages.get(WndEnergizeItem.class, "trinket_yes"),
+								Messages.get(WndEnergizeItem.class, "trinket_no")) {
+							@Override
+							protected void onSelect(int index) {
+								if (index == 0) {
+									energize( item );
+									WndEnergizeItem.this.hide();
+								}
+							}
+						});
+						return;
+					}
 					energize( item );
 					hide();
 				}

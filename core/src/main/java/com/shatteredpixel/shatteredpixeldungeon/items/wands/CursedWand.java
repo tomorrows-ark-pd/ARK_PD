@@ -203,7 +203,7 @@ public class CursedWand {
                         toHeal = target;
                         toDamage = user;
                     }
-                    toHeal.HP = Math.min(toHeal.HT, toHeal.HP + damage);
+                    toHeal.heal(damage);
                     toHeal.sprite.emitter().burst(Speck.factory(Speck.HEALING), 3);
                     toDamage.damage(damage, origin == null ? toHeal : origin);
                     toDamage.sprite.emitter().start(ShadowParticle.UP, 0.05f, 10);

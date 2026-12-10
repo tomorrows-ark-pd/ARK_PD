@@ -43,7 +43,7 @@ public class NotBarFood extends Food {
         Buff.affect(Dungeon.hero, MagicImmune.class, 3f);
 
         if (hero.HP < hero.HT) {
-            hero.HP = Math.min( hero.HP + hero.HT / 10, hero.HT );
+            hero.heal(hero.HT / 10);
             hero.sprite.emitter().burst( Speck.factory( Speck.HEALING ), 1 );
         }
 
@@ -52,7 +52,7 @@ public class NotBarFood extends Food {
         if (hero.hasTalent(Talent.LOVEMEAT))
         {
             Buff.affect(hero, WellFed.class).set(hero.pointsInTalent(Talent.LOVEMEAT) * 20);
-            hero.HP = Math.min(Dungeon.hero.HP+hero.pointsInTalent(Talent.LOVEMEAT) * 3, hero.HT);
+            hero.heal(hero.pointsInTalent(Talent.LOVEMEAT) * 3);
         }
 
         if (hero.hasTalent(Talent.GOODMEAT))

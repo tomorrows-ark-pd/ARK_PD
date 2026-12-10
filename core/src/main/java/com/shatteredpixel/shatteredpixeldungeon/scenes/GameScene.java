@@ -60,6 +60,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.InventoryScroll;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportation;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.ThrowingKnife;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Bestiary;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Journal;
 import com.shatteredpixel.shatteredpixeldungeon.journal.quests.Quests;
@@ -747,6 +748,11 @@ public class GameScene extends PixelScene {
             InterlevelScene.mode = InterlevelScene.Mode.NONE;
 
 
+        }
+
+        TrinketCatalyst cata = Dungeon.hero.belongings.getItem(TrinketCatalyst.class);
+        if (cata != null && cata.hasRolledTrinkets()) {
+            addToFront(new TrinketCatalyst.WndTrinket(cata));
         }
 
         fadeIn();

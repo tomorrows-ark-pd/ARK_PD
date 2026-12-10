@@ -69,6 +69,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -563,12 +564,13 @@ public class Armor extends EquipableItem {
 				n++;
 			}
 		}
+		n = HalfRefinedDiamond.extendLevelRoll(n);
 		level(n);
 		
 		//30% chance to be cursed
 		//15% chance to be inscribed
 		float effectRoll = Random.Float();
-		if (effectRoll < 0.3f) {
+		if (effectRoll < 0.3f * HalfRefinedDiamond.curseChanceMultiplier()) {
 			inscribe(Glyph.randomCurse());
 			cursed = true;
 		} else if (effectRoll >= 0.85f){

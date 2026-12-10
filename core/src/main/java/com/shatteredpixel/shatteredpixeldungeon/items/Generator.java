@@ -200,6 +200,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfFlock;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfIntuition;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.StoneOfShock;
 import com.shatteredpixel.shatteredpixeldungeon.items.stones.SuperAdvanceguard;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfBlastWave;
 import com.shatteredpixel.shatteredpixeldungeon.items.wands.WandOfCorrosion;
@@ -315,6 +317,16 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Starflower;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Stormvine;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Sungrass;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GoldenChalice;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.KingsArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.AntiqueCoins;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GaulMantle;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicles;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.BlackTulip;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.ThornRing;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.GameMath;
 import com.watabou.utils.Random;
@@ -328,6 +340,8 @@ import java.util.LinkedHashMap;
 public class Generator {
 
     public enum Category {
+        TRINKET(0, 0, Trinket.class),
+
         WEAPON(2, 2, MeleeWeapon.class),
         WEP_T1(0, 0, MeleeWeapon.class),
         WEP_T2(0, 0, MeleeWeapon.class),
@@ -411,6 +425,7 @@ public class Generator {
             subOrderings.put(MissileWeapon.class, new ArrayList<>(Arrays.asList(MissileWeapon.class, Bomb.class)));
             subOrderings.put(Potion.class, new ArrayList<>(Arrays.asList(DewVial.class, Potion.class, ExoticPotion.class, Brew.class, Elixir.class)));
             subOrderings.put(Scroll.class, new ArrayList<>(Arrays.asList(Scroll.class, ExoticScroll.class, Spell.class)));
+            subOrderings.put(Trinket.class, new ArrayList<>(Arrays.asList(Trinket.class, TrinketCatalyst.class)));
         }
 
         //first matching category wins (mod categories after GOLD reuse earlier superclasses), last matching sub-order within it
@@ -433,6 +448,22 @@ public class Generator {
         }
 
         static {
+            //Originium Ingot, Ursus Scimitar and Leithanien Sceptre join once their systems exist (trinkets_plan.md)
+            TRINKET.classes = new Class<?>[]{
+                    GoldenChalice.class,
+                    KingsArmor.class,
+                    HalfRefinedDiamond.class,
+                    AntiqueCoins.class,
+                    GaulMantle.class,
+                    CursedWarChronicles.class,
+                    SiracusanWrath.class,
+                    BlackTulip.class,
+                    DamagedCylinder.class,
+                    ThornRing.class,
+            };
+            TRINKET.defaultProbs = new float[]{ 1, 1, 1, 1, 1, 1, 1, 1, 1, 1 };
+            TRINKET.probs = TRINKET.defaultProbs.clone();
+
             GOLD.classes = new Class<?>[]{
                     Gold.class};
             GOLD.probs = new float[]{1};

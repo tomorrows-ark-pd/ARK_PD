@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.Notes;
 import com.shatteredpixel.shatteredpixeldungeon.journal.quests.Quests;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -171,7 +172,7 @@ public enum Rankings {
                     }
                 }
             }
-            if (!Dungeon.quickslot.contains(item)) {
+            if (!(item instanceof Trinket) && !Dungeon.quickslot.contains(item)) {
                 belongings.backpack.items.remove(item);
             }
 		}

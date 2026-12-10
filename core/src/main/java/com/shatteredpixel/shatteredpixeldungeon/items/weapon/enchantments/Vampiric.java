@@ -53,7 +53,7 @@ public class Vampiric extends Weapon.Enchantment {
 			
 			if (healAmt > 0 && attacker.isAlive()) {
 				
-				attacker.HP += healAmt;
+				attacker.heal(healAmt);
 				attacker.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.4f, 1 );
 				attacker.sprite.showStatus( CharSprite.POSITIVE, Integer.toString( healAmt ) );
 				

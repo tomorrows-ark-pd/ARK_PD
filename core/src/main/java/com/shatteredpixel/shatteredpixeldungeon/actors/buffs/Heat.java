@@ -70,7 +70,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
                 if (Dungeon.hero.hasTalent(Talent.HEAT_OF_RECOVERY)) {
                     Heal *= 1f + (Dungeon.hero.pointsInTalent(Talent.HEAT_OF_RECOVERY) * 0.2f);
                 }
-                target.HP = Math.min(target.HP + Heal, target.HT);
+                target.heal(Heal);
                 target.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", Heal);
 
                 state = State.NORMAL;

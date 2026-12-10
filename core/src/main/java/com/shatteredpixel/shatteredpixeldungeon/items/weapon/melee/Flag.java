@@ -62,7 +62,7 @@ public class Flag extends MeleeWeapon  {
                     Item.SetCharge(5+level() * 2);
                 }
                 int heal = Dungeon.hero.HT / 10;
-                Dungeon.hero.HP = Math.min(Dungeon.hero.HP + heal, Dungeon.hero.HT);
+                Dungeon.hero.heal(heal);
                 Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
                 Sample.INSTANCE.play(Assets.Sounds.SKILL_BASIC);
                 charge = 0;

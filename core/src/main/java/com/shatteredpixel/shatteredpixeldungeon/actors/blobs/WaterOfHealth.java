@@ -49,7 +49,7 @@ public class WaterOfHealth extends WellWater {
 		
 		Sample.INSTANCE.play( Assets.Sounds.DRINK );
 
-		hero.HP = hero.HT;
+		hero.heal(hero.HT - hero.HP);
 		hero.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.4f, 4 );
 
 		PotionOfHealing.cure( hero );

@@ -53,6 +53,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -402,11 +404,12 @@ public abstract class Wand extends Item {
 				n++;
 			}
 		}
+		n = HalfRefinedDiamond.extendLevelRoll(n);
 		level(n);
 		curCharges += n;
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (Random.Float() < 0.3f * HalfRefinedDiamond.curseChanceMultiplier()) {
 			cursed = true;
 		}
 
@@ -549,6 +552,8 @@ public abstract class Wand extends Item {
 										curWand.wandUsed();
 									}
 								});
+					} else if (DamagedCylinder.misfire(curUser)) {
+						curWand.wandUsed();
 					} else {
 						curWand.fx(shot, new Callback() {
 							public void call() {

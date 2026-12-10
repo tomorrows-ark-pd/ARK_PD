@@ -76,6 +76,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -476,14 +477,15 @@ public enum Talent {
 
     public static void onFoodEaten(Hero hero, float foodVal, Item foodSource) {
         Quests.onFoodEaten(foodSource);
+        SiracusanWrath.onFoodEaten(hero);
         if (hero.hasTalent(HEARTY_MEAL)) {
             //3/5 HP healed, when hero is below 25% health
             if (hero.HP <= hero.HT / 4) {
-                hero.HP = Math.min(hero.HP + 1 + 2 * hero.pointsInTalent(HEARTY_MEAL), hero.HT);
+                hero.heal(1 + 2 * hero.pointsInTalent(HEARTY_MEAL));
                 hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1 + hero.pointsInTalent(HEARTY_MEAL));
                 //2/3 HP healed, when hero is below 50% health
             } else if (hero.HP <= hero.HT / 2) {
-                hero.HP = Math.min(hero.HP + 1 + hero.pointsInTalent(HEARTY_MEAL), hero.HT);
+                hero.heal(1 + hero.pointsInTalent(HEARTY_MEAL));
                 hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), hero.pointsInTalent(HEARTY_MEAL));
             }
         }
@@ -706,7 +708,7 @@ public enum Talent {
     public static void onItemIdentified(Hero hero, Item item) {
         if (hero.hasTalent(TEST_SUBJECT)) {
             //heal for 4 / 6
-            hero.HP = Math.min(hero.HP + 2 + (hero.pointsInTalent(TEST_SUBJECT) * 2), hero.HT);
+            hero.heal(2 + (hero.pointsInTalent(TEST_SUBJECT) * 2));
             Emitter e = hero.sprite.emitter();
             if (e != null) e.burst(Speck.factory(Speck.HEALING), hero.pointsInTalent(TEST_SUBJECT));
         }

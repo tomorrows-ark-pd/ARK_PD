@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.EntranceRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.standard.StandardRoom;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicles;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Graph;
 import com.watabou.utils.PathFinder;
@@ -448,7 +449,8 @@ public abstract class RegularPainter extends Painter {
 		}
 
 		//5x traps on traps level feeling, but the extra traps are all visible
-		for (int i = 0; i < (l.feeling == Level.Feeling.TRAPS ? 5*nTraps : nTraps); i++) {
+		int hiddenTraps = Math.round(nTraps * CursedWarChronicles.hiddenTrapMultiplier());
+		for (int i = 0; i < (l.feeling == Level.Feeling.TRAPS ? 4*nTraps + hiddenTraps : hiddenTraps); i++) {
 
 			Trap trap = Reflection.newInstance(trapClasses[Random.chances( trapChances )]);
 
@@ -467,7 +469,7 @@ public abstract class RegularPainter extends Painter {
 				validOpenSpace.remove((Integer) (trapPos + PathFinder.CIRCLE4[j]));
 			}
 
-			if (i >= nTraps) {
+			if (i >= hiddenTraps) {
 				trap.reveal();
 			} else {
 				trap.hide();

@@ -121,7 +121,7 @@ public class Dewdrop extends Item {
 		int shield = 0;
 
 			if (effect > 0 || shield > 0) {
-				hero.HP += effect;
+				hero.heal(heal);
 				if (shield > 0) Buff.affect(hero, Barrier.class).incShield(shield);
 				hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
 				if (effect > 0 && shield > 0) {

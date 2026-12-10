@@ -36,6 +36,8 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndEnergizeItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndInfoItem;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.noosa.audio.Sample;
 
 public class Alchemize extends Spell {
@@ -162,6 +164,22 @@ public class Alchemize extends Spell {
 					RedButton btnEnergize = new RedButton(Messages.get(this, "energize", item.energyVal())) {
 						@Override
 						protected void onClick() {
+							if (item instanceof Trinket) {
+								GameScene.show(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
+										Messages.get(WndEnergizeItem.class, "trinket_warn"),
+										Messages.get(WndEnergizeItem.class, "trinket_yes"),
+										Messages.get(WndEnergizeItem.class, "trinket_no")) {
+									@Override
+									protected void onSelect(int index) {
+										if (index == 0) {
+											WndEnergizeItem.energize(item);
+											WndAlchemizeItem.this.hide();
+											consumeAlchemize();
+										}
+									}
+								});
+								return;
+							}
 							WndEnergizeItem.energize(item);
 							hide();
 							consumeAlchemize();
