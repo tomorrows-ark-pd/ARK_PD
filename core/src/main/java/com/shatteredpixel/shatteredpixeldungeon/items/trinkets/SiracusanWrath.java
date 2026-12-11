@@ -69,6 +69,7 @@ public class SiracusanWrath extends Trinket {
 
 		if (Random.Float() < RAGE[lvl]){
 			for (Mob mob : Dungeon.level.mobs.toArray( new Mob[0] )) {
+				mob.beckon( hero.pos );
 				if (mob.alignment != Char.Alignment.ALLY && Dungeon.level.heroFOV[mob.pos]) {
 					Buff.prolong(mob, Amok.class, 5f);
 				}

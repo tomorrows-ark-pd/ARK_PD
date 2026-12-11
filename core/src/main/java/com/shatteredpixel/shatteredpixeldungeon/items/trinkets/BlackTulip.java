@@ -30,7 +30,6 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 public class BlackTulip extends Trinket {
 
 	private static final float[] EVASION = {0.1f, 0.2f, 0.3f, 0.4f};
-	private static final float[] SURPRISE = {0.15f, 0.3f, 0.45f, 0.6f};
 	private static final int ALLY_RANGE = 8;
 
 	@Override
@@ -42,7 +41,12 @@ public class BlackTulip extends Trinket {
 	@Override
 	public String statsDesc() {
 		int lvl = Math.min(buffedLvl(), 3);
-		return Messages.get(this, "stats_desc", Math.round(100*EVASION[lvl]), Math.round(100*SURPRISE[lvl]), ALLY_RANGE);
+		return Messages.get(this, "stats_desc", Math.round(100*EVASION[lvl]), ALLY_RANGE);
+	}
+
+	//alone: evasion and accuracy up; with an ally nearby: both down
+	public static float accuracyFactor( Char ch ){
+		return evasionFactor(ch);
 	}
 
 	public static float evasionFactor( Char ch ){
@@ -50,12 +54,6 @@ public class BlackTulip extends Trinket {
 		if (lvl < 0 || ch == null) return 1f;
 		lvl = Math.min(lvl, 3);
 		return hasAllyNear(ch) ? 1f - EVASION[lvl] : 1f + EVASION[lvl];
-	}
-
-	public static float surpriseDamageFactor( Char attacker ){
-		int lvl = trinketLevel(BlackTulip.class);
-		if (lvl < 0 || attacker == null || hasAllyNear(attacker)) return 1f;
-		return 1f + SURPRISE[Math.min(lvl, 3)];
 	}
 
 	private static boolean hasAllyNear( Char ch ){

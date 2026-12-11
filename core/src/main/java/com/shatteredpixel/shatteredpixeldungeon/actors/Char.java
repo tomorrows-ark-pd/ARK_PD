@@ -419,9 +419,6 @@ public abstract class Char extends Actor {
 			} else {
 				dmg = damageRoll();
 			}
-			if (enemy instanceof Mob && ((Mob) enemy).surprisedBy(this)) {
-				dmg = Math.round(dmg * BlackTulip.surpriseDamageFactor(this));
-			}
 			dmg = Math.round(dmg * SiracusanWrath.damageMultiplier(this));
             if (this == Dungeon.hero && enemy.buff(Blindness.class) != null && Dungeon.hero.hasTalent(Talent.FLASH_SPEAR)) {
                 trueDmg += (int) (dmg * (Dungeon.hero.pointsInTalent(Talent.FLASH_SPEAR) * 0.1f));
@@ -560,6 +557,7 @@ public abstract class Char extends Actor {
 		}
 
 		float acuRoll = Random.Float( acuStat );
+		acuRoll *= BlackTulip.accuracyFactor(attacker);
 		if (attacker.buff(Bless.class) != null) acuRoll *= 1.25f;
 		if (attacker.buff(  Hex.class) != null) acuRoll *= 0.8f;
 		if (Dungeon.hero.hasTalent(Talent.RESTRICTION))  {

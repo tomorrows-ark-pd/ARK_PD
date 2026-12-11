@@ -33,6 +33,11 @@ import java.util.ArrayList;
 public class GaulMantle extends Trinket {
 
 	@Override
+	protected boolean costlyUpgrade() {
+		return true;
+	}
+
+	@Override
 	protected int upgradeEnergyCost() {
 		//10 -> 15(25) -> 20(45)
 		return 10+5*level();

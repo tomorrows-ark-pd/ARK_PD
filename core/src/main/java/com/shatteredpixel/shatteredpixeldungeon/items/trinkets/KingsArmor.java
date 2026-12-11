@@ -34,13 +34,18 @@ public class KingsArmor extends Trinket {
 
 	private static final float[] HT_LOSS = {0.5f, 0.6f, 0.7f, 0.8f};
 	private static final float[] SHIELD_PER_TURN = {0.01f, 0.02f, 0.03f, 0.04f};
-	private static final float[] SHIELD_CAP = {1f, 2f, 3f, 4f};
+	private static final float[] SHIELD_CAP = {0.8f, 1.6f, 2.4f, 3.2f};
 	private static final float[] DAMAGE_CUT = {0.05f, 0.1f, 0.15f, 0.2f};
 
 	@Override
+	protected boolean costlyUpgrade() {
+		return true;
+	}
+
+	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 8(14) -> 10(24)
-		return 6+2*level();
+		//10 -> 15(25) -> 20(45)
+		return 10+5*level();
 	}
 
 	@Override

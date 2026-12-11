@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 
 //every character, enemies included, attacks faster for each 200 gold the hero holds
@@ -39,12 +40,20 @@ public class GoldenChalice extends Trinket {
 	@Override
 	public String statsDesc() {
 		int lvl = Math.min(buffedLvl(), 3);
+		float bonus = attackSpeedFactor(lvl)-1f;
 		return Messages.get(this, "stats_desc", GOLD_STEP, Messages.decimalFormat("#.#", 100*BONUS[lvl]),
-				Messages.decimalFormat("#.#", 100*(attackSpeedFactor(lvl)-1f)));
+				Messages.decimalFormat("#.#", 100*bonus), Messages.decimalFormat("#.#", 50*bonus));
 	}
 
 	public static float attackSpeedFactor(){
 		return attackSpeedFactor(trinketLevel(GoldenChalice.class));
+	}
+
+	//hero and allies get the full bonus, everyone else half
+	public static float attackSpeedFactor( Char ch ){
+		float f = attackSpeedFactor();
+		if (ch == null || ch == Dungeon.hero || ch.alignment == Char.Alignment.ALLY) return f;
+		return 1f + (f-1f)/2f;
 	}
 
 	public static float attackSpeedFactor( int lvl ){

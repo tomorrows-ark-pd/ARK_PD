@@ -38,7 +38,7 @@ import com.watabou.utils.Random;
 //guns, thrown weapons, staffs and long-reach weapons hit harder, but can misfire
 public class DamagedCylinder extends Trinket {
 
-	private static final float[] DAMAGE = {0.2f, 0.3f, 0.4f, 0.5f};
+	private static final float[] DAMAGE = {0.25f, 0.4f, 0.55f, 0.7f};
 	private static final float[] MISFIRE = {0.1f, 0.15f, 0.2f, 0.25f};
 	//reach must be above this for a melee weapon to count
 	private static final int MIN_REACH = 2;

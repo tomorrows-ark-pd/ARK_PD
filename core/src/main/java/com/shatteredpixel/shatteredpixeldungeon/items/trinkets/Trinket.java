@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 import com.watabou.utils.Random;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.items.Recipe;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
@@ -53,6 +54,11 @@ public abstract class Trinket extends Item {
 
 	protected abstract int upgradeEnergyCost();
 
+	//10+5/lvl tier instead of 6+2/lvl; noted in the item info
+	protected boolean costlyUpgrade() {
+		return false;
+	}
+
 	//1-in-n roll scaled by a trinket multiplier; keeps the original Random.Int roll at 1x so seeded levels don't shift
 	public static boolean scaledOneIn( int n, float mult ){
 		if (mult == 1f) return Random.Int(n) == 0;
@@ -77,6 +83,7 @@ public abstract class Trinket extends Item {
 	public String info() {
 		String info = super.info();
 		info += "\n\n" + statsDesc();
+		if (costlyUpgrade()) info += "\n\n" + Messages.get(Trinket.class, "costly");
 		return info;
 	}
 

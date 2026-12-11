@@ -28,8 +28,22 @@ import com.watabou.utils.Random;
 public class HalfRefinedDiamond extends Trinket {
 
 	private static final float[] CURSE = {1.5f, 2f, 2.5f, 3f};
-	//chance to keep climbing past the normal +2 roll, per extra level
-	private static final int EXTRA_STEP_ODDS = 3;
+	//level roll tables (%), index = +0, +1, ...; the cap (+3..+6) is always 2%
+	private static final float[][] GEAR_ROLLS = {
+			{70, 22, 6, 2},
+			{65, 23, 7, 3, 2},
+			{59, 24, 8, 4, 3, 2},
+			{52, 25, 9, 5, 4, 3, 2}};
+	private static final float[][] RING_WAND_ROLLS = {
+			{63, 28, 7, 2},
+			{58, 29, 8, 3, 2},
+			{52, 30, 9, 4, 3, 2},
+			{45, 31, 10, 5, 4, 3, 2}};
+
+	@Override
+	protected boolean costlyUpgrade() {
+		return true;
+	}
 
 	@Override
 	protected int upgradeEnergyCost() {
@@ -43,15 +57,12 @@ public class HalfRefinedDiamond extends Trinket {
 		return Messages.get(this, "stats_desc", 3+lvl, Messages.decimalFormat("#.#", CURSE[lvl]));
 	}
 
-	//extends a +2 level roll towards the trinket's cap (+3 at lvl 0 ... +6 at lvl 3)
-	public static int extendLevelRoll( int n ){
+	//replaces the normal level roll n with the trinket's table (weapons/armor or rings/wands)
+	public static int levelRoll( int n, boolean ringOrWand ){
 		int lvl = trinketLevel(HalfRefinedDiamond.class);
-		if (lvl < 0 || n < 2) return n;
-		int cap = 3 + Math.min(lvl, 3);
-		while (n < cap && Random.Int(EXTRA_STEP_ODDS) == 0){
-			n++;
-		}
-		return n;
+		if (lvl < 0) return n;
+		lvl = Math.min(lvl, 3);
+		return Random.chances(ringOrWand ? RING_WAND_ROLLS[lvl] : GEAR_ROLLS[lvl]);
 	}
 
 	public static float curseChanceMultiplier(){

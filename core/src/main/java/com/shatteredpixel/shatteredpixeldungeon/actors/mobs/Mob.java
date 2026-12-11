@@ -563,7 +563,7 @@ public abstract class Mob extends Char {
     protected float attackDelay() {
         float delay = 1f;
         if (buff(Adrenaline.class) != null) delay /= 1.5f;
-        delay /= GoldenChalice.attackSpeedFactor();
+        delay /= GoldenChalice.attackSpeedFactor(this);
         return delay;
     }
 

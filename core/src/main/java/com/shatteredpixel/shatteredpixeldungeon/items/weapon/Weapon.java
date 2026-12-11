@@ -448,7 +448,7 @@ abstract public class Weapon extends KindOfWeapon {
 				n++;
 			}
 		}
-		n = HalfRefinedDiamond.extendLevelRoll(n);
+		n = HalfRefinedDiamond.levelRoll(n, false);
 		level(n);
 		
 		//30% chance to be cursed

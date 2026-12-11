@@ -38,9 +38,14 @@ public class ThornRing extends Trinket {
 	private static final int RANGE = 2;
 
 	@Override
+	protected boolean costlyUpgrade() {
+		return true;
+	}
+
+	@Override
 	protected int upgradeEnergyCost() {
-		//6 -> 8(14) -> 10(24)
-		return 6+2*level();
+		//10 -> 15(25) -> 20(45)
+		return 10+5*level();
 	}
 
 	@Override

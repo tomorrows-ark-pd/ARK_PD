@@ -38,8 +38,8 @@ public class LeithanienSceptre extends Trinket {
 
 	@Override
 	protected int upgradeEnergyCost() {
-		//10 -> 15(25) -> 20(45)
-		return 10+5*level();
+		//6 -> 8(14) -> 10(24)
+		return 6+2*level();
 	}
 
 	@Override

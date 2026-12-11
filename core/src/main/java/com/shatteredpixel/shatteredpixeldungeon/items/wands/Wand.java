@@ -405,7 +405,7 @@ public abstract class Wand extends Item {
 				n++;
 			}
 		}
-		n = HalfRefinedDiamond.extendLevelRoll(n);
+		n = HalfRefinedDiamond.levelRoll(n, true);
 		level(n);
 		curCharges += n;
 		

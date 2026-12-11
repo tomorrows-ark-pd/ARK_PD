@@ -27,8 +27,8 @@ import com.watabou.utils.Random;
 //hero's outgoing damage: 50% boosted, 50% reduced
 public class AntiqueCoins extends Trinket {
 
-	private static final float[] HIGH = {1.5f, 1.6f, 1.7f, 1.8f};
-	private static final float[] LOW = {0.5f, 0.45f, 0.4f, 0.33f};
+	private static final float[] HIGH = {1.25f, 1.5f, 1.75f, 2.0f};
+	private static final float[] LOW = {0.8f, 0.6f, 0.4f, 0.2f};
 
 	@Override
 	protected int upgradeEnergyCost() {

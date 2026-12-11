@@ -224,7 +224,7 @@ public class Ring extends KindofMisc {
                 n++;
             }
         }
-        n = HalfRefinedDiamond.extendLevelRoll(n);
+        n = HalfRefinedDiamond.levelRoll(n, true);
         level(n);
 
         //30% chance to be cursed

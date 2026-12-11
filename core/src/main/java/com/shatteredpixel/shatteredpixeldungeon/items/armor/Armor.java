@@ -564,7 +564,7 @@ public class Armor extends EquipableItem {
 				n++;
 			}
 		}
-		n = HalfRefinedDiamond.extendLevelRoll(n);
+		n = HalfRefinedDiamond.levelRoll(n, false);
 		level(n);
 		
 		//30% chance to be cursed
