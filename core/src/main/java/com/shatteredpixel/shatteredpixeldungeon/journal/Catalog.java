@@ -114,7 +114,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.ingredients.SugarFlow
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
-import com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Bottle;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CeremonialCandle;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust;
@@ -455,7 +455,7 @@ public enum Catalog {
 				Avantgardeform.class, WeaponTransform.class);
 
 		MISC_CONSUMABLES.addItems(Gold.class, EnergyCrystal.class, Dewdrop.class,
-				IronKey.class, GoldenKey.class, CrystalKey.class, SkeletonKey.class,
+				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
 				Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				DewVial.class, Mushroomslices.class, W0502.class, MerchantsBeacon.class,
 				OriginiumShard.class, Pombbay.class, PortableCover.class, Bonk.class,

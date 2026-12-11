@@ -145,7 +145,7 @@ public abstract class TippedDart extends Dart {
 	}
 
 	@Override
-	protected float durabilityPerUse() {
+	public float durabilityPerUse() {
 		float use = super.durabilityPerUse();
 
 		//checks both destination and source position

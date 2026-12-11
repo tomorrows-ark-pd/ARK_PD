@@ -704,25 +704,25 @@ public class GameScene extends PixelScene {
 
             switch (Dungeon.level.feeling) {
                 case CHASM:
-                    GLog.w(Messages.get(this, "chasm"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case WATER:
-                    GLog.w(Messages.get(this, "water"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case GRASS:
-                    GLog.w(Messages.get(this, "grass"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case DARK:
-                    GLog.w(Messages.get(this, "dark"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case LARGE:
-                    GLog.w(Messages.get(this, "large"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case TRAPS:
-                    GLog.w(Messages.get(this, "traps"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
                 case SECRETS:
-                    GLog.w(Messages.get(this, "secrets"));
+                    GLog.w(Dungeon.level.feeling.desc());
                     break;
             }
 

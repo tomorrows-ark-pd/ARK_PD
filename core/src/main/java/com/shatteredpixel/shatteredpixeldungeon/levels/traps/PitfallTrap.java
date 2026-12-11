@@ -88,9 +88,17 @@ public class PitfallTrap extends Trap {
 
 		public boolean ignoreAllies = false;
 
+		//pre-v782 saves store one 3x3 center; expanded in act() once PathFinder is sized
+		private int legacyPos = -1;
+
 		@Override
 		public boolean act() {
 			boolean herofell = false;
+			if (legacyPos != -1) {
+				positions = new int[PathFinder.NEIGHBOURS9.length];
+				for (int i = 0; i < positions.length; i++) positions[i] = legacyPos + PathFinder.NEIGHBOURS9[i];
+				legacyPos = -1;
+			}
 			if (depth == Dungeon.depth && branch == Dungeon.branch && positions != null) {
 				for (int cell : positions) {
 
@@ -156,7 +164,8 @@ public class PitfallTrap extends Trap {
 		@Override
 		public void storeInBundle(Bundle bundle) {
 			super.storeInBundle(bundle);
-			bundle.put(POSITIONS, positions);
+			if (legacyPos != -1) bundle.put(POS, legacyPos);
+			else bundle.put(POSITIONS, positions);
 			bundle.put(DEPTH, depth);
 			bundle.put(BRANCH, branch);
 			bundle.put(IGNORE_ALLIES, ignoreAllies);
@@ -171,10 +180,7 @@ public class PitfallTrap extends Trap {
 			if (bundle.contains(POSITIONS)) {
 				positions = bundle.getIntArray(POSITIONS);
 			} else {
-				//pre-v782 saves stored a single 3x3 center
-				int pos = bundle.getInt(POS);
-				positions = new int[PathFinder.NEIGHBOURS9.length];
-				for (int i = 0; i < positions.length; i++) positions[i] = pos + PathFinder.NEIGHBOURS9[i];
+				legacyPos = bundle.getInt(POS);
 			}
 		}
 

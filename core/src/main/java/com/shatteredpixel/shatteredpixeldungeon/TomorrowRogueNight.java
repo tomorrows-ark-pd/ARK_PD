@@ -44,10 +44,15 @@ public class TomorrowRogueNight extends Game {
     public static final int v0_5_2b = 678;
     public static final int v0_5_3 = 713;
     public static final int v0_5_4 = 742;
-    public static final int v0_5_5 = 784;
+    public static final int v0_5_5 = 785;
 
     public TomorrowRogueNight(PlatformSupport platform) {
         super(sceneClass == null ? WelcomeScene.class : sceneClass, platform);
+
+        //0.5.5: upstream v3.3 rename
+        com.watabou.utils.Bundle.addAlias(
+                com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey.class,
+                "com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey");
 
         //v0.8.0
         com.watabou.utils.Bundle.addAlias(

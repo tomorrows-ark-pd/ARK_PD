@@ -33,6 +33,9 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndGame;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndTitledMessage;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.watabou.input.GameAction;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.Camera;
@@ -76,6 +79,7 @@ public class StatusPane extends Component {
     private Compass compass;
 
     private JournalButton btnJournal;
+    private Button depthButton;
     private MenuButton btnMenu;
 
     private Toolbar.PickedUpItem pickedUp;
@@ -123,6 +127,22 @@ public class StatusPane extends Component {
 
         btnJournal = new JournalButton();
         add(btnJournal);
+
+        //sits over the depth part of the journal button; shows the floor feeling, else opens the journal
+        depthButton = new Button() {
+            @Override
+            protected void onClick() {
+                super.onClick();
+                if (Dungeon.level.feeling == Level.Feeling.NONE) {
+                    GameScene.show(new WndJournal());
+                } else {
+                    GameScene.show(new WndTitledMessage(Icons.getLarge(Dungeon.level.feeling),
+                            Messages.titleCase(Dungeon.level.feeling.title()),
+                            Dungeon.level.feeling.desc()));
+                }
+            }
+        };
+        add(depthButton);
 
         btnMenu = new MenuButton();
         add(btnMenu);
@@ -258,6 +278,7 @@ public class StatusPane extends Component {
         stairDown.setPos(x + width - stairDown.width(), stairUp.bottom() + 1);
 
         btnJournal.setPos(x + width - 42, y + 1);
+        depthButton.setRect(btnJournal.left(), btnJournal.top(), 13, btnJournal.height());
 
         btnMenu.setPos(x + width - btnMenu.width(), y + 1);
 
@@ -294,7 +315,7 @@ public class StatusPane extends Component {
         float hpScale = Math.min(hpBarMaxWidth, HP_WIDTH) / (float) HP_WIDTH;
         hp.scale.x = hpScale * Math.max(0, (health - shield) / (float) max);
         shieldedHP.scale.x = hpScale * health / (float) max;
-        rawShielding.scale.x = hpScale * shield / (float) max;
+        rawShielding.scale.x = hpScale * Math.min(1f, shield / (float) max);
 
         if (shield <= 0) {
             hpText.text(health + "/" + max);

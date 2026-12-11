@@ -166,7 +166,7 @@ public class ItemSpriteSheet {
     public static final int IRON_KEY = SINGLE_USE + 9;
     public static final int GOLDEN_KEY = SINGLE_USE + 10;
     public static final int CRYSTAL_KEY = SINGLE_USE + 11;
-    public static final int SKELETON_KEY = SINGLE_USE + 12;
+    public static final int WORN_KEY = SINGLE_USE + 12;
     public static final int MASTERY = SINGLE_USE + 13;
     public static final int KIT = SINGLE_USE + 14;
     public static final int AMULET = SINGLE_USE + 15;
@@ -185,7 +185,7 @@ public class ItemSpriteSheet {
         assignItemRect(IRON_KEY, 16, 16);
         assignItemRect(GOLDEN_KEY, 16, 16);
         assignItemRect(CRYSTAL_KEY, 16, 16);
-        assignItemRect(SKELETON_KEY, 16, 16);
+        assignItemRect(WORN_KEY, 16, 16);
         assignItemRect(MASTERY, 16, 16);
         assignItemRect(KIT, 16, 15);
         assignItemRect(AMULET, 16, 16);

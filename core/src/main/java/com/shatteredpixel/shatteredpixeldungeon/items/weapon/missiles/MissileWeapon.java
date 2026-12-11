@@ -313,7 +313,11 @@ abstract public class MissileWeapon extends Weapon {
         super.onThrow(cell);
     }
 
-    protected float durabilityPerUse() {
+    public float durabilityLeft(){
+        return durability;
+    }
+
+    public float durabilityPerUse() {
         float usages = baseUses * (float) (Math.pow(3, level()));
 
         if (holster) {

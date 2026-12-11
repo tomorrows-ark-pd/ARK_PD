@@ -39,6 +39,8 @@ public class CurrencyIndicator extends Component {
 	
 	private float goldTime;
 	private float energyTime;
+
+	public static boolean showGold = false;
 	
 	@Override
 	protected void createChildren() {
@@ -115,6 +117,14 @@ public class CurrencyIndicator extends Component {
 			energyTime = TIME;
 
 			layout();
+		}
+
+		if (showGold){
+			if (!gold.visible){
+				gold.visible = true;
+				layout();
+			}
+			goldTime = TIME/2;
 		}
 	}
 }

@@ -31,7 +31,9 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.quests.AmuletQuestLine;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
@@ -77,7 +79,22 @@ public class AmuletScene extends PixelScene {
 				Dungeon.deleteGame( GamesInProgress.curSlot, true );
 				btnExit.enable(false);
 				btnStay.enable(false);
-				Game.switchScene( RankingsScene.class );
+
+				AmuletScene.this.add(new Delayer(0.1f){
+					@Override
+					protected void onComplete() {
+						if (BadgeBanner.isShowingBadges()){
+							AmuletScene.this.add(new Delayer(3f){
+								@Override
+								protected void onComplete() {
+									Game.switchScene( RankingsScene.class );
+								}
+							});
+						} else {
+							Game.switchScene( RankingsScene.class );
+						}
+					}
+				});
 			}
 		};
 		btnExit.setSize( WIDTH, BTN_HEIGHT );

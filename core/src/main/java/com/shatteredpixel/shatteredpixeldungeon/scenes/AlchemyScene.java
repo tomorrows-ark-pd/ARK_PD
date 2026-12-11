@@ -52,7 +52,6 @@ import com.shatteredpixel.shatteredpixeldungeon.windows.WndJournal;
 import com.watabou.gltextures.TextureCache;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Camera;
-import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
@@ -83,6 +82,8 @@ public class AlchemyScene extends PixelScene {
 	private RenderedTextBlock energyLeft;
 	private ItemSprite energyIcon;
 	private IconButton energyAdd;
+	private boolean energyAddBlinking = false;
+	private static final float FLASH_RATE = (float)(Math.PI*1.5f);
 
 	private static final int BTN_SIZE	= 28;
 	private static int centerW;
@@ -177,6 +178,8 @@ public class AlchemyScene extends PixelScene {
 						return false;
 					}
 				};
+				//same placeholder as after a brew, so the empty icon is centred from the start
+				inputs[i].slot.item(new WndBag.Placeholder(ItemSpriteSheet.SOMETHING));
                 inputs[i].setRect(left + 10, pos, BTN_SIZE, BTN_SIZE);
 				add(inputs[i]);
 				pos += BTN_SIZE + 2;
@@ -271,6 +274,21 @@ public class AlchemyScene extends PixelScene {
 		add(energyIcon);
 
 		energyAdd = new IconButton(Icons.get(Icons.PLUS)){
+			private float time = 0;
+
+			@Override
+			public void update() {
+				super.update();
+				if (energyAddBlinking){
+					icon.brightness( 0.5f + (float)Math.abs(Math.cos( FLASH_RATE * (time += Game.elapsed) )));
+				} else {
+					if (time > 0){
+						icon.resetColor();
+					}
+					time = 0;
+				}
+			}
+
 			@Override
 			protected void onClick() {
 				WndEnergizeItem.openItemSelector();
@@ -362,6 +380,7 @@ public class AlchemyScene extends PixelScene {
 		if (shown == 0){
 			combines[0].setPos(combines[0].left(), inputs[1].top()+5);
 			outputs[0].setPos(outputs[0].left(), inputs[1].top());
+			energyAddBlinking = false;
 			return;
 		}
 
@@ -369,6 +388,7 @@ public class AlchemyScene extends PixelScene {
 		float gap = shown == 2 ? 6 : 2;
 		float top = inputs[0].top() + (inputs[2].bottom() - inputs[0].top() - shown*BTN_SIZE - (shown-1)*gap)/2;
 
+		boolean promptToAddEnergy = false;
 		for (int i = 0; i < shown; i++){
 			Recipe recipe = recipes.get(i);
 			int cost = recipe.cost(ingredients);
@@ -381,7 +401,13 @@ public class AlchemyScene extends PixelScene {
 			combines[i].visible = true;
 			combines[i].setRect(combines[0].left(), outputs[i].top()+5, 30, BTN_SIZE-10);
 			combines[i].enable(cost <= availableEnergy(), cost);
+
+			if (cost > availableEnergy() && recipe instanceof TrinketCatalyst.Recipe){
+				promptToAddEnergy = true;
+			}
 		}
+
+		energyAddBlinking = promptToAddEnergy;
 
 	}
 
@@ -646,13 +672,13 @@ public class AlchemyScene extends PixelScene {
 
 	private class OutputSlot extends Component {
 
-		protected ColorBlock bg;
+		protected NinePatch bg;
 		protected ItemSlot slot;
 
 		@Override
 		protected void createChildren() {
 
-			bg = new ColorBlock(1, 1, 0x9991938C);
+			bg = Chrome.get(Chrome.Type.TOAST_TR);
 			add(bg);
 
 			slot = new ItemSlot() {
@@ -676,7 +702,7 @@ public class AlchemyScene extends PixelScene {
 			bg.y = y;
 			bg.size(width(), height());
 
-			slot.setRect(x, y, width(), height());
+			slot.setRect(x+2, y+2, width()-4, height()-4);
 		}
 
 		public void item( Item item ) {

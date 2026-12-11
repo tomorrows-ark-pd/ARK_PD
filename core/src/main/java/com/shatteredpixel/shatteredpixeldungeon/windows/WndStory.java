@@ -62,7 +62,8 @@ public class WndStory extends Window {
 	private IconTitle ttl;
 	private RenderedTextBlock tf;
 	
-	private float delay;
+	private float appearDelay;
+	private float disappearDelay;
 
 	public WndStory( String text ) {
 		this( null, null, text );
@@ -88,23 +89,49 @@ public class WndStory extends Window {
 		tf.setPos(MARGIN, y);
 		add( tf );
 		
-		add( new PointerArea( chrome ) {
+		//full-screen blocker so taps outside can't reach windows underneath (upstream v1.1.1 stacking fix)
+		PointerArea blocker = new PointerArea( 0, 0, PixelScene.uiCamera.width, PixelScene.uiCamera.height ) {
 			@Override
 			protected void onClick( PointerEvent event ) {
-				hide();
+				onBackPressed();
 			}
-		} );
+		};
+		blocker.camera = PixelScene.uiCamera;
+		add(blocker);
 		
 		resize( (int)(tf.width() + MARGIN * 2), (int)Math.min( tf.bottom()+MARGIN, 180 ) );
 	}
 	
+	public WndStory setDelays(float appearDelay, float disappearDelay){
+		this.appearDelay = appearDelay;
+		if (appearDelay > 0){
+			shadow.visible = chrome.visible = tf.visible = false;
+			if (ttl != null) ttl.visible = false;
+		}
+
+		this.disappearDelay = disappearDelay;
+		return this;
+	}
+
+	@Override
+	public void onBackPressed() {
+		if (appearDelay <= 0 && disappearDelay <= 0) {
+			super.onBackPressed();
+		}
+	}
+
 	@Override
 	public void update() {
 		super.update();
-		
-		if (delay > 0 && (delay -= Game.elapsed) <= 0) {
-			shadow.visible = chrome.visible = tf.visible = true;
-			if (ttl != null) ttl.visible = true;
+
+		if (appearDelay > 0) {
+			appearDelay -= Game.elapsed;
+			if (appearDelay <= 0) {
+				shadow.visible = chrome.visible = tf.visible = true;
+				if (ttl != null) ttl.visible = true;
+			}
+		} else if (disappearDelay > 0){
+			disappearDelay -= Game.elapsed;
 		}
 	}
 	
@@ -116,12 +143,7 @@ public class WndStory extends Window {
 		
 		String text = Messages.get(WndStory.class, CHAPTERS.get( id ));
 		if (text != null) {
-			WndStory wnd = new WndStory( text );
-			if ((wnd.delay = 0.6f) > 0) {
-				wnd.shadow.visible = wnd.chrome.visible = wnd.tf.visible = false;
-				if (wnd.ttl != null) wnd.ttl.visible = false;
-			}
-			
+			WndStory wnd = new WndStory( text ).setDelays(0.6f, 0f);
 			Game.scene().add( wnd );
 			
 			Dungeon.chapters.add( id );

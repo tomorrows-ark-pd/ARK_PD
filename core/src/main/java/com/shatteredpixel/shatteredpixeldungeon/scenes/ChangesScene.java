@@ -45,11 +45,22 @@ import com.watabou.noosa.audio.Music;
 import com.watabou.noosa.ui.Component;
 import com.watabou.utils.RectF;
 
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
+import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.WndChanges;
+import com.shatteredpixel.shatteredpixeldungeon.ui.changelist.WndChangesTabbed;
+import com.shatteredpixel.shatteredpixeldungeon.windows.IconTitle;
+import com.watabou.noosa.Image;
+import com.watabou.noosa.Scene;
 import java.util.ArrayList;
 
 public class ChangesScene extends PixelScene {
 	
 	public static int changesSelected = 0;
+
+	private NinePatch rightPanel;
+	private ScrollPane rightScroll;
+	private IconTitle changeTitle;
+	private RenderedTextBlock changeBody;
 	
 	@Override
 	public void create() {
@@ -127,27 +138,62 @@ public class ChangesScene extends PixelScene {
 		w -= insets.left + insets.right;
 		h -= insets.top + insets.bottom;
 
-		RenderedTextBlock title = PixelScene.renderTextBlock( Messages.get(this, "title"), 9 );
-		title.hardlight(Window.TITLE_COLOR);
+		IconTitle title = new IconTitle(Icons.CHANGES.get(), Messages.get(this, "title"));
+		title.setSize(200, 0);
 		title.setPos(
-				insets.right + (w - title.width()) / 2f,
+				insets.left + (w - title.reqWidth()) / 2f,
 				insets.top + (20 - title.height()) / 2f
 		);
 		align(title);
 		add(title);
 
 		ExitButton btnExit = new ExitButton();
-		btnExit.setPos( Camera.main.width - btnExit.width() - insets.left, insets.top );
+		btnExit.setPos( insets.left + w - btnExit.width(), insets.top );
 		add( btnExit );
 
 		NinePatch panel = Chrome.get(Chrome.Type.TOAST);
 
 		int pw = 135 + panel.marginLeft() + panel.marginRight() - 2;
-		int ph = h - 52 - (int) insets.bottom;
+		int ph = h - 36;
 
-		panel.size( pw, ph );
-		panel.x = (w - pw) / 2f;
-		panel.y = title.bottom() + 5;
+		//wide screens show the selected change in a second panel instead of a window
+		if (h >= PixelScene.MIN_HEIGHT_FULL && w >= 300) {
+			panel.size( pw, ph );
+			panel.x = insets.left + (w - pw) / 2f - pw/2 - 1;
+			panel.y = insets.top + 20;
+
+			rightPanel = Chrome.get(Chrome.Type.TOAST);
+			rightPanel.size( pw, ph );
+			rightPanel.x = insets.left + (w - pw) / 2f + pw/2 + 1;
+			rightPanel.y = insets.top + 20;
+			add(rightPanel);
+
+			rightScroll = new ScrollPane(new Component());
+			add(rightScroll);
+			rightScroll.setRect(
+					rightPanel.x + rightPanel.marginLeft(),
+					rightPanel.y + rightPanel.marginTop()-1,
+					rightPanel.innerWidth() + 2,
+					rightPanel.innerHeight() + 2);
+			rightScroll.scrollTo(0, 0);
+
+			changeTitle = new IconTitle(Icons.get(Icons.CHANGES), Messages.get(this, "right_title"));
+			changeTitle.setPos(0, 1);
+			changeTitle.setSize(pw, 20);
+			rightScroll.content().add(changeTitle);
+
+			String body = Messages.get(this, "right_body");
+
+			changeBody = PixelScene.renderTextBlock(body, 6);
+			changeBody.maxWidth(pw - panel.marginHor());
+			changeBody.setPos(0, changeTitle.bottom()+2);
+			rightScroll.content().add(changeBody);
+
+		} else {
+			panel.size( pw, ph );
+			panel.x = insets.left + (w - pw) / 2f;
+			panel.y = insets.top + 20;
+		}
 		align( panel );
 		add( panel );
 		
@@ -223,82 +269,75 @@ public class ChangesScene extends PixelScene {
 				panel.innerHeight() + 2);
 		list.scrollTo(0, 0);
 
-		StyledButton btn0_5 = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "v0.5"){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (changesSelected != 0) {
-					changesSelected = 0;
-					TomorrowRogueNight.seamlessResetScene();
-				}
-			}
-		};
-		if (changesSelected != 0) btn0_5.textColor( 0xBBBBBB );
-		btn0_5.setRect(list.left()-4f, list.bottom(), 26, changesSelected == 0 ? 19 : 15);
-		addToBack(btn0_5);
-
-		StyledButton btn0_4 = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "v0.4"){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (changesSelected != 1) {
-					changesSelected = 1;
-					TomorrowRogueNight.seamlessResetScene();
-				}
-			}
-		};
-		if (changesSelected != 1) btn0_4.textColor( 0xBBBBBB );
-		btn0_4.setRect(btn0_5.right() + 1, list.bottom(), 26, changesSelected == 1 ? 19 : 15);
-		addToBack(btn0_4);
-
-		StyledButton btn0_3 = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "v0.3"){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (changesSelected != 2) {
-					changesSelected = 2;
-					TomorrowRogueNight.seamlessResetScene();
-				}
-			}
-		};
-		if (changesSelected != 2) btn0_3.textColor( 0xBBBBBB );
-		btn0_3.setRect(btn0_4.right() + 1, list.bottom(), 26, changesSelected == 2 ? 19 : 15);
-		addToBack(btn0_3);
-
-		StyledButton btn0_2 = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "v0.2"){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (changesSelected != 3) {
-					changesSelected = 3;
-					TomorrowRogueNight.seamlessResetScene();
-				}
-			}
-		};
-		if (changesSelected != 3) btn0_2.textColor( 0xBBBBBB );
-		btn0_2.setRect(btn0_3.right() + 1, list.bottom(), 26, changesSelected == 3 ? 19 : 15);
-		addToBack(btn0_2);
-
-		StyledButton btn0_1 = new StyledButton(Chrome.Type.GREY_BUTTON_TR, "v0.1"){
-			@Override
-			protected void onClick() {
-				super.onClick();
-				if (changesSelected != 4) {
-					changesSelected = 4;
-					TomorrowRogueNight.seamlessResetScene();
-				}
-			}
-		};
-		if (changesSelected != 4) btn0_1.textColor( 0xBBBBBB );
-		btn0_1.setRect(btn0_2.right() + 1, list.bottom(), 26, changesSelected == 4 ? 19 : 15);
-		addToBack(btn0_1);
-
+		float left = list.left()-4f;
+		left = setupChangesSelectionButton(0, "v0.5", left, list.bottom(), 26);
+		left = setupChangesSelectionButton(1, "v0.4", left, list.bottom(), 26);
+		left = setupChangesSelectionButton(2, "v0.3", left, list.bottom(), 26);
+		left = setupChangesSelectionButton(3, "v0.2", left, list.bottom(), 26);
+		left = setupChangesSelectionButton(4, "v0.1", left, list.bottom(), 26);
 
 		Archs archs = new Archs();
 		archs.setSize( Camera.main.width, Camera.main.height );
 		addToBack( archs );
 
 		fadeIn();
+	}
+
+	private float setupChangesSelectionButton(int idx, String text, float left, float top, float width){
+		StyledButton button = new StyledButton(Chrome.Type.GREY_BUTTON_TR, text){
+			@Override
+			protected void onClick() {
+				super.onClick();
+				if (changesSelected != idx) {
+					changesSelected = idx;
+					TomorrowRogueNight.seamlessResetScene();
+				}
+			}
+		};
+		if (changesSelected != idx) button.textColor( 0xBBBBBB );
+		button.setRect(left, top, width, changesSelected == idx ? 19 : 15);
+		addToBack(button);
+		return button.right()+1;
+	}
+
+	private void updateChangesText(Image icon, String title, String... messages){
+		if (changeTitle != null){
+			changeTitle.icon(icon);
+			changeTitle.label(title);
+			changeTitle.setPos(changeTitle.left(), changeTitle.top());
+
+			String message = "";
+			for (int i = 0; i < messages.length; i++){
+				message += messages[i];
+				if (i != messages.length-1){
+					message += "\n\n";
+				}
+			}
+			changeBody.text(message);
+			rightScroll.content().setSize(rightScroll.width(), changeBody.bottom()+2);
+			rightScroll.setSize(rightScroll.width(), rightScroll.height());
+			rightScroll.scrollTo(0, 0);
+
+		} else {
+			if (messages.length == 1) {
+				addToFront(new WndChanges(icon, title, messages[0]));
+			} else {
+				addToFront(new WndChangesTabbed(icon, title, messages));
+			}
+		}
+	}
+
+	public static void showChangeInfo(Image icon, String title, String... messages){
+		Scene s = TomorrowRogueNight.scene();
+		if (s instanceof ChangesScene){
+			((ChangesScene) s).updateChangesText(icon, title, messages);
+			return;
+		}
+		if (messages.length == 1) {
+			s.addToFront(new WndChanges(icon, title, messages[0]));
+		} else {
+			s.addToFront(new WndChangesTabbed(icon, title, messages));
+		}
 	}
 	
 	@Override

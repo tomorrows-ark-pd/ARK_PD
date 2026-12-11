@@ -33,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWea
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.watabou.noosa.audio.Sample;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Random;
 
 //guns, thrown weapons, staffs and long-reach weapons hit harder, but can misfire
@@ -81,6 +82,7 @@ public class DamagedCylinder extends Trinket {
 		if (user.sprite != null){
 			user.sprite.showStatus(CharSprite.NEGATIVE, Messages.get(DamagedCylinder.class, "misfire"));
 		}
+		if (user == Dungeon.hero) GLog.w(Messages.get(DamagedCylinder.class, "misfire_log"));
 		Sample.INSTANCE.play(Assets.Sounds.MISS);
 		return true;
 	}

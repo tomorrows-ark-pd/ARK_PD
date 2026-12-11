@@ -23,6 +23,7 @@ package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroClass;
+import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.watabou.noosa.Image;
 
@@ -65,6 +66,16 @@ public enum Icons {
 	HERO_CHANGES,
 	INFO_CERT,
 	
+	//level feeling icons (upstream art)
+	STAIRS,
+	STAIRS_CHASM,
+	STAIRS_WATER,
+	STAIRS_GRASS,
+	STAIRS_DARK,
+	STAIRS_LARGE,
+	STAIRS_TRAPS,
+	STAIRS_SECRETS,
+
 	//hero & rankings icons
 	DEPTH,
 	WARRIOR,
@@ -423,8 +434,53 @@ public enum Icons {
 			case ENERGY_SML:
 				icon.frame(icon.texture.uvRect(168, 88, 176, 95));
 				break;
+			case STAIRS:
+				icon.frame(icon.texture.uvRect(0, 240, 15, 256));
+				break;
+			case STAIRS_CHASM:
+				icon.frame(icon.texture.uvRect(16, 240, 31, 256));
+				break;
+			case STAIRS_WATER:
+				icon.frame(icon.texture.uvRect(32, 240, 47, 256));
+				break;
+			case STAIRS_GRASS:
+				icon.frame(icon.texture.uvRect(48, 240, 63, 256));
+				break;
+			case STAIRS_DARK:
+				icon.frame(icon.texture.uvRect(64, 240, 79, 256));
+				break;
+			case STAIRS_LARGE:
+				icon.frame(icon.texture.uvRect(80, 240, 95, 256));
+				break;
+			case STAIRS_TRAPS:
+				icon.frame(icon.texture.uvRect(96, 240, 111, 256));
+				break;
+			case STAIRS_SECRETS:
+				icon.frame(icon.texture.uvRect(112, 240, 127, 256));
+				break;
 		}
 		return icon;
+	}
+
+	public static Image getLarge(Level.Feeling feeling){
+		switch (feeling){
+			case NONE: default:
+				return get(STAIRS);
+			case CHASM:
+				return get(STAIRS_CHASM);
+			case WATER:
+				return get(STAIRS_WATER);
+			case GRASS:
+				return get(STAIRS_GRASS);
+			case DARK:
+				return get(STAIRS_DARK);
+			case LARGE:
+				return get(STAIRS_LARGE);
+			case TRAPS:
+				return get(STAIRS_TRAPS);
+			case SECRETS:
+				return get(STAIRS_SECRETS);
+		}
 	}
 	
 	public static Image get( HeroClass cl ) {

@@ -24,6 +24,7 @@ package com.shatteredpixel.shatteredpixeldungeon.items.trinkets;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Healing;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Viscosity;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -87,21 +88,21 @@ public class ThornRing extends Trinket {
 
 	public static class Backlash extends Viscosity.DeferedDamage {
 
+		//holds while a heal-over-time is running, then hits all at once
 		@Override
 		public boolean act() {
+			if (target.isAlive() && target.buff(Healing.class) != null) {
+				spend( TICK );
+				return true;
+			}
 			if (target.isAlive()) {
-				int damageThisTick = Math.max(1, (int)(damage*0.1f));
-				target.damage( damageThisTick, this );
+				target.damage( damage, this );
 				if (target == Dungeon.hero && !target.isAlive()) {
 					Dungeon.fail( getClass() );
 					GLog.n( Messages.get(this, "ondeath") );
 				}
-				spend( TICK );
-				damage -= damageThisTick;
-				if (damage <= 0) detach();
-			} else {
-				detach();
 			}
+			detach();
 			return true;
 		}
 	}

@@ -55,7 +55,8 @@ public class WndEnergizeItem extends WndInfoItem {
 				@Override
 				protected void onClick() {
 					if (item instanceof Trinket) {
-						GameScene.show(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
+						//not GameScene.show: this window also opens inside AlchemyScene
+						TomorrowRogueNight.scene().addToFront(new WndOptions(new ItemSprite(item), Messages.titleCase(item.name()),
 								Messages.get(WndEnergizeItem.class, "trinket_warn"),
 								Messages.get(WndEnergizeItem.class, "trinket_yes"),
 								Messages.get(WndEnergizeItem.class, "trinket_no")) {

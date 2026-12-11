@@ -83,6 +83,18 @@ public class RenderedTextBlock extends Component {
 		return text;
 	}
 
+	//for manual text block splitting, a space between each word is assumed
+	public void tokens(String... words){
+		StringBuilder fullText = new StringBuilder();
+		for (String word : words) {
+			fullText.append(word);
+		}
+		text = fullText.toString();
+
+		tokens = words;
+		build();
+	}
+
 	public void maxWidth(int maxWidth){
 		if (this.maxWidth != maxWidth){
 			this.maxWidth = maxWidth;
@@ -198,7 +210,8 @@ public class RenderedTextBlock extends Component {
 		lines.add(curLine);
 
 		width = 0;
-		for (RenderedText word : words){
+		for (int i = 0; i < words.size(); i++){
+			RenderedText word = words.get(i);
 			if (word == SPACE){
 				x += 1.5f;
 			} else if (word == NEWLINE) {
@@ -211,7 +224,16 @@ public class RenderedTextBlock extends Component {
 			} else {
 				if (word.height() > height) height = word.height();
 
-				if ((x - this.x) + word.width() > maxWidth && !curLine.isEmpty()){
+				float fullWidth = word.width();
+				int j = i+1;
+
+				//words split only by highlighting stay grouped in layout (upstream skips this for Chinese/Japanese, which the mod lacks)
+				while (j < words.size() && words.get(j) != SPACE && words.get(j) != NEWLINE){
+					fullWidth += words.get(j).width() - 0.5f;
+					j++;
+				}
+
+				if ((x - this.x) + fullWidth - 0.001f > maxWidth && !curLine.isEmpty()){
 					y += height+2f;
 					x = this.x;
 					nLines++;

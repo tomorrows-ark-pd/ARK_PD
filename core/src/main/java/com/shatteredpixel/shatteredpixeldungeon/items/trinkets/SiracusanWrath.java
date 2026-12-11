@@ -45,7 +45,7 @@ public class SiracusanWrath extends Trinket {
 	private static final float[] DAMAGE = {0.1f, 0.2f, 0.3f, 0.4f};
 	private static final float[] SURPRISE = {0.075f, 0.15f, 0.225f, 0.3f};
 	private static final float[] RAGE = {0.25f, 0.5f, 0.75f, 1f};
-	public static final float DURATION = 10f;
+	public static final float DURATION = 15f;
 
 	@Override
 	protected int upgradeEnergyCost() {
