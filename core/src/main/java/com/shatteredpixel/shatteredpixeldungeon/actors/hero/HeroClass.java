@@ -435,43 +435,8 @@ public enum HeroClass {
 
     public String spritesheet() {
         if (Dungeon.hero != null) {
-
-            switch (Dungeon.hero.CharSkin) {
-                case 1:
-                    return Assets.Sprites.TALRU_FIGHT;
-                case 2:
-                    return Assets.Sprites.FNOVA;
-                case 3:
-                    return Assets.Sprites.SKD;
-                case 4:
-                    return Assets.Sprites.SSR;
-                case 5:
-                    return Assets.Sprites.GRN;
-                case 6:
-                    return Assets.Sprites.JESSI;
-                case 7:
-                    return Assets.Sprites.LAPPY;
-                case 8:
-                    return Assets.Sprites.FROST;
-                case 9:
-                    return Assets.Sprites.MDR;
-                case 10:
-                    return Assets.Sprites.AST;
-                case 11:
-                    return Assets.Sprites.SPT;
-                case 12:
-                    return Assets.Sprites.SCH;
-                case 13:
-                    return Assets.Sprites.ARCT;
-                case 14:
-                    return Assets.Sprites.TMM;
-                case 15:
-                    return Assets.Sprites.FRK;
-                case 16:
-                    return Assets.Sprites.WED;
-                case 17:
-                    return Assets.Sprites.GLD;
-            }
+            String skin = skinSheet(Dungeon.hero.CharSkin);
+            if (skin != null) return skin;
         }
         switch (this) {
             case WARRIOR:
@@ -490,6 +455,49 @@ public enum HeroClass {
             case CHEN:
                 return Assets.Sprites.CHEN;
         }
+    }
+
+    //skin sprite sheet by Hero.CharSkin index (1..SKIN_COUNT), null for the default look
+    public static final int SKIN_COUNT = 17;
+
+    public static String skinSheet(int skin) {
+        switch (skin) {
+            case 1:
+                return Assets.Sprites.TALRU_FIGHT;
+            case 2:
+                return Assets.Sprites.FNOVA;
+            case 3:
+                return Assets.Sprites.SKD;
+            case 4:
+                return Assets.Sprites.SSR;
+            case 5:
+                return Assets.Sprites.GRN;
+            case 6:
+                return Assets.Sprites.JESSI;
+            case 7:
+                return Assets.Sprites.LAPPY;
+            case 8:
+                return Assets.Sprites.FROST;
+            case 9:
+                return Assets.Sprites.MDR;
+            case 10:
+                return Assets.Sprites.AST;
+            case 11:
+                return Assets.Sprites.SPT;
+            case 12:
+                return Assets.Sprites.SCH;
+            case 13:
+                return Assets.Sprites.ARCT;
+            case 14:
+                return Assets.Sprites.TMM;
+            case 15:
+                return Assets.Sprites.FRK;
+            case 16:
+                return Assets.Sprites.WED;
+            case 17:
+                return Assets.Sprites.GLD;
+        }
+        return null;
     }
 
     public String spritesheet_de() {

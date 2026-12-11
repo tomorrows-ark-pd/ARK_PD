@@ -264,7 +264,7 @@ public class DriedRose extends Artifact {
 		if (ghost == null){
 			return super.status();
 		} else {
-			return (int)((ghost.HP+partialCharge)*100) / ghost.HT + "%";
+			return ((ghost.HP*100) / ghost.HT) + "%";
 		}
 	}
 	
@@ -368,7 +368,11 @@ public class DriedRose extends Artifact {
 					ghostID = 0;
 				}
 			}
-			
+
+			if (ghost != null && !ghost.isAlive()){
+				ghost = null;
+			}
+
 			//rose does not charge while ghost hero is alive
 			if (ghost != null){
 				defaultAction = AC_DIRECT;
@@ -498,7 +502,7 @@ public class DriedRose extends Artifact {
 		}
 
 		@Override
-		public boolean doPickUp( Hero hero ) {
+		public boolean doPickUp(Hero hero, int pos) {
 			DriedRose rose = hero.belongings.getItem( DriedRose.class );
 
 			if (rose == null){
@@ -544,7 +548,11 @@ public class DriedRose extends Artifact {
 		}
 		
 		private DriedRose rose = null;
-		
+
+		public Armor armor(){
+			return rose != null ? rose.armor : null;
+		}
+
 		public GhostHero(){
 			super();
 		}
@@ -582,12 +590,7 @@ public class DriedRose extends Artifact {
 				damage(1, this);
 			}
 			
-			if (!isAlive())
-				return true;
-			if (!Dungeon.hero.isAlive()){
-				sayHeroKilled();
-				sprite.die();
-				destroy();
+			if (!isAlive()) {
 				return true;
 			}
 			return super.act();
@@ -675,7 +678,7 @@ public class DriedRose extends Artifact {
 			//TODO improve this when I have proper damage source logic
 			if (rose != null && rose.armor != null && rose.armor.hasGlyph(AntiMagic.class, this)
 					&& AntiMagic.RESISTS.contains(src.getClass())){
-				dmg -= AntiMagic.drRoll(rose.armor.level());
+				dmg -= AntiMagic.drRoll(rose.armor.buffedLvl());
 			}
 			
 			super.damage( dmg, src );
@@ -843,11 +846,8 @@ public class DriedRose extends Artifact {
 		}
 		
 		public void sayHeroKilled(){
-			if (Dungeon.bossLevel()){
-				yell( Messages.get( this, "hero_killed_boss_" + Random.IntRange(1, 3) ));
-			} else {
-				yell( Messages.get( this, "hero_killed_" + Random.IntRange(1, 3) ));
-			}
+			yell( Messages.get( this, "player_killed_" + Random.IntRange(1, 3) ));
+			GLog.newLine();
 			Sample.INSTANCE.play( Assets.Sounds.GHOST );
 		}
 		
@@ -911,6 +911,11 @@ public class DriedRose extends Artifact {
 						if (pos == defendingPos) movingToDefendPos = false;
 						return moveSprite( oldPos, pos );
 					} else {
+						//if ghost can't move closer to defending pos, then give up an defend current position
+						if (movingToDefendPos){
+							defendingPos = pos;
+							movingToDefendPos = false;
+						}
 						spend( TICK );
 					}
 					

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -75,6 +76,8 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
+import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundle;
@@ -83,6 +86,8 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 
 public enum Talent {
@@ -316,16 +321,6 @@ public enum Talent {
         public int icon() {
             return BuffIndicator.MARK;
         }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
-        }
     }
 
     ;
@@ -334,16 +329,6 @@ public enum Talent {
         @Override
         public int icon() {
             return BuffIndicator.COOL_TIME;
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
         }
     }
 
@@ -354,16 +339,6 @@ public enum Talent {
         public int icon() {
             return BuffIndicator.COOL_TIME;
         }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
-        }
     }
 
     ;
@@ -372,16 +347,6 @@ public enum Talent {
         @Override
         public int icon() {
             return BuffIndicator.COOL_TIME;
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc", dispTurns());
         }
     }
 
@@ -512,14 +477,15 @@ public enum Talent {
 
     public static void onFoodEaten(Hero hero, float foodVal, Item foodSource) {
         Quests.onFoodEaten(foodSource);
+        SiracusanWrath.onFoodEaten(hero);
         if (hero.hasTalent(HEARTY_MEAL)) {
             //3/5 HP healed, when hero is below 25% health
             if (hero.HP <= hero.HT / 4) {
-                hero.HP = Math.min(hero.HP + 1 + 2 * hero.pointsInTalent(HEARTY_MEAL), hero.HT);
+                hero.heal(1 + 2 * hero.pointsInTalent(HEARTY_MEAL));
                 hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1 + hero.pointsInTalent(HEARTY_MEAL));
                 //2/3 HP healed, when hero is below 50% health
             } else if (hero.HP <= hero.HT / 2) {
-                hero.HP = Math.min(hero.HP + 1 + hero.pointsInTalent(HEARTY_MEAL), hero.HT);
+                hero.heal(1 + hero.pointsInTalent(HEARTY_MEAL));
                 hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), hero.pointsInTalent(HEARTY_MEAL));
             }
         }
@@ -614,7 +580,7 @@ public enum Talent {
 
         // 첸
         if (item instanceof Weapon) {
-            factor *= 1f + hero.pointsInTalent(EXPERIENCE) * 2;
+            factor *= 1f + hero.pointsInTalent(POLICE_SENSE) * 2;
         }
         return factor;
     }
@@ -707,7 +673,7 @@ public enum Talent {
                     Buff.affect(mob, Blindness.class, 1f + hero.pointsInTalent(PUERLIGHT));
                 }
             }
-            Buff.affect(hero, Light.class, hero.pointsInTalent(PUERLIGHT) * 50);
+            Buff.affect(hero, Light.class, hero.pointsInTalent(PUERLIGHT) * (Dungeon.isChallenged(Challenges.DARKNESS) ? 10 : 50));
         }
     }
 
@@ -742,7 +708,7 @@ public enum Talent {
     public static void onItemIdentified(Hero hero, Item item) {
         if (hero.hasTalent(TEST_SUBJECT)) {
             //heal for 4 / 6
-            hero.HP = Math.min(hero.HP + 2 + (hero.pointsInTalent(TEST_SUBJECT) * 2), hero.HT);
+            hero.heal(2 + (hero.pointsInTalent(TEST_SUBJECT) * 2));
             Emitter e = hero.sprite.emitter();
             if (e != null) e.burst(Speck.factory(Speck.HEALING), hero.pointsInTalent(TEST_SUBJECT));
         }
@@ -1123,6 +1089,16 @@ public enum Talent {
         }
     }
 
+    private static final HashSet<String> removedTalents = new HashSet<>();
+    static {
+        //nothing atm
+    }
+
+    private static final HashMap<String, String> renamedTalents = new HashMap<>();
+    static {
+        //nothing atm
+    }
+
     public static void restoreTalentsFromBundle(Bundle bundle, Hero hero) {
         if (hero.heroClass != null) initClassTalents(hero);
         if (hero.subClass != null) initSubclassTalents(hero);
@@ -1136,9 +1112,18 @@ public enum Talent {
             }
 
             if (tierBundle != null) {
-                for (Talent talent : tier.keySet()) {
-                    if (tierBundle.contains(talent.name())) {
-                        tier.put(talent, Math.min(tierBundle.getInt(talent.name()), talent.maxPoints()));
+                for (String tName : tierBundle.getKeys()) {
+                    int points = tierBundle.getInt(tName);
+                    if (renamedTalents.containsKey(tName)) tName = renamedTalents.get(tName);
+                    if (!removedTalents.contains(tName)) {
+                        try {
+                            Talent talent = Talent.valueOf(tName);
+                            if (tier.containsKey(talent)) {
+                                tier.put(talent, Math.min(points, talent.maxPoints()));
+                            }
+                        } catch (Exception e) {
+                            Game.reportException(e);
+                        }
                     }
                 }
             }

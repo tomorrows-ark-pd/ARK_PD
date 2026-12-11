@@ -22,6 +22,8 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.artifacts;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
+import com.watabou.noosa.Camera;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
@@ -41,7 +43,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
@@ -126,8 +128,6 @@ public class EtherealChains extends Artifact {
 				} else {
 					chainLocation( chain, curUser );
 				}
-				throwSound();
-				Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 
 			}
 
@@ -169,18 +169,22 @@ public class EtherealChains extends Artifact {
 		if (chargeUse > charge) {
 			GLog.w( Messages.get(this, "no_charge") );
 			return;
-		} else {
-			charge -= chargeUse;
-			Talent.onArtifactUsed(hero);
-			updateQuickslot();
 		}
 		
 		hero.busy();
+		throwSound();
+		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 		hero.sprite.parent.add(new Chains(hero.sprite.center(), enemy.sprite.center(), new Callback() {
 			public void call() {
 				Actor.add(new Pushing(enemy, enemy.pos, pulledPos, new Callback() {
 					public void call() {
 						enemy.pos = pulledPos;
+
+						charge -= chargeUse;
+						Invisibility.dispel();
+						Talent.onArtifactUsed(hero);
+						updateQuickslot();
+
 						Dungeon.level.occupyCell(enemy);
 						Dungeon.observe();
 						GameScene.updateFog();
@@ -197,12 +201,14 @@ public class EtherealChains extends Artifact {
 
 		//don't pull if rooted
 		if (hero.rooted){
+			Camera.main.shake( 1, 1f );
 			GLog.w( Messages.get(EtherealChains.class, "rooted") );
 			return;
 		}
 
 		//don't pull if the collision spot is in a wall
-		if (Dungeon.level.solid[chain.collisionPos]){
+		if (Dungeon.level.solid[chain.collisionPos]
+			|| !(Dungeon.level.passable[chain.collisionPos] || Dungeon.level.avoid[chain.collisionPos])){
 			GLog.i( Messages.get(this, "inside_wall"));
 			return;
 		}
@@ -226,18 +232,22 @@ public class EtherealChains extends Artifact {
 		if (chargeUse > charge){
 			GLog.w( Messages.get(EtherealChains.class, "no_charge") );
 			return;
-		} else {
-			charge -= chargeUse;
-			Talent.onArtifactUsed(hero);
-			updateQuickslot();
 		}
 		
 		hero.busy();
+		throwSound();
+		Sample.INSTANCE.play( Assets.Sounds.CHAINS );
 		hero.sprite.parent.add(new Chains(hero.sprite.center(), DungeonTilemap.raisedTileCenterToWorld(newHeroPos), new Callback() {
 			public void call() {
 				Actor.add(new Pushing(hero, hero.pos, newHeroPos, new Callback() {
 					public void call() {
 						hero.pos = newHeroPos;
+
+						charge -= chargeUse;
+						Invisibility.dispel();
+						Talent.onArtifactUsed(hero);
+						updateQuickslot();
+
 						Dungeon.level.occupyCell(hero);
 						hero.spendAndNext(1f);
 						Dungeon.observe();

@@ -48,6 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.LotusSprite;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
+import com.watabou.utils.GameMath;
 import com.watabou.utils.PathFinder;
 import com.watabou.utils.Random;
 
@@ -59,7 +60,8 @@ public class WandOfRegrowth extends Wand {
     {
         image = ItemSpriteSheet.WAND_REGROWTH;
 
-        collisionProperties = Ballistica.STOP_SOLID;
+        //only used for targeting, actual projectile logic is Ballistica.STOP_SOLID
+        collisionProperties = Ballistica.WONT_STOP;
     }
 
     private int totChrgUsed = 0;
@@ -201,7 +203,7 @@ public class WandOfRegrowth extends Wand {
         } else {
             //8 charges at base, plus:
             //2/3.33/5/7/10/14/20/30/50/110/infinite charges per hero level, based on wand level
-            float lvl = buffedLvl();
+            float lvl = level();
             return Math.round(8 + heroLvl * (2 + lvl) * (1f + (lvl / (10 - lvl))));
         }
     }
@@ -235,15 +237,18 @@ public class WandOfRegrowth extends Wand {
 
         // 4/6/8 distance
         int maxDist = 2 + 2 * chargesPerCast();
-        int dist = Math.min(bolt.dist, maxDist);
 
         cone = new ConeAOE(bolt,
                 maxDist,
                 20 + 10 * chargesPerCast(),
-                collisionProperties | Ballistica.STOP_TARGET);
+                Ballistica.STOP_SOLID | Ballistica.STOP_TARGET);
 
         //cast to cells at the tip, rather than all cells, better performance.
+        Ballistica longestRay = null;
         for (Ballistica ray : cone.rays) {
+            if (longestRay == null || ray.dist > longestRay.dist) {
+                longestRay = ray;
+            }
             ((MagicMissile) curUser.sprite.parent.recycle(MagicMissile.class)).reset(
                     MagicMissile.FOLIAGE_CONE,
                     curUser.sprite,
@@ -252,19 +257,19 @@ public class WandOfRegrowth extends Wand {
             );
         }
 
-        //final zap at half distance, for timing of the actual wand effect
+        //final zap at half distance of the longest ray, for timing of the actual wand effect
         MagicMissile.boltFromChar(curUser.sprite.parent,
                 MagicMissile.FOLIAGE_CONE,
                 curUser.sprite,
-                bolt.path.get(dist / 2),
+                longestRay.path.get(longestRay.dist / 2),
                 callback);
         Sample.INSTANCE.play(Assets.Sounds.ZAP);
     }
 
     @Override
     protected int chargesPerCast() {
-        //consumes 30% of current charges, rounded up, with a minimum of one.
-        return Math.max(1, (int) Math.ceil(curCharges * 0.3f));
+        //consumes 30% of current charges, rounded up, with a min of 1 and a max of 3.
+        return (int) GameMath.gate(1, (int) Math.ceil(curCharges * 0.3f), 3);
     }
 
     @Override
@@ -416,7 +421,8 @@ public class WandOfRegrowth extends Wand {
         }
 
         @Override
-        public void add(Buff buff) {
+        public boolean add(Buff buff) {
+            return false;
         }
 
         @Override

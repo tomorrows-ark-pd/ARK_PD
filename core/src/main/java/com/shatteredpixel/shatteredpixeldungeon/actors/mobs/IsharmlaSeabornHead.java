@@ -41,8 +41,6 @@ import com.watabou.utils.Random;
 import java.util.HashSet;
 import java.util.Set;
 
-import lombok.Getter;
-
 //패턴 : 1) 발판 파괴 미법공격 레이저; 2) 근거리 물리공격; 3) 파도 특수패턴
 public class IsharmlaSeabornHead extends Mob {
     {
@@ -62,8 +60,11 @@ public class IsharmlaSeabornHead extends Mob {
     }
 
     // 모든 믈라 파츠가 파괴되면 사망
-    @Getter
     private boolean isDead = false;
+
+    public boolean isDead() {
+        return isDead;
+    }
 
     private int laserCooldown = 6;
     private static boolean isAngry = false;
@@ -427,7 +428,7 @@ public class IsharmlaSeabornHead extends Mob {
             super.storeInBundle(bundle);
             bundle.put(START, start);
             bundle.put(WIDTH, width);
-            bundle.put(CUR_CELLS, curCells);
+            if (curCells != null) bundle.put(CUR_CELLS, curCells);
             bundle.put(PREVIOUS_START, previousStart);
         }
 
@@ -436,7 +437,7 @@ public class IsharmlaSeabornHead extends Mob {
             super.restoreFromBundle(bundle);
             start = bundle.getInt(START);
             width = bundle.getInt(WIDTH);
-            curCells = bundle.getIntArray(CUR_CELLS);
+            if (bundle.contains(CUR_CELLS)) curCells = bundle.getIntArray(CUR_CELLS);
             previousStart = bundle.getInt(PREVIOUS_START);
         }
 
@@ -472,6 +473,10 @@ public class IsharmlaSeabornHead extends Mob {
                                 Buff.prolong(ch, Blindness.class, 3f);
                                 Buff.affect(ch, NervousImpairment.class).sum(40);
                                 ch.damage(Random.Int(25, 55), this);
+                                if (ch == Dungeon.hero && !ch.isAlive()) {
+                                    Dungeon.fail(IsharmlaSeabornHead.class);
+                                    GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(IsharmlaSeabornHead.class, "name"))));
+                                }
                             }
 
                             burned = true;

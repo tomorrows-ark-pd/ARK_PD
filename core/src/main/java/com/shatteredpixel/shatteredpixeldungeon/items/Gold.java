@@ -61,7 +61,7 @@ public class Gold extends Item {
 	}
 	
 	@Override
-	public boolean doPickUp( Hero hero ) {
+	public boolean doPickUp(Hero hero, int pos) {
 
 		Catalog.setSeen(getClass());
 		Statistics.itemTypesDiscovered.add(getClass());

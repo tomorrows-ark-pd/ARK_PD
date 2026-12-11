@@ -26,7 +26,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.NewDM300;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DM300;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Talulah;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.Mon3tr;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.NPC;
@@ -343,7 +343,7 @@ public class AnnihilationGear extends Item {
             Buff.affect(enemy, Weakness.class, 7f);
         }
         if (Dungeon.hero.buff(MeatPower_Frozen.class) != null) {
-            Dungeon.hero.HP += Dungeon.hero.HT / 20;
+            Dungeon.hero.heal(Dungeon.hero.HT / 20);
             Dungeon.hero.updateHT(true);
         }
 
@@ -433,7 +433,7 @@ public class AnnihilationGear extends Item {
 
         // 보스별 피해 저항
 
-        if (enemy instanceof NewDM300) {
+        if (enemy instanceof DM300) {
             dmg *= 0.88f;
         } // 머드락을 상대로 피해 12%감소
         else if (enemy instanceof Talulah) {

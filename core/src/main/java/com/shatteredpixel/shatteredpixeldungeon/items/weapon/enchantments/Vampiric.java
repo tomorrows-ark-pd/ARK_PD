@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.weapon.enchantments;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
@@ -42,17 +43,21 @@ public class Vampiric extends Weapon.Enchantment {
 
 		healChance *= procChanceMultiplier(attacker);
 		
-		if (Random.Float() < healChance){
+		if (Random.Float() < healChance
+				&& attacker.alignment != defender.alignment
+				&& (defender.alignment != Char.Alignment.NEUTRAL || defender instanceof Mimic)){
 			
 			//heals for 50% of damage dealt
+			//uncapped so a full-HP hero's overheal reaches Thorn Ring's backlash
 			int healAmt = Math.round(damage * 0.5f);
-			healAmt = Math.min( healAmt, attacker.HT - attacker.HP );
 			
 			if (healAmt > 0 && attacker.isAlive()) {
 				
-				attacker.HP += healAmt;
-				attacker.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.4f, 1 );
-				attacker.sprite.showStatus( CharSprite.POSITIVE, Integer.toString( healAmt ) );
+				int restored = attacker.heal(healAmt);
+				if (restored > 0) {
+					attacker.sprite.emitter().start( Speck.factory( Speck.HEALING ), 0.4f, 1 );
+					attacker.sprite.showStatus( CharSprite.POSITIVE, Integer.toString( restored ) );
+				}
 				
 			}
 		}

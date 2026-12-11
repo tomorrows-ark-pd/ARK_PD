@@ -47,11 +47,8 @@ public class ScrollOfMirrorImage extends Scroll {
 	
 	@Override
 	public void doRead() {
-		int spawnedImages = spawnImages(curUser, NIMAGES);
-		
-		if (spawnedImages > 0) {
-			identify();
-		}
+		spawnImages(curUser, NIMAGES);
+		identify();
 		
 		Sample.INSTANCE.play( Assets.Sounds.READ );
 		

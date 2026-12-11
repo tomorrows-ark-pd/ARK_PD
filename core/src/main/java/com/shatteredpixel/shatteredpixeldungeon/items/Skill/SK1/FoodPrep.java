@@ -30,6 +30,11 @@ import com.watabou.utils.Random;
 public class FoodPrep extends Skill {
     private static final String[] LINE_KEYS = {"YAM1", "YAM2"};
 
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill()  { GameScene.selectCell(Food); }
 
     protected CellSelector.Listener Food = new CellSelector.Listener() {
@@ -37,14 +42,14 @@ public class FoodPrep extends Skill {
             if (target != null) {
                 int targetCell = target;
                 Char mob = Actor.findChar(target);
-                if (mob != null) {
-                    int dmg = Random.NormalIntRange(3,8);
-                    mob.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
-                    Buff.affect(mob, Burning.class).reignite(mob);
-                    Dungeon.level.drop( new ChargrilledMeat(), mob.pos ).sprite.drop( mob.pos );
-                    curUser.sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, Random.element( LINE_KEYS )) );
-                    mob.damage(dmg, mob);
-                }
+                if (!checkTarget(mob)) return;
+                activated();
+                int dmg = Random.NormalIntRange(3,8);
+                mob.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
+                Buff.affect(mob, Burning.class).reignite(mob);
+                Dungeon.level.drop( new ChargrilledMeat(), mob.pos ).sprite.drop( mob.pos );
+                curUser.sprite.showStatus( CharSprite.POSITIVE, Messages.get(Hero.class, Random.element( LINE_KEYS )) );
+                mob.damage(dmg, mob);
                 curUser.sprite.zap(targetCell);
                 curUser.spendAndNext(1);
             }

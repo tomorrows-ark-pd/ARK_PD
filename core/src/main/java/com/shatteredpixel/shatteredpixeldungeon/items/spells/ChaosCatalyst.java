@@ -38,7 +38,6 @@ public class ChaosCatalyst extends InventorySpell{
         item.upgrade();
         Catalog.countUse(item.getClass());
         Sample.INSTANCE.play(Assets.Sounds.EVOKE);
-        Dungeon.hero.spendAndNext(1f);
         updateQuickslot();
     }
 

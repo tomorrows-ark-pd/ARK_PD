@@ -13,7 +13,6 @@ public class BreaktheDawn extends Skill {
         Buff.affect(curUser, BreakBuff.class, 20);
         GameScene.flash( 0x80FFFFFF );
         Sample.INSTANCE.play( Assets.Sounds.SKILL_BASIC );
-        curUser.spendAndNext( 1 );
     }
 
     public static class BreakBuff extends FlavourBuff {

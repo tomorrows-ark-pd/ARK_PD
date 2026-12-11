@@ -86,8 +86,13 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.AntiqueCoins;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicles;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GoldenChalice;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
@@ -357,29 +362,35 @@ public abstract class Mob extends Char {
     }
 
     @Override
-    public void add(Buff buff) {
-        super.add(buff);
-        if (buff instanceof Amok || buff instanceof Corruption) {
-            state = HUNTING;
-        } else if (buff instanceof Terror) {
-            state = FLEEING;
-        } else if (buff instanceof Sleep) {
-            state = SLEEPING;
-            postpone(Sleep.SWS);
+    public boolean add(Buff buff) {
+        if (super.add(buff)) {
+            if (buff instanceof Amok || buff instanceof Corruption) {
+                state = HUNTING;
+            } else if (buff instanceof Terror) {
+                state = FLEEING;
+            } else if (buff instanceof Sleep) {
+                state = SLEEPING;
+                postpone(Sleep.SWS);
+            }
+            return true;
         }
+        return false;
     }
 
     @Override
-    public void remove(Buff buff) {
-        super.remove(buff);
-        if (buff instanceof Terror) {
-            if (enemySeen) {
-                sprite.showStatus(CharSprite.NEGATIVE, Messages.get(this, "rage"));
-                state = HUNTING;
-            } else {
-                state = WANDERING;
+    public boolean remove(Buff buff) {
+        if (super.remove(buff)) {
+            if (buff instanceof Terror) {
+                if (enemySeen) {
+                    sprite.showStatus(CharSprite.NEGATIVE, Messages.get(this, "rage"));
+                    state = HUNTING;
+                } else {
+                    state = WANDERING;
+                }
             }
+            return true;
         }
+        return false;
     }
 
     protected boolean canAttack(Char enemy) {
@@ -552,6 +563,7 @@ public abstract class Mob extends Char {
     protected float attackDelay() {
         float delay = 1f;
         if (buff(Adrenaline.class) != null) delay /= 1.5f;
+        delay /= GoldenChalice.attackSpeedFactor(this);
         return delay;
     }
 
@@ -645,7 +657,7 @@ public abstract class Mob extends Char {
 
             if (restoration > 0) {
                 Buff.affect(Dungeon.hero, Hunger.class).affectHunger(restoration * Dungeon.hero.pointsInTalent(Talent.SOUL_EATER) / 3f);
-                Dungeon.hero.HP = (int) Math.ceil(Math.min(Dungeon.hero.HT, Dungeon.hero.HP + (restoration * 0.4f)));
+                Dungeon.hero.heal((int) Math.ceil(restoration * 0.4f));
                 Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
             }
         }
@@ -654,6 +666,7 @@ public abstract class Mob extends Char {
     }
 
     public boolean surprisedBy(Char enemy) {
+        if (enemy == Dungeon.hero && SiracusanWrath.surpriseActive) return true;
         return enemy == Dungeon.hero
                 && (enemy.invisible > 0 || !enemySeen)
                 && ((Hero) enemy).canSurpriseAttack();
@@ -678,6 +691,13 @@ public abstract class Mob extends Char {
         }
         if (state != HUNTING && !(src instanceof Corruption)) {
             alerted = true;
+        }
+
+        if (src == Dungeon.hero || src instanceof Wand) {
+            dmg = AntiqueCoins.modifyDamage(dmg);
+        }
+        if (dmg > 0) {
+            dmg = Math.round(dmg * DamagedCylinder.damageMultiplier(src));
         }
 
         if (Dungeon.hero.subClass == HeroSubClass.CHAOS && src instanceof Wand) {
@@ -843,7 +863,7 @@ public abstract class Mob extends Char {
         if (cause == Dungeon.hero && Dungeon.hero.belongings.attackingWeapon() instanceof BladeDemon) {
             if (((BladeDemon) Dungeon.hero.belongings.attackingWeapon()).isSwiching()) {
                 int Heal = Random.IntRange(1, 3 + Dungeon.hero.belongings.attackingWeapon().buffedLvl());
-                Dungeon.hero.HP = Math.min(Dungeon.hero.HP + Heal, Dungeon.hero.HT);
+                Dungeon.hero.heal(Heal);
                 Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 2);
                 Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", Heal);
             }
@@ -1062,7 +1082,7 @@ public abstract class Mob extends Char {
 
         @Override
         public boolean act(boolean enemyInFOV, boolean justAlerted) {
-            if (enemyInFOV && (justAlerted || Random.Float(distance(enemy) / 2f + enemy.stealth()) < 1)) {
+            if (enemyInFOV && (justAlerted || Random.Float(distance(enemy) / (2f * CursedWarChronicles.detectionRangeMultiplier()) + enemy.stealth()) < 1)) {
 
                 return noticeEnemy();
 

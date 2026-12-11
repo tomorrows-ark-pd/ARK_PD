@@ -24,12 +24,14 @@ package com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Alchemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
+import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.ingredients.Egg;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.AlchemyPage;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
@@ -42,6 +44,13 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 public class LaboratoryRoom extends SpecialRoom {
+
+	//up to 13 items plus the pot, so a 5x5 room could run out of floor
+	@Override
+	public int minWidth() { return 6; }
+
+	@Override
+	public int minHeight() { return 6; }
 
 	public void paint( Level level ) {
 		
@@ -63,7 +72,14 @@ public class LaboratoryRoom extends SpecialRoom {
 		Painter.set( level, pot, Terrain.ALCHEMY );
 		
 		int chapter = 1 + Dungeon.depth/5;
-		Blob.seed( pot.x + level.width() * pot.y, 1 + chapter*10 + Random.NormalIntRange(0, 10), Alchemy.class, level );
+		Blob.seed( pot.x + level.width() * pot.y, 1, Alchemy.class, level );
+
+		//energy that the pot used to hold now drops as crystals
+		int crystalPos;
+		do {
+			crystalPos = level.pointToCell(random());
+		} while (level.map[crystalPos] != Terrain.EMPTY_SP || level.heaps.get( crystalPos ) != null);
+		level.drop( new EnergyCrystal( chapter*7 + Random.NormalIntRange(0, 7) ), crystalPos );
 		
 		int n = Random.NormalIntRange( 1, 3 );
 		for (int i=0; i < n; i++) {
@@ -132,7 +148,9 @@ public class LaboratoryRoom extends SpecialRoom {
 	
 	private static Item prize( Level level ) {
 
-		Item prize = level.findPrizeItem( Potion.class );
+		Item prize = level.findPrizeItem( TrinketCatalyst.class );
+		if (prize == null)
+			prize = level.findPrizeItem( Potion.class );
 		if (prize == null)
 			prize = Generator.random( Random.oneOf( Generator.Category.POTION, Generator.Category.STONE ));
 

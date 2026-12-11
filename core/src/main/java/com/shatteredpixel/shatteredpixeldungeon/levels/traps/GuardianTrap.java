@@ -55,12 +55,14 @@ public class GuardianTrap extends Trap {
 
 		Sample.INSTANCE.play( Assets.Sounds.ALERT );
 
-		for (int i = 0; i < (Dungeon.depth - 5)/5; i++){
+		for (int i = 0; i < (scalingDepth() - 5)/5; i++){
 			Guardian guardian = new Guardian();
 			guardian.state = guardian.WANDERING;
 			guardian.pos = Dungeon.level.randomRespawnCell( guardian );
-			GameScene.add(guardian);
-			guardian.beckon(Dungeon.hero.pos );
+			if (guardian.pos != -1) {
+				GameScene.add(guardian);
+				guardian.beckon(Dungeon.hero.pos);
+			}
 		}
 
 	}
@@ -79,6 +81,8 @@ public class GuardianTrap extends Trap {
 
 			weapon.enchant(null);
 			weapon.degrade(weapon.level());
+
+			levelGenStatue = false;
 		}
 
 		@Override

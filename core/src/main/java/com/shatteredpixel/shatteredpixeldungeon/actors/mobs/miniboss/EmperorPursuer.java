@@ -39,7 +39,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FistSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.PursuerSprite;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
@@ -127,12 +127,14 @@ public class EmperorPursuer extends Mob {
         if (enemy == null) return;
             spend( 1f );
             if (hit(this, enemy, true)) {
+                //only the hit that kills a living hero reports the death (the burst can hit the same turn)
+                boolean wasAlive = enemy.isAlive();
 
                 if (enemy.buff(Weakness.class) != null && enemy.buff(Vulnerable.class) != null && enemy.buff(Hex.class) != null) {
                     enemy.damage(Random.NormalIntRange(16, 32), new EmperorPursuer.DarkBolt());
                 }
                 else enemy.damage(Random.NormalIntRange(4, 10), new EmperorPursuer.DarkBolt());
-                if (!enemy.isAlive() && enemy == Dungeon.hero) {
+                if (wasAlive && !enemy.isAlive() && enemy == Dungeon.hero) {
                     Dungeon.fail(getClass());
                     GLog.n(Messages.get(Char.class, "kill", name()));
                 }
@@ -191,8 +193,12 @@ public class EmperorPursuer extends Mob {
                     if (PathFinder.distance[cell] < Integer.MAX_VALUE) {
                        CellEmitter.get(cell).burst(ShadowParticle.UP, 10);
                         Char ch = Actor.findChar(cell);
-                        if (ch != null&& !(ch instanceof EmperorPursuer)) {
+                        if (ch != null && ch.isAlive() && !(ch instanceof EmperorPursuer)) {
                             ch.damage(Random.NormalIntRange(45, 70), this);
+                            if (ch == Dungeon.hero && !ch.isAlive()) {
+                                Dungeon.fail(getClass());
+                                GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                            }
                         }}}
                 Camera.main.shake(2, 0.5f);
                 Burstpos = -1;

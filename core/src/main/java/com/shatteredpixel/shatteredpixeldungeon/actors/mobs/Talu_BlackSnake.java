@@ -37,7 +37,8 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.SurfaceScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.FistSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.watabou.utils.BArray;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -276,6 +277,10 @@ public class Talu_BlackSnake extends Mob {
                         if (ch != null&& !(ch instanceof Talu_BlackSnake)) {
                             ch.damage(Random.NormalIntRange(48, 72), this);
                         if (ch instanceof Hero) GameScene.flash(0x80FF0000);
+                        if (ch == Dungeon.hero && !ch.isAlive()) {
+                            Dungeon.fail(getClass());
+                            GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                        }
                         }}}
                 Camera.main.shake(2, 0.5f);
                 BurstPos = -1;
@@ -307,7 +312,7 @@ public class Talu_BlackSnake extends Mob {
             Ballistica trajectory = new Ballistica(this.pos, Dungeon.hero.pos, Ballistica.STOP_TARGET);
             trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
 
-            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 1); // 넉백 효과
+            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 1, true, true, this); // 넉백 효과
 
 
             if (phase == 5) Buff.affect( this, Barrier.class).incShield(40);
@@ -320,6 +325,10 @@ public class Talu_BlackSnake extends Mob {
         else if (IgniteCooldown <= 0) {
             Dungeon.hero.sprite.emitter().burst( ElmoParticle.FACTORY, 5 );
             Dungeon.hero.damage(Random.NormalIntRange(6,12), this);
+            if (!Dungeon.hero.isAlive()) {
+                Dungeon.fail(getClass());
+                GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+            }
             Buff.affect( Dungeon.hero, Burning.class).reignite( Dungeon.hero);
 
             if (phase == 5) {
@@ -435,7 +444,7 @@ public class Talu_BlackSnake extends Mob {
         InvincibilityCooldown = bundle.getInt(SKILL4CD);
         InvincibilityTime = bundle.getInt(SKILL4TIME);
         drup = bundle.getInt(DRUPTIME);
-        fx = phase > 3;
+        fx = false; //the loaded sprite has no aura yet: act() re-adds it from phase 4
         BossHealthBar.assignBoss(this);
 
     }

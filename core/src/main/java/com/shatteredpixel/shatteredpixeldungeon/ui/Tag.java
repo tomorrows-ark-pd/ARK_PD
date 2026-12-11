@@ -56,6 +56,11 @@ public class Tag extends Button {
 		bg.hardlight( r, g, b );
 		add( bg );
 	}
+
+	@Override
+	protected void onClick() {
+		GameScene.tagDisappeared = false;
+	}
 	
 	@Override
 	protected void layout() {

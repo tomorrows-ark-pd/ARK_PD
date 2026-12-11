@@ -22,7 +22,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.scenes;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
-import com.shatteredpixel.shatteredpixeldungeon.Chrome;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.GamesInProgress;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
@@ -40,14 +39,12 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.features.Chasm;
 import com.shatteredpixel.shatteredpixeldungeon.levels.features.LevelTransition;
 import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.GameLog;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
-import com.shatteredpixel.shatteredpixeldungeon.ui.StyledButton;
-import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.RectF;
+import com.watabou.utils.PlatformSupport;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndError;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndStory;
 import com.watabou.gltextures.TextureCache;
@@ -169,11 +166,8 @@ public class InterlevelScene extends PixelScene {
         else if (loadingDepth <= 35) loadingAsset = Assets.Interfaces.LOADING_SIESTA;
         else loadingAsset = Assets.Interfaces.SHADOW;
 
-        //slow down transition when displaying an install prompt
-        if (Updates.isInstallable()) {
-            fadeTime += 0.5f; //adds 1 second total
-            //speed up transition when debugging
-        } else if (DeviceCompat.isDebug()) {
+        //speed up transition when debugging
+        if (DeviceCompat.isDebug()) {
             fadeTime = 0f;
         }
 
@@ -218,36 +212,16 @@ public class InterlevelScene extends PixelScene {
         String text = Messages.get(Mode.class, mode.name());
 
         message = PixelScene.renderTextBlock(text, 9);
+        RectF insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK).scale(1f / defaultZoom);
+        float w = Camera.main.width - insets.left - insets.right;
+        float h = Camera.main.height - insets.top - insets.bottom;
+
         message.setPos(
-                (Camera.main.width - message.width()) / 2,
-                (Camera.main.height - message.height()) / 2
+                insets.left + (w - message.width()) / 2,
+                insets.top + (h - message.height()) / 2
         );
         align(message);
         add(message);
-
-        if (Updates.isInstallable()) {
-            StyledButton install = new StyledButton(Chrome.Type.GREY_BUTTON_TR, Messages.get(this, "install")) {
-                @Override
-                public void update() {
-                    super.update();
-                    float p = timeLeft / fadeTime;
-                    if (phase == Phase.FADE_IN) alpha(1 - p);
-                    else if (phase == Phase.FADE_OUT) alpha(p);
-                    else alpha(1);
-                }
-
-                @Override
-                protected void onClick() {
-                    super.onClick();
-                    Updates.launchInstall();
-                }
-            };
-            install.icon(Icons.get(Icons.CHANGES));
-            install.textColor(Window.ARKPD_COLOR);
-            install.setSize(install.reqWidth() + 5, 20);
-            install.setPos((Camera.main.width - install.width()) / 2, (Camera.main.height - message.bottom()) / 3 + message.bottom());
-            add(install);
-        }
 
         phase = Phase.FADE_IN;
         timeLeft = fadeTime;
@@ -620,9 +594,11 @@ public class InterlevelScene extends PixelScene {
                 tries++;
 
                 //prevents spawning on traps or plants, prefers farther locations first
-            } while (level.traps.get(Dungeon.hero.pos) != null
+            } while (Dungeon.hero.pos == -1 ? tries < 1000 : (level.traps.get(Dungeon.hero.pos) != null
                     || (level.plants.get(Dungeon.hero.pos) != null && tries < 500)
-                    || level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries / 10));
+                    || level.trueDistance(invPos, Dungeon.hero.pos) <= 30 - (tries / 10)));
+            //no respawn cell on tiny/crowded floors: revive in place
+            if (Dungeon.hero.pos == -1) Dungeon.hero.pos = invPos;
 
             //directly trample grass
             if (level.map[Dungeon.hero.pos] == Terrain.HIGH_GRASS || level.map[Dungeon.hero.pos] == Terrain.FURROWED_GRASS) {

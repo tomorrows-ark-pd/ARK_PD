@@ -15,7 +15,7 @@ import com.watabou.utils.Random;
 public class DeepHealing extends Skill {
     public void doSkill() {
 
-        Dungeon.hero.HP = Dungeon.hero.HT;
+        Dungeon.hero.heal(Dungeon.hero.HT - Dungeon.hero.HP);
         Buff.affect(Dungeon.hero, Healing.class).setHeal(Dungeon.hero.HT, 0.01f, 1);
         identify();
 
@@ -24,5 +24,6 @@ public class DeepHealing extends Skill {
 
         Dungeon.hero.SK2 = null;
         Dungeon.hero.SetSkill2Num(0);
+        curUser.spendAndNext(1f);
     }
 }

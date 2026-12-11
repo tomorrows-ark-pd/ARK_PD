@@ -46,7 +46,7 @@ public class Healing extends Buff {
 	@Override
 	public boolean act(){
 		
-		target.HP = Math.min(target.HT, target.HP + healingThisTick());
+		target.heal(healingThisTick());
 
 		if (target.HP == target.HT && target instanceof Hero){
 			((Hero)target).resting = false;
@@ -108,11 +108,6 @@ public class Healing extends Buff {
 	@Override
 	public int icon() {
 		return BuffIndicator.HEALING;
-	}
-	
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
 	}
 	
 	@Override

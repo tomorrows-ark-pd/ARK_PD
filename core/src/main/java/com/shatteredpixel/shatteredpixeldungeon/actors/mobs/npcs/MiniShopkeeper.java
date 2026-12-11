@@ -17,6 +17,10 @@ public class MiniShopkeeper extends Shopkeeper {
     @Override
     protected boolean act() {
 
+        if (turnsSinceHarmed >= 0){
+            turnsSinceHarmed ++;
+        }
+
         if (Dungeon.level.heroFOV[pos]){
             Notes.add(Notes.Landmark.MINI_SHOP);
             Bestiary.setSeen(getClass());

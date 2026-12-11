@@ -31,10 +31,13 @@ import com.shatteredpixel.shatteredpixeldungeon.journal.quests.AmuletQuestLine;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
+import com.shatteredpixel.shatteredpixeldungeon.effects.BadgeBanner;
 import com.watabou.noosa.Camera;
+import com.watabou.noosa.tweeners.Delayer;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Random;
+import com.watabou.utils.RectF;
 
 public class AmuletScene extends PixelScene {
 	
@@ -46,6 +49,9 @@ public class AmuletScene extends PixelScene {
 	public static boolean noText = false;
 	
 	private Image amulet;
+
+	private RedButton btnExit;
+	private RedButton btnStay;
 
     {
         inGameScene = true;
@@ -65,49 +71,72 @@ public class AmuletScene extends PixelScene {
 		amulet = new Image( Assets.Sprites.AMULET );
 		add( amulet );
 		
-		RedButton btnExit = new RedButton( Messages.get(this, "exit") ) {
+		btnExit = new RedButton( Messages.get(this, "exit") ) {
 			@Override
 			protected void onClick() {
 				AmuletQuestLine.complete();
 				Dungeon.win( Amulet.class );
 				Dungeon.deleteGame( GamesInProgress.curSlot, true );
-				Game.switchScene( RankingsScene.class );
+				btnExit.enable(false);
+				btnStay.enable(false);
+
+				AmuletScene.this.add(new Delayer(0.1f){
+					@Override
+					protected void onComplete() {
+						if (BadgeBanner.isShowingBadges()){
+							AmuletScene.this.add(new Delayer(3f){
+								@Override
+								protected void onComplete() {
+									Game.switchScene( RankingsScene.class );
+								}
+							});
+						} else {
+							Game.switchScene( RankingsScene.class );
+						}
+					}
+				});
 			}
 		};
 		btnExit.setSize( WIDTH, BTN_HEIGHT );
 		add( btnExit );
 		
-		RedButton btnStay = new RedButton( Messages.get(this, "stay") ) {
+		btnStay = new RedButton( Messages.get(this, "stay") ) {
 			@Override
 			protected void onClick() {
 				onBackPressed();
+				btnExit.enable(false);
+				btnStay.enable(false);
 			}
 		};
 		btnStay.setSize( WIDTH, BTN_HEIGHT );
 		add( btnStay );
 		
+		RectF insets = getCommonInsets();
+		float w = Camera.main.width - insets.left - insets.right;
+		float h = Camera.main.height - insets.top - insets.bottom;
+
 		float height;
 		if (noText) {
 			height = amulet.height + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
 			
-			amulet.x = (Camera.main.width - amulet.width) / 2;
-			amulet.y = (Camera.main.height - height) / 2;
+			amulet.x = insets.left + (w - amulet.width) / 2;
+			amulet.y = insets.top + (h - height) / 2;
 			align(amulet);
 
-			btnExit.setPos( (Camera.main.width - btnExit.width()) / 2, amulet.y + amulet.height + LARGE_GAP );
+			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, amulet.y + amulet.height + LARGE_GAP );
 			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
 			
 		} else {
 			height = amulet.height + LARGE_GAP + text.height() + LARGE_GAP + btnExit.height() + SMALL_GAP + btnStay.height();
 			
-			amulet.x = (Camera.main.width - amulet.width) / 2;
-			amulet.y = (Camera.main.height - height) / 2;
+			amulet.x = insets.left + (w - amulet.width) / 2;
+			amulet.y = insets.top + (h - height) / 2;
 			align(amulet);
 
-			text.setPos((Camera.main.width - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
+			text.setPos(insets.left + (w - text.width()) / 2, amulet.y + amulet.height + LARGE_GAP);
 			align(text);
 			
-			btnExit.setPos( (Camera.main.width - btnExit.width()) / 2, text.top() + text.height() + LARGE_GAP );
+			btnExit.setPos( insets.left + (w - btnExit.width()) / 2, text.top() + text.height() + LARGE_GAP );
 			btnStay.setPos( btnExit.left(), btnExit.bottom() + SMALL_GAP );
 		}
 
@@ -118,8 +147,10 @@ public class AmuletScene extends PixelScene {
 	
 	@Override
 	protected void onBackPressed() {
-		InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
-		Game.switchScene( InterlevelScene.class );
+		if (btnExit.isActive()) {
+			InterlevelScene.mode = InterlevelScene.Mode.CONTINUE;
+			Game.switchScene( InterlevelScene.class );
+		}
 	}
 	
 	private float timer = 0;

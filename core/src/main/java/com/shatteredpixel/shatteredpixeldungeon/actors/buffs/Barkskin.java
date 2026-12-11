@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
@@ -81,11 +82,6 @@ public class Barkskin extends Buff {
 	}
 
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", level, dispTurns(visualcooldown()));
 	}
@@ -105,5 +101,36 @@ public class Barkskin extends Buff {
 		super.restoreFromBundle( bundle );
 		interval = bundle.getInt( INTERVAL );
 		level = bundle.getInt( LEVEL );
+	}
+
+	public void delay( float value ){
+		spend(value);
+	}
+
+	@Override
+	public String iconTextDisplay() {
+		return Integer.toString(level);
+	}
+
+	//These two methods allow for multiple instances of barkskin to stack in terms of duration
+	// but only the stronger bonus is applied
+
+	public static int currentLevel(Char ch ){
+		int level = 0;
+		for (Barkskin b : ch.buffs(Barkskin.class)){
+			level = Math.max(level, b.level);
+		}
+		return level;
+	}
+
+	//reset if a matching buff exists, otherwise append
+	public static void conditionallyAppend(Char ch, int level, int interval){
+		for (Barkskin b : ch.buffs(Barkskin.class)){
+			if (b.interval == interval){
+				b.set(level, interval);
+				return;
+			}
+		}
+		Buff.append(ch, Barkskin.class).set(level, interval);
 	}
 }

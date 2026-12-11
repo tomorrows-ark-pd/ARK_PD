@@ -58,6 +58,9 @@ public class ItemSpriteSheet {
     public static final int SCROLL_HOLDER = PLACEHOLDERS + 11;
     public static final int SEED_HOLDER = PLACEHOLDERS + 10;
     public static final int STONE_HOLDER = PLACEHOLDERS + 12;
+    //placeholder art until the trinket sprites are drawn
+    public static final int TRINKET_HOLDER = ARTIFACT_HOLDER;
+    public static final int TRINKET_CATA = xy(1, 4) + 2; //ORIGINIUM
     public static final int CATA_HOLDER = PLACEHOLDERS + 13;
     public static final int ELIXIR_HOLDER = PLACEHOLDERS + 14;
     public static final int SPELL_HOLDER = PLACEHOLDERS + 15;
@@ -90,6 +93,7 @@ public class ItemSpriteSheet {
     public static final int PETAL = UNCOLLECTIBLE + 2;
     public static final int SANDBAG = UNCOLLECTIBLE + 3;
     public static final int SPIRIT_ARROW = UNCOLLECTIBLE + 4;
+    public static final int ENERGY = UNCOLLECTIBLE + 5;
 
     public static final int GUIDE_PAGE = UNCOLLECTIBLE + 6;
     public static final int ALCH_PAGE = UNCOLLECTIBLE + 7;
@@ -107,6 +111,7 @@ public class ItemSpriteSheet {
         assignItemRect(PETAL, 16, 16);
         assignItemRect(SANDBAG, 16, 16);
         assignItemRect(SPIRIT_ARROW, 11, 11);
+        assignItemRect(ENERGY, 8, 8);
 
         assignItemRect(GUIDE_PAGE, 10, 11);
         assignItemRect(ALCH_PAGE, 10, 11);
@@ -161,7 +166,7 @@ public class ItemSpriteSheet {
     public static final int IRON_KEY = SINGLE_USE + 9;
     public static final int GOLDEN_KEY = SINGLE_USE + 10;
     public static final int CRYSTAL_KEY = SINGLE_USE + 11;
-    public static final int SKELETON_KEY = SINGLE_USE + 12;
+    public static final int WORN_KEY = SINGLE_USE + 12;
     public static final int MASTERY = SINGLE_USE + 13;
     public static final int KIT = SINGLE_USE + 14;
     public static final int AMULET = SINGLE_USE + 15;
@@ -180,7 +185,7 @@ public class ItemSpriteSheet {
         assignItemRect(IRON_KEY, 16, 16);
         assignItemRect(GOLDEN_KEY, 16, 16);
         assignItemRect(CRYSTAL_KEY, 16, 16);
-        assignItemRect(SKELETON_KEY, 16, 16);
+        assignItemRect(WORN_KEY, 16, 16);
         assignItemRect(MASTERY, 16, 16);
         assignItemRect(KIT, 16, 15);
         assignItemRect(AMULET, 16, 16);

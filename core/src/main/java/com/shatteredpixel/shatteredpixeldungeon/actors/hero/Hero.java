@@ -21,6 +21,8 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.hero;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.TimeStasis;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.HeroDisguise;
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
@@ -31,6 +33,7 @@ import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Blob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Alchemy;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.ActiveOriginium;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.AdrenalineSurge;
@@ -82,7 +85,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Monk;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
-import com.shatteredpixel.shatteredpixeldungeon.effects.CheckedCell;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
 import com.shatteredpixel.shatteredpixeldungeon.effects.particles.BlastParticle;
@@ -150,6 +152,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK3.TrueSilverSlash;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK3.YourWish;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.Skill;
 import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SkillBook;
+import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.PlateArmor;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.AntiMagic;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.glyphs.Brimstone;
@@ -170,7 +173,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
-import com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfExperience;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -232,11 +235,15 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.AttackIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.StatusPane;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndHero;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndTradeItem;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.CursedWarChronicles;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.GoldenChalice;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.KingsArmor;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.SiracusanWrath;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
@@ -355,6 +362,7 @@ public class Hero extends Char {
         else HT = 20 + 5 * (lvl - 1) + HTBoost;
         float multiplier = RingOfMight.HTMultiplier(this);
         HT = Math.round(multiplier * HT);
+        HT = Math.max(1, Math.round(KingsArmor.HTMultiplier() * HT));
 
         if (buff(ElixirOfMight.HTBoost.class) != null) {
             HT += buff(ElixirOfMight.HTBoost.class).boost();
@@ -532,6 +540,9 @@ public class Hero extends Char {
 
     @Override
     public String name() {
+        if (buff(HeroDisguise.class) != null && buff(HeroDisguise.class).disguiseName() != null) {
+            return buff(HeroDisguise.class).disguiseName();
+        }
         return className();
     }
 
@@ -688,7 +699,9 @@ public class Hero extends Char {
         int dr = 0;
 
         if (belongings.armor() != null) {
-            int armDr = Random.NormalIntRange(belongings.armor().DRMin(), belongings.armor().DRMax());
+            Armor armor = belongings.armor();
+            float multi = armor.chaosMultiplier();
+            int armDr = Random.NormalIntRange(armor.DRMin(armor.buffedLvl(), multi), armor.DRMax(armor.buffedLvl(), multi));
             if (STR() < belongings.armor().STRReq()) {
                 armDr -= 2 * (belongings.armor().STRReq() - STR());
             }
@@ -738,6 +751,8 @@ public class Hero extends Char {
             int drplus = pointsInTalent(Talent.PARING);
             dr += Random.NormalIntRange(0, drplus);
         }
+
+        dr = Math.round(dr * SiracusanWrath.armorMultiplier(this));
 
         return dr;
     }
@@ -883,6 +898,8 @@ public class Hero extends Char {
             delay /= 1.2f;
         }
 
+        delay /= GoldenChalice.attackSpeedFactor();
+
         return delay;
     }
 
@@ -901,66 +918,9 @@ public class Hero extends Char {
             return;
         }
 
-        CloserangeShot crshot = buff(CloserangeShot.class);
-        if (crshot != null) {
-            crshot.isActived();
-        }
-
-        WildMark mark = buff(WildMark.class);
-        if (mark != null) {
-            mark.Charged(time);
-        } else if (subClass == HeroSubClass.WILD) Buff.affect(this, WildMark.class);
-
         if (Dungeon.depth > 35 && Dungeon.extrastage_Sea && Dungeon.level.seaTerrors.get(pos) != null) {
             Dungeon.level.seaTerrors.get(pos).spendTime(this, time);
         }
-
-        if (belongings.weapon() instanceof PatriotSpear) {
-            if (belongings.armor() instanceof PlateArmor) {
-                if (belongings.getItem(RingOfMight.class) != null && belongings.getItem(RingOfTenacity.class) != null) {
-                    if (belongings.getItem(RingOfTenacity.class).isEquipped(this) && belongings.getItem(RingOfMight.class).isEquipped(this)) {
-                        for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-                            if (Dungeon.level.adjacent(mob.pos, pos) && mob.alignment != Char.Alignment.ALLY && !mob.properties().contains(Property.NPC)
-                                    && !(mob instanceof Shopkeeper) && !(mob instanceof ImpShopkeeper)) {
-                                mob.sprite.emitter().burst(ShadowParticle.CURSE, 15);
-                                Buff.affect(mob, Hex.class, 3f);
-                                int dmg = mob.HP / 8;
-                                dmg = Math.min(dmg, 30);
-                                dmg = Math.max(3, dmg);
-                                mob.damage(dmg, this);
-                            }
-                        }
-                        this.sprite.emitter().burst(ShadowParticle.UP, 2);
-                    }
-                }
-            }
-        }
-
-        if (belongings.weapon() instanceof Gluttony) {
-            if (Random.Int(6) == 0) ((Gluttony) belongings.weapon()).SPCharge(1);
-        }
-
-        if (belongings.weapon() instanceof Echeveria && STR() >= ((Echeveria) belongings.weapon()).STRReq())
-            ((Echeveria) belongings.weapon()).SPCharge(time);
-        if (belongings.weapon() instanceof Suffering && STR() >= ((Suffering) belongings.weapon()).STRReq())
-            ((Suffering) belongings.weapon()).SPCharge(2f * time);
-
-        if (subClass == HeroSubClass.HEAT) {
-            Heat heat = buff(Heat.class);
-            if (heat == null) {
-                Buff.affect(this, Heat.class);
-            } else heat.Timeproc(time);
-        }
-        PathFinder.buildDistanceMap(Dungeon.hero.pos, BArray.not(Dungeon.level.solid, null), 2);
-        for (int cell = 0; cell < PathFinder.distance.length; cell++) {
-            if (PathFinder.distance[cell] < Integer.MAX_VALUE) {
-                Char ch = Actor.findChar(cell);
-                if (ch != null && !(ch instanceof Hero) && ch.alignment == Char.Alignment.ENEMY) {
-                    Buff.detach(Dungeon.hero, com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Camouflage.class);
-                }
-            }
-        }
-
 
         super.spend(time);
     }
@@ -973,10 +933,6 @@ public class Hero extends Char {
 
     public float getPreviousTime() {
         return previousActionTime;
-    }
-
-    public float getNextTime() {
-        return this.time;
     }
 
     @Override
@@ -1190,9 +1146,9 @@ public class Hero extends Char {
 
             Alchemy alch = (Alchemy) Dungeon.level.blobs.get(Alchemy.class);
             if (alch != null) {
-                alch.alchPos = dst;
-                AlchemyScene.setProvider(alch);
+                Dungeon.energy += alch.drainLegacyEnergy(dst);
             }
+            AlchemyScene.clearToolkit();
             TomorrowRogueNight.switchScene(AlchemyScene.class);
             return false;
 
@@ -1326,7 +1282,7 @@ public class Hero extends Char {
                 hasKey = true;
 
             } else if (door == Terrain.LOCKED_EXIT
-                    && Notes.keyCount(new SkeletonKey(Dungeon.depth)) > 0) {
+                    && Notes.keyCount(new WornKey(Dungeon.depth)) > 0) {
 
                 hasKey = true;
 
@@ -1643,7 +1599,7 @@ public class Hero extends Char {
             if (hasTalent(Talent.HEAT_OF_ABSORPTION) && heat.state() == Heat.State.OVERHEAT) {
                 int heal = Math.min(10, (int) ((damage + bonusDamage) * (0.01f + (pointsInTalent(Talent.HEAT_OF_ABSORPTION) * 0.01f))));
                 if (heal > 0) {
-                    HP = Math.min(HP + heal, HT);
+                    heal(heal);
                     sprite.showStatus(CharSprite.POSITIVE, "+%dHP", heal);
                 }
             }
@@ -1796,7 +1752,7 @@ public class Hero extends Char {
             }
 
             if (hasTalent(Talent.STABILIZE)) {
-                if (HP / HT <= 0.15f + pointsInTalent(Talent.STABILIZE) * 0.05f) {
+                if ((float) HP / HT <= 0.15f + pointsInTalent(Talent.STABILIZE) * 0.05f) {
                     bounsdamage = 1f;
                 }
             }
@@ -1824,17 +1780,17 @@ public class Hero extends Char {
 
     @Override
     public void damage(int dmg, Object src) {
-        if (buff(TimekeepersHourglass.timeStasis.class) != null)
+        if (buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null)
             return;
-
-        //immune to damage while invulnerable (from blessed ankh)
-        if (buff(Invulnerability.class) != null) {
-            return;
-        }
 
         if (!(src instanceof Hunger || src instanceof Viscosity.DeferedDamage) && damageInterrupt) {
             interrupt();
             resting = false;
+        }
+
+        //mod: skip the hero-side procs below (thorns, twilight, shield weapon) when no damage can land
+        if (isInvulnerable(src.getClass())) {
+            return;
         }
 
         if (this.buff(Drowsy.class) != null) {
@@ -1848,6 +1804,7 @@ public class Hero extends Char {
         }
 
         dmg = (int) Math.ceil(dmg * RingOfTenacity.damageMultiplier(this));
+        dmg = (int) Math.ceil(dmg * KingsArmor.damageMultiplier());
 
         //TODO improve this when I have proper damage source logic
         if (belongings.armor() != null && belongings.armor().hasGlyph(AntiMagic.class, this)
@@ -1991,6 +1948,26 @@ public class Hero extends Char {
         }
 
         visibleEnemies = visible;
+
+        //we also scan for blob landmarks here
+        for (Blob b : Dungeon.level.blobs.values().toArray(new Blob[0])) {
+            if (b.volume > 0 && b.landmark() != null && !Notes.contains(b.landmark())) {
+                int cell;
+                boolean found = false;
+                //if a single cell within the blob is visible, we add the landmark
+                for (int i = b.area.top; i < b.area.bottom; i++) {
+                    for (int j = b.area.left; j < b.area.right; j++) {
+                        cell = j + i * Dungeon.level.width();
+                        if (fieldOfView[cell] && b.cur[cell] > 0) {
+                            Notes.add(b.landmark());
+                            found = true;
+                            break;
+                        }
+                    }
+                    if (found) break;
+                }
+            }
+        }
     }
 
     public int visibleEnemies() {
@@ -2196,6 +2173,7 @@ public class Hero extends Char {
 
     public void earnExp(int exp, Class source) {
 
+        exp = Math.round(exp * CursedWarChronicles.expMultiplier());
         this.exp += exp;
         float percent = exp / (float) maxExp();
 
@@ -2283,14 +2261,14 @@ public class Hero extends Char {
     }
 
     @Override
-    public void add(Buff buff) {
+    public boolean add(Buff buff) {
 
-        if (buff(TimekeepersHourglass.timeStasis.class) != null)
-            return;
+        if (buff(TimekeepersHourglass.timeStasis.class) != null || buff(TimeStasis.class) != null)
+            return false;
 
-        super.add(buff);
+        boolean added = super.add(buff);
 
-        if (sprite != null) {
+        if (sprite != null && added) {
             String msg = buff.heroMessage();
             if (msg != null) {
                 GLog.w(msg);
@@ -2303,13 +2281,17 @@ public class Hero extends Char {
         }
 
         BuffIndicator.refreshHero();
+
+        return added;
     }
 
     @Override
-    public void remove(Buff buff) {
-        super.remove(buff);
-
-        BuffIndicator.refreshHero();
+    public boolean remove(Buff buff) {
+        if (super.remove(buff)) {
+            BuffIndicator.refreshHero();
+            return true;
+        }
+        return false;
     }
 
     @Override
@@ -2511,7 +2493,7 @@ public class Hero extends Char {
     }
 
     @Override
-    public void move(int step) {
+    public void move(int step, boolean travelling) {
         boolean wasHighGrass = Dungeon.level.map[step] == Terrain.HIGH_GRASS;
 
         // TODO: 0.5.0 임시코드, 삭제 필요
@@ -2532,9 +2514,9 @@ public class Hero extends Char {
             }
         }
 
-        super.move(step);
+        super.move(step, travelling);
 
-        if (!flying) {
+        if (!flying && travelling) {
             if (Dungeon.level.water[pos]) {
                 Sample.INSTANCE.play(Assets.Sounds.WATER, 1, Random.Float(0.8f, 1.25f));
             } else if (Dungeon.level.map[pos] == Terrain.EMPTY_SP) {
@@ -2569,7 +2551,7 @@ public class Hero extends Char {
 
         if (Dungeon.hero.hasTalent(Talent.SPARKOFLIFE)) {
             if (1 + Dungeon.hero.pointsInTalent(Talent.SPARKOFLIFE) > Random.Int(33)) {
-                HP = Math.min(HP + HT / 20, HT);
+                heal(HT / 20);
             }
         }
 
@@ -2615,7 +2597,7 @@ public class Hero extends Char {
                     hasKey = Notes.remove(new IronKey(Dungeon.depth));
                     if (hasKey) Level.set(doorCell, Terrain.DOOR);
                 } else {
-                    hasKey = Notes.remove(new SkeletonKey(Dungeon.depth));
+                    hasKey = Notes.remove(new WornKey(Dungeon.depth));
                     if (hasKey) Level.set(doorCell, Terrain.UNLOCKED_EXIT);
                 }
 
@@ -2716,7 +2698,7 @@ public class Hero extends Char {
                 if (fieldOfView[p] && p != pos) {
 
                     if (intentional) {
-                        GameScene.effectOverFog(new CheckedCell(p, pos));
+                        GameScene.checkedCell(p, pos);
                     }
 
                     if (Dungeon.level.secret[p]) {
@@ -2743,10 +2725,12 @@ public class Hero extends Char {
                             //unintentional trap detection scales from 40% at floor 0 to 30% at floor 25
                         } else if (Dungeon.level.map[p] == Terrain.SECRET_TRAP) {
                             chance = 0.4f - (Dungeon.depth / 250f);
+                            chance *= CursedWarChronicles.searchChanceMultiplier();
 
                             //unintentional door detection scales from 20% at floor 0 to 0% at floor 20
                         } else {
                             chance = 0.2f - (Dungeon.depth / 100f);
+                            chance *= CursedWarChronicles.searchChanceMultiplier();
                         }
 
                         if (Random.Float() < chance) {

@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.stones;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Invisibility;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Catalog;
@@ -36,7 +37,8 @@ public abstract class Runestone extends Item {
 	
 	@Override
 	protected void onThrow(int cell) {
-		if (Dungeon.level.pit[cell] || !defaultAction.equals(AC_THROW)){
+		if (Dungeon.level.pit[cell] || !defaultAction.equals(AC_THROW)
+				|| Dungeon.hero.buff(MagicImmune.class) != null){
 			super.onThrow( cell );
 		} else {
 			Catalog.countUse(getClass());
@@ -60,6 +62,11 @@ public abstract class Runestone extends Item {
 	@Override
 	public int value() {
 		return 10 * quantity;
+	}
+
+	@Override
+	public int energyVal() {
+		return 3 * quantity;
 	}
 	
 	public static class PlaceHolder extends Runestone {

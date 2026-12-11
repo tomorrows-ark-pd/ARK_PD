@@ -155,12 +155,12 @@ abstract public class ClassArmor extends Armor {
 	}
 
 	@Override
-	public int DRMax(int lvl){
+	public int DRMax(int lvl, float multiplier){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
 			return 1 + armorTier + lvl + augment.defenseFactor(lvl);
 		}
 
-		int max = armorTier * (2 + lvl) + augment.defenseFactor(lvl);
+		int max = (int)((armorTier * (2 + lvl) + augment.defenseFactor(lvl)) * multiplier);
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
 		} else {

@@ -26,11 +26,11 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.items.Amulet;
 import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.AnnihilationGear;
-import com.shatteredpixel.shatteredpixeldungeon.items.ArmorKit;
 import com.shatteredpixel.shatteredpixeldungeon.items.ArmorUpKit;
 import com.shatteredpixel.shatteredpixeldungeon.items.Bonk;
 import com.shatteredpixel.shatteredpixeldungeon.items.BrokenSeal;
 import com.shatteredpixel.shatteredpixeldungeon.items.Dewdrop;
+import com.shatteredpixel.shatteredpixeldungeon.items.EnergyCrystal;
 import com.shatteredpixel.shatteredpixeldungeon.items.DewVial;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Gold;
@@ -114,7 +114,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.food.ingredients.SugarFlow
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.CrystalKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.IronKey;
-import com.shatteredpixel.shatteredpixeldungeon.items.keys.SkeletonKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.keys.WornKey;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.Bottle;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CeremonialCandle;
 import com.shatteredpixel.shatteredpixeldungeon.items.quest.CorpseDust;
@@ -249,6 +249,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Skill.SK3.BookYourWish;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.AlchemicalCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.exotic.ExoticPotion;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.exotic.ExoticScroll;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.DeviceCompat;
@@ -271,6 +272,7 @@ public enum Catalog {
 	WANDS,
 	RINGS,
 	ARTIFACTS,
+	TRINKETS,
 	MISC_EQUIPMENT,
 	SKILLBOOK,
 
@@ -393,10 +395,12 @@ public enum Catalog {
 		//unobtainable: 0-weight in Generator.ARTIFACT with no other acquisition path
 		ARTIFACTS.removeItems(CapeOfThorns.class, AlchemistsToolkit.class, LloydsBeacon.class);
 
+		TRINKETS.addItems(Generator.Category.TRINKET.classes);
+
 		MISC_EQUIPMENT.addItems(BrokenSeal.class, SpiritBow.class, VelvetPouch.class,
 				PotionBandolier.class, ScrollHolder.class, MagicalHolster.class,
 				FoodBag.class, Amulet.class,
-				ArmorKit.class, ArmorUpKit.class, StaffKit.class);
+				ArmorUpKit.class, StaffKit.class);
 
 		SKILLBOOK.addItems(Generator.Category.SKL_T1.classes);
 		SKILLBOOK.addItems(Generator.Category.SKL_T2.classes);
@@ -450,13 +454,13 @@ public enum Catalog {
 				SaltBlast.class, BlastSpell.class,
 				Avantgardeform.class, WeaponTransform.class);
 
-		MISC_CONSUMABLES.addItems(Gold.class, Dewdrop.class,
-				IronKey.class, GoldenKey.class, CrystalKey.class, SkeletonKey.class,
+		MISC_CONSUMABLES.addItems(Gold.class, EnergyCrystal.class, Dewdrop.class,
+				IronKey.class, GoldenKey.class, CrystalKey.class, WornKey.class,
 				Stylus.class, Torch.class, Honeypot.class, Ankh.class,
 				DewVial.class, Mushroomslices.class, W0502.class, MerchantsBeacon.class,
 				OriginiumShard.class, Pombbay.class, PortableCover.class, Bonk.class,
 				Snowsants_Coin.class, AnnihilationGear.class, RandomBox.class,
-				TomeOfMastery.class, LostBackpack.class, RingKit.class);
+				TomeOfMastery.class, LostBackpack.class, RingKit.class, TrinketCatalyst.class);
 
 		//items with no function of their own, only used as fuel for a recipe or a special combination
 		INGREDIENTS.addItems(MetalShard.class, Nullshield.class, Gamza.class, Nmould.class,
@@ -498,6 +502,7 @@ public enum Catalog {
 		equipmentCatalogs.add(WANDS);
 		equipmentCatalogs.add(RINGS);
 		equipmentCatalogs.add(ARTIFACTS);
+		equipmentCatalogs.add(TRINKETS);
 		equipmentCatalogs.add(MISC_EQUIPMENT);
 		equipmentCatalogs.add(SKILLBOOK);
 	}
@@ -640,19 +645,12 @@ public enum Catalog {
 		//old logic for pre-2.5 catalog-specific badges
 		Badges.loadGlobal();
 
-		//if ALL_ITEMS_IDENTIFIED was unlocked, every item in every category is seen
-		if (Badges.isUnlocked(Badges.Badge.ALL_ITEMS_IDENTIFIED)){
-			for (Catalog cat : values()){
+		//ALL_ITEMS_IDENTIFIED only ever covered the badge-tracked catalogs
+		boolean allIdentified = Badges.isUnlocked(Badges.Badge.ALL_ITEMS_IDENTIFIED);
+		for (Catalog cat : catalogBadges.keySet()){
+			if (allIdentified || Badges.isUnlocked(catalogBadges.get(cat))){
 				for (Class<?> item : cat.items()){
 					cat.seen.put(item, true);
-				}
-			}
-		} else {
-			for (Catalog cat : values()){
-				if (Badges.isUnlocked(catalogBadges.get(cat))){
-					for (Class<?> item : cat.items()){
-						cat.seen.put(item, true);
-					}
 				}
 			}
 		}

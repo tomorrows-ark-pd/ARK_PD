@@ -28,7 +28,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Callback;
@@ -223,6 +223,16 @@ public class Suffering extends MeleeWeapon {
         Invisibility.dispel();
 
         curUser.spendAndNext(1f);
+    }
+
+    @Override
+    protected boolean hasPassive() {
+        return true;
+    }
+
+    @Override
+    protected void passiveTurn(Hero hero) {
+        if (hero.STR() >= STRReq()) SPCharge(2f);
     }
 
     @Override

@@ -86,8 +86,8 @@ public class Amulet extends Item {
     }
 
     @Override
-    public boolean doPickUp(Hero hero) {
-        if (super.doPickUp(hero)) {
+    public boolean doPickUp(Hero hero, int pos) {
+        if (super.doPickUp(hero, pos)) {
 
             if (!Statistics.amuletObtained) {
                 Statistics.amuletObtained = true;
@@ -111,26 +111,26 @@ public class Amulet extends Item {
     }
 
     private void showAmuletScene(boolean showText) {
-        try {
-            Dungeon.saveAll();
-            AmuletScene.noText = !showText;
-            Game.switchScene(AmuletScene.class, new Game.SceneChangeCallback() {
-                @Override
-                public void beforeCreate() {
+        AmuletScene.noText = !showText;
+        Game.switchScene(AmuletScene.class, new Game.SceneChangeCallback() {
+            @Override
+            public void beforeCreate() {
 
-                }
+            }
 
-                @Override
-                public void afterCreate() {
-                    Badges.validateVictory();
-                    Badges.validateChampion(Challenges.activeChallenges());
-                    Badges.validateChampion_char(Challenges.activeChallenges());
+            @Override
+            public void afterCreate() {
+                Badges.validateVictory();
+                Badges.validateChampion(Challenges.activeChallenges());
+                Badges.validateChampion_char(Challenges.activeChallenges());
+                try {
+                    Dungeon.saveAll();
                     Badges.saveGlobal();
+                } catch (IOException e) {
+                    TomorrowRogueNight.reportException(e);
                 }
-            });
-        } catch (IOException e) {
-            TomorrowRogueNight.reportException(e);
-        }
+            }
+        });
     }
 
     @Override

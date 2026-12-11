@@ -11,7 +11,7 @@ public class SpriteConvert2 extends Item {
     }
 
     @Override
-    public boolean doPickUp(Hero hero) {
+    public boolean doPickUp(Hero hero, int pos) {
         // 변수 처리
         return true;
     }

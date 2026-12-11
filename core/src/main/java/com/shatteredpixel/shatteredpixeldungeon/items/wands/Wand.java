@@ -53,6 +53,9 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.DamagedCylinder;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.LeithanienSceptre;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Callback;
@@ -115,7 +118,11 @@ public abstract class Wand extends Item {
 
 	@Override
 	public int targetingPos(Hero user, int dst) {
-		return new Ballistica( user.pos, dst, collisionProperties ).collisionPos;
+		if (cursed && cursedKnown){
+			return new Ballistica(user.pos, dst, Ballistica.MAGIC_BOLT).collisionPos;
+		} else {
+			return new Ballistica(user.pos, dst, collisionProperties).collisionPos;
+		}
 	}
 
 	protected abstract void onZap(Ballistica attack );
@@ -216,9 +223,10 @@ public abstract class Wand extends Item {
 		}
 	}
 	
-	public void level( int value) {
+	public Item level( int value) {
 		super.level( value );
 		updateLevel();
+		return this;
 	}
 	
 	@Override
@@ -397,11 +405,12 @@ public abstract class Wand extends Item {
 				n++;
 			}
 		}
+		n = HalfRefinedDiamond.levelRoll(n, true);
 		level(n);
 		curCharges += n;
 		
 		//30% chance to be cursed
-		if (Random.Float() < 0.3f) {
+		if (Random.Float() < 0.3f * HalfRefinedDiamond.curseChanceMultiplier()) {
 			cursed = true;
 		}
 
@@ -450,11 +459,13 @@ public abstract class Wand extends Item {
 		super.restoreFromBundle( bundle );
 		usesLeftToID = bundle.getInt( USES_LEFT_TO_ID );
 		availableUsesToID = bundle.getInt( AVAILABLE_USES );
-		
+		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
+
+		updateLevel();
+
 		curCharges = bundle.getInt( CUR_CHARGES );
 		curChargeKnown = bundle.getBoolean( CUR_CHARGE_KNOWN );
 		partialCharge = bundle.getFloat( PARTIALCHARGE );
-		curseInfusionBonus = bundle.getBoolean(CURSE_INFUSION_BONUS);
 	}
 	
 	@Override
@@ -465,7 +476,8 @@ public abstract class Wand extends Item {
 	}
 
 	protected int collisionProperties( int target ){
-		return collisionProperties;
+		if (cursed)     return Ballistica.MAGIC_BOLT;
+		else            return collisionProperties;
 	}
 	
 	protected static CellSelector.Listener zapper = new  CellSelector.Listener() {
@@ -489,6 +501,17 @@ public abstract class Wand extends Item {
 				
 				if (target == curUser.pos || cell == curUser.pos) {
 					if (target == curUser.pos && curUser.hasTalent(Talent.SHIELD_BATTERY)){
+
+						if (curUser.buff(MagicImmune.class) != null || curUser.buff(Silence.class) != null){
+							GLog.w( Messages.get(Wand.class, "no_magic") );
+							return;
+						}
+
+						if (curWand.curCharges == 0){
+							GLog.w( Messages.get(Wand.class, "fizzles") );
+							return;
+						}
+
 						float shield = curUser.HT * (0.025f*curWand.curCharges);
 						if (curUser.pointsInTalent(Talent.SHIELD_BATTERY) == 2) shield *= 2f;
 						Buff.affect(curUser, Barrier.class).setShield(Math.round(shield));
@@ -497,7 +520,7 @@ public abstract class Wand extends Item {
 						Sample.INSTANCE.play(Assets.Sounds.CHARGEUP);
 						ScrollOfRecharging.charge(curUser);
 						updateQuickslot();
-						curUser.spend(Actor.TICK);
+						curUser.spendAndNext(Actor.TICK);
 						return;
 					}
 					GLog.i( Messages.get(Wand.class, "self_target") );
@@ -530,11 +553,27 @@ public abstract class Wand extends Item {
 										curWand.wandUsed();
 									}
 								});
+					} else if (DamagedCylinder.misfire(curUser)) {
+						curWand.wandUsed();
 					} else {
 						curWand.fx(shot, new Callback() {
 							public void call() {
 								curWand.onZap(shot);
-								curWand.wandUsed();
+								int extraZap = LeithanienSceptre.rollExtraZap();
+								if (extraZap != LeithanienSceptre.NONE) {
+									CursedWand.cursedZap(curWand, curUser,
+											new Ballistica(curUser.pos, target, Ballistica.MAGIC_BOLT),
+											extraZap >= LeithanienSceptre.NEUTRAL,
+											extraZap == LeithanienSceptre.POSITIVE,
+											new Callback() {
+												@Override
+												public void call() {
+													curWand.wandUsed();
+												}
+											});
+								} else {
+									curWand.wandUsed();
+								}
 							}
 						});
 					}
@@ -570,7 +609,7 @@ public abstract class Wand extends Item {
 		
 		@Override
 		public boolean act() {
-			if (curCharges < maxCharges)
+			if (curCharges < maxCharges && target.buff(MagicImmune.class) == null)
 				recharge();
 			
 			while (partialCharge >= 1 && curCharges < maxCharges) {

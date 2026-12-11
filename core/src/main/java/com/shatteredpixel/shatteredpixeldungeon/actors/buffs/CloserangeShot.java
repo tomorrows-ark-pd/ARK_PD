@@ -8,7 +8,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.DivineAvatar;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.utils.Bundle;
@@ -33,16 +33,18 @@ public class CloserangeShot extends Buff {
     }
 
     @Override
-    public String toString() {
-        return Messages.get(this, "name");
-    }
-
-    @Override
     public String desc()
     {
         if (actived)
         return Messages.get(this, "active");
         else { return Messages.get(this, "passive"); }
+    }
+
+    @Override
+    public boolean act() {
+        isActived();
+        spend(TICK);
+        return true;
     }
 
     public void isActived() {
@@ -75,6 +77,8 @@ public class CloserangeShot extends Buff {
     @Override
     public void restoreFromBundle( Bundle bundle ) {
         super.restoreFromBundle( bundle );
+        //pre-v774 saves stored this buff dormant
+        if (cooldown() == Float.MAX_VALUE) timeToNow();
         actived = bundle.getBoolean( ACTIVE );
     }
 }

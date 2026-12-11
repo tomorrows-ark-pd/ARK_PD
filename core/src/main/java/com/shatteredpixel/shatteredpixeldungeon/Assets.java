@@ -62,7 +62,6 @@ public class Assets {
 		public static final String WEAK_FLOOR       = "environment/custom_tiles/weak_floor.png";
 		public static final String SEWER_BOSS       = "environment/custom_tiles/sewer_boss.png";
 		public static final String PRISON_QUEST     = "environment/custom_tiles/prison_quests.png";
-		public static final String PRISON_EXIT_OLD  = "environment/custom_tiles/prison_exit_old.png";
 		public static final String PRISON_EXIT_NEW  = "environment/custom_tiles/prison_exit_new.png";
 		public static final String CAVES_BOSS       = "environment/custom_tiles/caves_boss.png";
 		public static final String CITY_BOSS        = "environment/custom_tiles/city_boss.png";
@@ -343,7 +342,6 @@ public class Assets {
 		public static final String CHEN	= "sprites/chen.png";
 		public static final String RISKARM	= "sprites/riskarm.png";
 		public static final String AVATARS	= "sprites/avatars.png";
-		public static final String PET		= "sprites/pet.png";
 		public static final String DONUT		= "sprites/Wraith_donut.png";
 		public static final String AMULET	= "sprites/amulet.png";
 
@@ -380,23 +378,16 @@ public class Assets {
 
 		public static final String BOMBTAIL	= "sprites/bombtail.png";
 		public static final String RIVENGER	= "sprites/rivenger.png";
-		public static final String AVENGER	= "sprites/avenger.png";
-		public static final String THIEF	= "sprites/thief.png";
 		public static final String W	= "sprites/w.png";
 
 		public static final String BREAKER		= "sprites/breaker.png";
-		public static final String ELEMENTAL= "sprites/elemental.png";
-		public static final String MONK		= "sprites/monk.png";
 		public static final String THROWER	= "sprites/thrower.png";
 		public static final String GOLEM	= "sprites/junkman.png";
 		public static final String ENRAGED	= "sprites/enraged.png";
 		public static final String DRONE	= "sprites/drone.png";
 		public static final String GUERRILLA	= "sprites/guerrilla.png";
-		public static final String SUCCUBUS	= "sprites/succubus.png";
-		public static final String SCORPIO	= "sprites/scorpio.png";
 		public static final String FISTS	= "sprites/tongvengers.png";
 		public static final String YOG		= "sprites/yog.png";
-		public static final String LARVA	= "sprites/larva.png";
 		public static final String ACE	= "sprites/ace.png";
 
 		public static final String IMP		= "sprites/cannot.png";
@@ -409,8 +400,6 @@ public class Assets {
 		public static final String WARDS    = "sprites/wards.png";
 		public static final String GUARDIAN	= "sprites/guardian.png";
 		public static final String SCOUT	= "sprites/scout.png";
-		public static final String GHOUL	= "sprites/ghoul.png";
-		public static final String RIPPER	= "sprites/ripper.png";
 		public static final String SPAWNER	= "sprites/spawner.png";
 		public static final String A_MASTER1	= "sprites/arts_master1.png";
 		public static final String PYLON	= "sprites/pylon.png";

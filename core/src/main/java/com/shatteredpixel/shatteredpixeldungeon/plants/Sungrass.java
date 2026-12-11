@@ -91,7 +91,7 @@ public class Sungrass extends Plant {
 			partialHeal += (40 + target.HT)/150f;
 			
 			if (partialHeal > 1){
-				target.HP += (int)partialHeal;
+				target.heal((int)partialHeal);
 				level -= (int)partialHeal;
 				partialHeal -= (int)partialHeal;
 				target.sprite.emitter().burst(Speck.factory(Speck.HEALING), 1);
@@ -127,11 +127,6 @@ public class Sungrass extends Plant {
 		@Override
 		public float iconFadePercent() {
 			return Math.max(0, (target.HT - level) / (float)target.HT);
-		}
-		
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
 		}
 
 		@Override

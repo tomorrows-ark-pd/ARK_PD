@@ -30,7 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.BannerSprites;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Fireball;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Languages;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
-import com.shatteredpixel.shatteredpixeldungeon.services.news.News;
+import com.shatteredpixel.shatteredpixeldungeon.services.updates.AvailableUpdateData;
 import com.shatteredpixel.shatteredpixeldungeon.services.updates.Updates;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Archs;
@@ -156,9 +156,14 @@ public class TitleScene extends PixelScene {
         btnBadges.icon(Icons.get(Icons.BADGES));
         add(btnBadges);
 
-        StyledButton btnNews = new NewsButton(GREY_TR, Messages.get(this, "news"));
-        btnNews.icon(Icons.get(Icons.NEWS));
-        add(btnNews);
+        StyledButton btnCommunity = new StyledButton(GREY_TR, Messages.get(this, "community")) {
+            @Override
+            protected void onClick() {
+                TomorrowRogueNight.switchNoFade(CommunityScene.class);
+            }
+        };
+        btnCommunity.icon(Icons.get(Icons.NEWS));
+        add(btnCommunity);
 
         StyledButton btnChanges = new ChangesButton(GREY_TR, Messages.get(this, "changes"));
         btnChanges.icon(Icons.get(Icons.CHANGES));
@@ -189,7 +194,7 @@ public class TitleScene extends PixelScene {
             btnSupport.setRect(btnPlay.right() + 2, btnPlay.top(), btnPlay.width(), BTN_HEIGHT);
             btnRankings.setRect(btnPlay.left(), btnPlay.bottom() + GAP, (float) (Math.floor(buttonAreaWidth / 3f) - 1), BTN_HEIGHT);
             btnBadges.setRect(btnRankings.right() + 2, btnRankings.top(), btnRankings.width(), BTN_HEIGHT);
-            btnNews.setRect(btnBadges.right() + 2, btnBadges.top(), btnRankings.width(), BTN_HEIGHT);
+            btnCommunity.setRect(btnBadges.right() + 2, btnBadges.top(), btnRankings.width(), BTN_HEIGHT);
             btnSettings.setRect(btnRankings.left(), btnRankings.bottom() + GAP, btnRankings.width(), BTN_HEIGHT);
             btnChanges.setRect(btnSettings.right() + 2, btnSettings.top(), btnRankings.width(), BTN_HEIGHT);
             btnAbout.setRect(btnChanges.right() + 2, btnSettings.top(), btnRankings.width(), BTN_HEIGHT);
@@ -199,9 +204,9 @@ public class TitleScene extends PixelScene {
             btnSupport.setRect(btnPlay.left(), btnPlay.bottom() + GAP, btnPlay.width(), BTN_HEIGHT);
             btnRankings.setRect(btnPlay.left(), btnSupport.bottom() + GAP, (btnPlay.width() / 2) - 1, BTN_HEIGHT);
             btnBadges.setRect(btnRankings.right() + 2, btnRankings.top(), btnRankings.width(), BTN_HEIGHT);
-            btnNews.setRect(btnRankings.left(), btnRankings.bottom() + GAP, btnRankings.width(), BTN_HEIGHT);
-            btnChanges.setRect(btnNews.right() + 2, btnNews.top(), btnNews.width(), BTN_HEIGHT);
-            btnSettings.setRect(btnNews.left(), btnNews.bottom() + GAP, btnRankings.width(), BTN_HEIGHT);
+            btnCommunity.setRect(btnRankings.left(), btnRankings.bottom() + GAP, btnRankings.width(), BTN_HEIGHT);
+            btnChanges.setRect(btnCommunity.right() + 2, btnCommunity.top(), btnCommunity.width(), BTN_HEIGHT);
+            btnSettings.setRect(btnCommunity.left(), btnCommunity.bottom() + GAP, btnRankings.width(), BTN_HEIGHT);
             btnAbout.setRect(btnSettings.right() + 2, btnSettings.top(), btnSettings.width(), BTN_HEIGHT);
         }
 
@@ -221,20 +226,6 @@ public class TitleScene extends PixelScene {
         add(fb);
     }
 
-    private static class NewsButton extends StyledButton {
-
-        public NewsButton(Chrome.Type type, String label) {
-            super(type, label);
-            if (SPDSettings.news()) News.checkForNews();
-        }
-
-        @Override
-        protected void onClick() {
-            super.onClick();
-            TomorrowRogueNight.switchNoFade(NewsScene.class);
-        }
-    }
-
     private static class ChangesButton extends StyledButton {
 
         public ChangesButton(Chrome.Type type, String label) {
@@ -248,10 +239,9 @@ public class TitleScene extends PixelScene {
         public void update() {
             super.update();
 
-            if (!updateShown && (Updates.updateAvailable() || Updates.isInstallable())) {
+            if (!updateShown && Updates.updateAvailable()) {
                 updateShown = true;
-                if (Updates.isInstallable()) text(Messages.get(TitleScene.class, "install"));
-                else text(Messages.get(TitleScene.class, "update"));
+                text(Messages.get(TitleScene.class, "update"));
             }
 
             if (updateShown) {
@@ -261,24 +251,34 @@ public class TitleScene extends PixelScene {
 
         @Override
         protected void onClick() {
-            TomorrowRogueNight.scene().addToFront(new WndOptions(
-                    Messages.get(this, "versioned_title") + "ver0.5.4",
-                    Messages.get(this, "desc"),
-                    Messages.get(this, "update"),
-                    Messages.get(this, "changes")
-            ) {
-                @Override
-                protected void onSelect(int index) {
-                    if (index == 0) {
-                        String link = "https://arca.live/b/arknights/80626930";
-                        DeviceCompat.openURI(link);
-                    } else if (index == 1) {
-                        ChangesScene.changesSelected = 0;
-                        TomorrowRogueNight.switchNoFade(ChangesScene.class);
-                    }
-                }
-            });
+            if (Updates.updateAvailable()) {
+                AvailableUpdateData update = Updates.updateData();
 
+                TomorrowRogueNight.scene().addToFront(new WndOptions(
+                        Icons.get(Icons.CHANGES),
+                        update.versionName == null ? Messages.get(this, "title") : Messages.get(this, "versioned_title", update.versionName),
+                        update.desc == null ? Messages.get(this, "desc") : update.desc,
+                        Messages.get(this, "update"),
+                        Messages.get(this, "arca"),
+                        Messages.get(this, "changes")
+                ) {
+                    @Override
+                    protected void onSelect(int index) {
+                        if (index == 0) {
+                            Updates.launchUpdate(Updates.updateData());
+                        } else if (index == 1) {
+                            DeviceCompat.openURI("https://arca.live/b/arknights/80626930");
+                        } else if (index == 2) {
+                            ChangesScene.changesSelected = 0;
+                            TomorrowRogueNight.switchNoFade(ChangesScene.class);
+                        }
+                    }
+                });
+
+            } else {
+                ChangesScene.changesSelected = 0;
+                TomorrowRogueNight.switchNoFade(ChangesScene.class);
+            }
         }
     }
 

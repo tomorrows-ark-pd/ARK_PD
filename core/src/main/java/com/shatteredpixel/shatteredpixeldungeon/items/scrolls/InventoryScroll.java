@@ -48,22 +48,41 @@ public abstract class InventoryScroll extends Scroll {
 	}
 	
 	private void confirmCancelation() {
-		GameScene.show( new WndOptions( Messages.titleCase(name()), Messages.get(this, "warning"),
-				Messages.get(this, "yes"), Messages.get(this, "no") ) {
-			@Override
-			protected void onSelect( int index ) {
-				switch (index) {
-				case 0:
-					curUser.spendAndNext( TIME_TO_READ );
-					identifiedByUse = false;
-					break;
-				case 1:
-					GameScene.selectItem( itemSelector, mode, inventoryTitle );
-					break;
-				}
+		GameScene.show( new WndConfirmCancel() );
+	}
+
+	public class WndConfirmCancel extends WndOptions{
+
+		public WndConfirmCancel(){
+			super( Messages.titleCase(name()), Messages.get(InventoryScroll.this, "warning"),
+					Messages.get(InventoryScroll.this, "yes"), Messages.get(InventoryScroll.this, "no") );
+		}
+		@Override
+		protected void onSelect( int index ) {
+			switch (index) {
+			case 0:
+				curUser.spendAndNext( TIME_TO_READ );
+				identifiedByUse = false;
+				break;
+			case 1:
+				GameScene.selectItem( itemSelector, mode, inventoryTitle );
+				break;
 			}
-			public void onBackPressed() {}
-		} );
+		}
+		public void onBackPressed() {}
+
+		public WndBag.Listener getItemSelector(){
+			return itemSelector;
+		}
+
+		public WndBag.Mode getMode(){
+			return mode;
+		}
+
+		public String getTitle(){
+			return inventoryTitle;
+		}
+
 	}
 	
 	protected abstract void onItemSelected( Item item );

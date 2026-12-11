@@ -65,6 +65,7 @@ public class WeaponTransform extends InventorySpell {
                 item.cursed = false; //to allow it to be unequipped
                 ((EquipableItem)item).doUnequip(Dungeon.hero, false);
                 ((EquipableItem)result).doEquip(Dungeon.hero);
+                Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
             } else {
                 item.detach(Dungeon.hero.belongings.backpack);
                 if (!result.collect()){
@@ -93,9 +94,7 @@ public class WeaponTransform extends InventorySpell {
         }
 
         do {
-            int i = Random.chances(DropTable.mask(c, c.probs));
-            if (i == -1) i = Random.chances(c.probs); //backstop: degrade to vanilla rather than crash
-            n = (Weapon) Reflection.newInstance(c.classes[i]);
+            n = (Weapon) Reflection.newInstance(Generator.randomClassUsingDefaults(c));
         } while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 
         // 무기 변환시 6.25%확률로 5티어 무기라면 사쿠라 후부키가 됩니다.

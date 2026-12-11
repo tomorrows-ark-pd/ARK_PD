@@ -27,7 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.MissileSprite;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.DungeonTilemap;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -41,6 +41,11 @@ import java.util.ArrayList;
 public class Jackinthebox extends Skill {
     private static Char throwingChar;
 
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(Bomb);
     }
@@ -49,6 +54,7 @@ public class Jackinthebox extends Skill {
         @Override
         public void onSelect(Integer target) {
                 if (target != null && target != curUser.pos) {
+                    activated();
                     Ballistica route = new Ballistica(curUser.pos, target, Ballistica.PROJECTILE);
                     int cell = route.collisionPos;
 
@@ -206,7 +212,7 @@ public class Jackinthebox extends Skill {
             }
 
             @Override
-            public boolean doPickUp( Hero hero ) {
+            public boolean doPickUp(Hero hero, int pos) {
                 GLog.w( Messages.get(this, "cant_pickup") );
                 return false;
             }

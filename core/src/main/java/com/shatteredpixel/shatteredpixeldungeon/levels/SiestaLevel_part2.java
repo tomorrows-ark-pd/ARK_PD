@@ -1,6 +1,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Oblivion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.PotionOfHealing;
@@ -63,7 +64,8 @@ public class SiestaLevel_part2 extends RegularLevel {
     protected void createItems() {
 
         if (Dungeon.depth == 37 || Dungeon.depth == 39) {
-            addItemToSpawn(new ScrollOfUpgrade());
+            //NO_SCROLLS removes the 39 scroll
+            if (!Dungeon.isChallenged(Challenges.NO_SCROLLS) || Dungeon.depth != 39) addItemToSpawn(new ScrollOfUpgrade());
         } else addItemToSpawn(new PotionOfStrength());
         super.createItems();
     }

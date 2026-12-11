@@ -24,7 +24,9 @@ package com.shatteredpixel.shatteredpixeldungeon.effects;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
+import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.Visual;
 import com.watabou.utils.Callback;
@@ -51,6 +53,10 @@ public class Pushing extends Actor {
 		this.from = from;
 		this.to = to;
 		this.callback = null;
+
+		if (ch == Dungeon.hero){
+			Camera.main.panFollow(ch.sprite, 20f);
+		}
 	}
 
 	public Pushing( Char ch, int from, int to, Callback callback ) {
@@ -81,6 +87,15 @@ public class Pushing extends Actor {
 		}
 		return false;
 
+	}
+
+	public static boolean pushingExistsForChar(Char ch) {
+		for (Actor a : all()){
+			if (a instanceof Pushing && ((Pushing)a).ch == ch){
+				return true;
+			}
+		}
+		return false;
 	}
 
 	public class Effect extends Visual {
@@ -122,6 +137,7 @@ public class Pushing extends Actor {
 				killAndErase();
 				Actor.remove(Pushing.this);
 				if (callback != null) callback.call();
+				GameScene.sortMobSprites();
 
 				next();
 			}

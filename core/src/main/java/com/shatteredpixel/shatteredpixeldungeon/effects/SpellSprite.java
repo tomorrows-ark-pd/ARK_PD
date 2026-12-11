@@ -81,11 +81,15 @@ public class SpellSprite extends Image {
 	public void update() {
 		super.update();
 		
-		if (target.sprite != null) {
+		if (target != null && target.sprite != null) {
 			x = target.sprite.center().x - SIZE / 2;
 			y = target.sprite.y - SIZE;
 		}
-		
+
+		if (phase == null || target == null){
+			return;
+		}
+
 		switch (phase) {
 		case FADE_IN:
 			alpha( passed / duration );
@@ -135,8 +139,8 @@ public class SpellSprite extends Image {
 		}
 		
 		SpellSprite sprite = GameScene.spellSprite();
-		sprite.revive();
 		sprite.reset( index );
+		sprite.revive();
 		sprite.target = ch;
 		all.put( ch,  sprite );
 	}

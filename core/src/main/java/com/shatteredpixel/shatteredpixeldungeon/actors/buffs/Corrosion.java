@@ -72,16 +72,6 @@ public class Corrosion extends Buff implements Hero.Doom {
 	}
 
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-	
-	@Override
-	public String heroMessage() {
-		return Messages.get(this, "heromsg");
-	}
-
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns(left), (int)damage);
 	}
@@ -90,7 +80,7 @@ public class Corrosion extends Buff implements Hero.Doom {
 	public boolean act() {
 		if (target.isAlive()) {
 			target.damage((int)damage, this);
-			if (damage < (Dungeon.depth/2)+2) {
+			if (damage < (Dungeon.scalingDepth()/2)+2) {
 				damage++;
 			} else {
 				damage += 0.5f;
@@ -113,4 +103,7 @@ public class Corrosion extends Buff implements Hero.Doom {
 		GLog.n(Messages.get(this, "ondeath"));
 	}
 
+	public void extend( float duration ) {
+		left += duration;
+	}
 }

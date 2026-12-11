@@ -11,6 +11,9 @@
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
+	<!--Auto-generated permission that isn't needed-->
+	<uses-permission android:name="${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" tools:node="remove" />
+
 	<!-- Hilariously small screens still exist but are usually high enough DPI to work now -->
 	<supports-screens
 		android:smallScreens="true"

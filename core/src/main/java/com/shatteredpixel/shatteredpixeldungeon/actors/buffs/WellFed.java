@@ -75,11 +75,6 @@ public class WellFed extends Buff {
 	}
 	
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-	
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", left + 1);
 	}
@@ -96,5 +91,9 @@ public class WellFed extends Buff {
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		left = bundle.getInt(LEFT);
+	}
+
+	public void extend( float duration ) {
+		left += duration;
 	}
 }

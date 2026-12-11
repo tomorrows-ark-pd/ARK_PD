@@ -101,6 +101,7 @@ public class CloakOfShadows extends Artifact {
 				else if (charge <= 0) {
 					if (hero.hasTalent(Talent.LIGHT_CLOAK) && hero.buff(Talent.LightClockCooldown.class) == null) {
 						Buff.affect(hero, Camouflage.class, 10f);
+						Buff.affect(hero, Camouflage.HeroReveal.class);
 						Buff.affect(hero, Talent.LightClockCooldown.class, 250 - hero.pointsInTalent(Talent.LIGHT_CLOAK) * 50);
 						hero.spend( 1f );
 						hero.sprite.operate( hero.pos );
@@ -315,7 +316,7 @@ public class CloakOfShadows extends Artifact {
 						Book.SetCharge(1);
 					}
 					if (curUser.HT/2 > curUser.HP) {
-						curUser.HP+=1;
+						curUser.heal(1);
 					}
 				}
 			}
@@ -366,16 +367,6 @@ public class CloakOfShadows extends Artifact {
 		public void fx(boolean on) {
 			if (on) target.sprite.add( CharSprite.State.INVISIBLE );
 			else if (target.invisible == 0) target.sprite.remove( CharSprite.State.INVISIBLE );
-		}
-
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc");
 		}
 
 		@Override

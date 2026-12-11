@@ -96,10 +96,14 @@ public class Earthroot extends Plant {
 		}
 		
 		private static int blocking(){
-			return (Dungeon.depth + 5)/2;
+			return (Dungeon.scalingDepth() + 5)/2;
 		}
 		
 		public int absorb( int damage ) {
+			if (pos != target.pos){
+				detach();
+				return damage;
+			}
 			int block = Math.min( damage, blocking());
 			if (level <= block) {
 				detach();
@@ -125,11 +129,6 @@ public class Earthroot extends Plant {
 		@Override
 		public float iconFadePercent() {
 			return Math.max(0, (target.HT - level) / (float) target.HT);
-		}
-		
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
 		}
 
 		@Override

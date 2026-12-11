@@ -28,6 +28,8 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.Statistics;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Hunger;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.HornOfPlenty;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
 import com.shatteredpixel.shatteredpixeldungeon.effects.SpellSprite;
@@ -123,12 +125,21 @@ public class Food extends Item {
 	}
 	
 	protected void satisfy( Hero hero ){
-		float EN = energy;
+		satisfy( hero, energy );
+	}
+
+	protected static void satisfy( Hero hero, float foodVal ){
 		if (Dungeon.isChallenged(Challenges.NO_FOOD)){
-			Buff.affect(hero, Hunger.class).satisfy(EN/3f);
-		} else {
-			Buff.affect(hero, Hunger.class).satisfy(EN);
+			foodVal /= 3f;
 		}
+
+		Artifact.ArtifactBuff buff = hero.buff( HornOfPlenty.hornRecharge.class );
+		if (buff != null && buff.isCursed()){
+			foodVal *= 0.67f;
+			GLog.n( Messages.get(Hunger.class, "cursedhorn") );
+		}
+
+		Buff.affect(hero, Hunger.class).satisfy(foodVal);
 	}
 	
 	@Override

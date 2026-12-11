@@ -200,6 +200,10 @@ public class TheBigUglyThing extends Mob {
                     damage /= 2;
                     Target.damage(damage, this);
                 }
+                if (!Target.isAlive()) {
+                    Dungeon.fail(getClass());
+                    GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                }
 
                 Sample.INSTANCE.play(Assets.Sounds.ZAP_GUN, 1.3f);
                 CellEmitter.center(Dungeon.hero.pos).burst(BlastParticle.FACTORY, 3);
@@ -223,7 +227,7 @@ public class TheBigUglyThing extends Mob {
 
             Ballistica trajectory = new Ballistica(pos, Dungeon.hero.pos, Ballistica.STOP_TARGET);
             trajectory = new Ballistica(trajectory.collisionPos, trajectory.path.get(trajectory.path.size() - 1), Ballistica.PROJECTILE);
-            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 3); // 넉백 효과
+            WandOfBlastWave.throwChar(Dungeon.hero, trajectory, 3, true, true, this); // 넉백 효과
 
             summonEnemy.pos = summonpos;
             GameScene.add(summonEnemy, 1f);

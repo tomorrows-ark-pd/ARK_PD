@@ -36,7 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.scenes.CellSelector;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ActionIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.audio.Sample;
@@ -189,11 +189,6 @@ public class Preparation extends Buff implements ActionIndicator.Action {
 			float turnsToNext = turnsInvis - turnsForCur;
 			return Math.min(1, (turnsForNext - turnsToNext)/(turnsForNext));
 		}
-	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
 	}
 	
 	@Override

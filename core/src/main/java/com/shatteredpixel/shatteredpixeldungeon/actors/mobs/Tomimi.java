@@ -25,7 +25,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.Tomimi_BossSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.Tomimi_towerSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossHealthBar;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.audio.Sample;
@@ -262,6 +262,10 @@ public class Tomimi extends Mob {
                 Char blocker = Actor.findChar(enemy.pos);
                 if (blocker.alignment != alignment){
                     blocker.damage( Random.NormalIntRange(22, 30), this );
+                    if (blocker == Dungeon.hero && !blocker.isAlive()) {
+                        Dungeon.fail(getClass());
+                        GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+                    }
                 }
             }
         }

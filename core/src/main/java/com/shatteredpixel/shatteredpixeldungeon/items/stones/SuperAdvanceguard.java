@@ -39,6 +39,7 @@ public class SuperAdvanceguard extends Runestone {
             if (item != null) item.detachAll(Dungeon.hero.belongings.backpack);
             Dungeon.hero.sprite.killAndErase();
             Dungeon.hero.die(this);
+            if (!Dungeon.hero.isAlive()) Dungeon.fail(getClass());
 
             Dungeon.level.map[cell] = Terrain.WELL;
             GameScene.updateMap(cell);

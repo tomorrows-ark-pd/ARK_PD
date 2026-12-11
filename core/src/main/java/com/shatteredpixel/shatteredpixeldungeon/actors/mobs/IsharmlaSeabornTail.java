@@ -8,8 +8,10 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Terrain;
+import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.Mula_3Sprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BossMultiHealthBar;
+import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
@@ -87,6 +89,10 @@ public class IsharmlaSeabornTail extends Mob {
         else {
             int damage = Dungeon.isChallenged(Challenges.DECISIVE_BATTLE) ? 12 : 10;
             Dungeon.hero.damage(damage, this);
+            if (!Dungeon.hero.isAlive()) {
+                Dungeon.fail(getClass());
+                GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", name())));
+            }
             for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
                 if (mob.alignment == Alignment.ALLY)
                     mob.damage(damage, this);

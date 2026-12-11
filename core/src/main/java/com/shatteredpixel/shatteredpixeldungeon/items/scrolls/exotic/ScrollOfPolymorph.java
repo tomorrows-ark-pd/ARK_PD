@@ -52,7 +52,7 @@ public class ScrollOfPolymorph extends ExoticScroll {
 				if (!mob.properties().contains(Char.Property.BOSS)
 						&& !mob.properties().contains(Char.Property.MINIBOSS)){
 					Sheep sheep = new Sheep();
-					sheep.lifespan = 10;
+					sheep.initialize(10);
 					sheep.pos = mob.pos;
 					
 					//awards half exp for each sheep-ified mob

@@ -37,6 +37,8 @@ public class ScrollOfWarp extends Scroll {
     public void doRead() {
 
         if (Dungeon.bossLevel()){
+            identify();
+            readAnimation();
             GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
             return;
         }

@@ -37,6 +37,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.DistortionTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlashingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FrostTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GuardianTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.HallucinationTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.OblivionTrap;
@@ -85,9 +86,9 @@ public class HallsLevel extends RegularLevel {
 
 	@Override
 	protected int standardRooms(boolean forceMax) {
-		if (forceMax) return 10;
-		//8 to 10, average 8.67
-		return 8+Random.chances(new float[]{3, 2, 1});
+		if (forceMax) return 9;
+		//8 to 9, average 8.33
+		return 8+Random.chances(new float[]{2, 1});
 	}
 	
 	@Override
@@ -128,16 +129,16 @@ public class HallsLevel extends RegularLevel {
 				FrostTrap.class, StormTrap.class, CorrosionTrap.class, BlazingTrap.class, DisintegrationTrap.class,
 				RockfallTrap.class, FlashingTrap.class, GuardianTrap.class, WeakeningTrap.class, OriginiumTrap.class,
 				DisarmingTrap.class, SummoningTrap.class, WarpingTrap.class, CursingTrap.class,
-				GrimTrap.class, PitfallTrap.class, DistortionTrap.class, HallucinationTrap.class, OblivionTrap.class};
+				GrimTrap.class, PitfallTrap.class, DistortionTrap.class, HallucinationTrap.class, OblivionTrap.class, GeyserTrap.class };
 	}
 
 	@Override
 	protected float[] trapChances() {
 		return new float[]{
 				4, 4, 4, 4, 4,
-				2, 2, 2, 2,
+				2, 2, 2, 2, 2,
 				1, 1, 1, 1,
-				1, 1, 1, 1, 1 };
+				1, 1, 1, 1, 1, 1 };
 	}
 	
 	@Override

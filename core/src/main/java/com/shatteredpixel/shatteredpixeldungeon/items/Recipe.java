@@ -22,8 +22,9 @@
 package com.shatteredpixel.shatteredpixeldungeon.items;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
+import com.shatteredpixel.shatteredpixeldungeon.items.bags.Bag;
+import com.shatteredpixel.shatteredpixeldungeon.items.wands.Wand;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
-import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.AlchemistsToolkit;
 import com.shatteredpixel.shatteredpixeldungeon.items.bombs.Bomb;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.Blandfruit;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.MeatPie;
@@ -79,6 +80,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.spells.WildEnergy;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.melee.KollamSword;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.NormalMagazine;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.UpMagazine;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.watabou.utils.Reflection;
 
 import java.util.ArrayList;
@@ -188,10 +191,12 @@ public abstract class Recipe {
     //*******
 
     private static Recipe[] oneIngredientRecipes = new Recipe[]{
-            new AlchemistsToolkit.upgradeKit(),
             new Scroll.ScrollToStone(),
             new StewedMeat.oneMeat(),
-            new SmokeEgg.Recipe()
+            new SmokeEgg.Recipe(),
+            new TrinketCatalyst.Recipe(),
+            new Trinket.UpgradeTrinket(),
+            new Alchemize.Recipe() //also in the 2-slot list: catalyst + anything shows it as an extra arrow
     };
 
     private static Recipe[] twoIngredientRecipes = new Recipe[]{
@@ -257,36 +262,35 @@ public abstract class Recipe {
             new KollamSword.Recipe()
     };
 
-    public static Recipe findRecipe(ArrayList<Item> ingredients) {
+    public static ArrayList<Recipe> findRecipes(ArrayList<Item> ingredients) {
 
-        if (ingredients.size() == 1) {
-            for (Recipe recipe : oneIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
-            }
+        ArrayList<Recipe> result = new ArrayList<>();
 
-        } else if (ingredients.size() == 2) {
-            for (Recipe recipe : twoIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
-            }
+        Recipe[] candidates;
+        if (ingredients.size() == 1)        candidates = oneIngredientRecipes;
+        else if (ingredients.size() == 2)   candidates = twoIngredientRecipes;
+        else if (ingredients.size() == 3)   candidates = threeIngredientRecipes;
+        else                                return result;
 
-        } else if (ingredients.size() == 3) {
-            for (Recipe recipe : threeIngredientRecipes) {
-                if (recipe.testIngredients(ingredients)) {
-                    return recipe;
-                }
+        for (Recipe recipe : candidates) {
+            if (recipe.testIngredients(ingredients)) {
+                result.add(recipe);
             }
         }
 
-        return null;
+        return result;
     }
 
     public static boolean usableInRecipe(Item item) {
         if ((item instanceof  NormalMagazine)) return true;
-        return !item.isEquipped(Dungeon.hero);
+        if (item.isEquipped(Dungeon.hero)) return false;
+        if (item instanceof Bag) return false; //picking a bag duplicated it
+        //equipment and wands must be known uncursed, other items just uncursed (upstream rule)
+        if (item instanceof EquipableItem || item instanceof Wand) {
+            return item.cursedKnown && !item.cursed;
+        } else {
+            return !item.cursed;
+        }
     }
 }
 

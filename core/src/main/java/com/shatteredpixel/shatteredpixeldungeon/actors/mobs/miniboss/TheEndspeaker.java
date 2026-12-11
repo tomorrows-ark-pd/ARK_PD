@@ -53,7 +53,6 @@ import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
-import lombok.Getter;
 
 public class TheEndspeaker extends Mob {
     {
@@ -349,7 +348,7 @@ public class TheEndspeaker extends Mob {
                             Buff.affect(TheEndspeaker.this, RampUpStacks.class).addStack();
                         }
                         if (ch instanceof Hero && !ch.isAlive()) {
-                            Dungeon.fail(getClass());
+                            Dungeon.fail(TheEndspeaker.class);
                             GLog.n(Messages.get(Char.class, "kill", name()));
                         } else if (ch.isAlive()) {
                             Buff.prolong(ch, Cripple.class, 3f);
@@ -523,13 +522,16 @@ public class TheEndspeaker extends Mob {
      */
     public static class RampUpStacks extends Buff {
 
-        @Getter
         private int stacks = 0;
         private int turnsWithoutDamage = 0;
 
         {
             type = buffType.POSITIVE;
             announced = true;
+        }
+
+        public int getStacks() {
+            return stacks;
         }
 
         @Override
@@ -540,11 +542,6 @@ public class TheEndspeaker extends Mob {
         @Override
         public void tintIcon(Image icon) {
             icon.hardlight(0xFF9900);
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
         }
 
         @Override
@@ -616,16 +613,6 @@ public class TheEndspeaker extends Mob {
         }
 
         @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc");
-        }
-
-        @Override
         public boolean act() {
             // This buff is manually controlled, not time-based
             spend(TICK);
@@ -650,16 +637,6 @@ public class TheEndspeaker extends Mob {
         @Override
         public void tintIcon(Image icon) {
             icon.hardlight(0x2244CC);
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc");
         }
 
         @Override

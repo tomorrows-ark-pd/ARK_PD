@@ -95,16 +95,25 @@ public class FireImbue extends Buff {
 	}
 
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns(left));
 	}
 
 	{
 		immunities.add( Burning.class );
+	}
+
+	public void extend( float duration ) {
+		left += duration;
+	}
+
+	@Override
+	public boolean attachTo(Char target) {
+		if (super.attachTo(target)){
+			Buff.detach(target, Burning.class);
+			return true;
+		} else {
+			return false;
+		}
 	}
 }

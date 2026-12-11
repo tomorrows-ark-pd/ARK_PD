@@ -56,7 +56,10 @@ public class ScrollOfSacrifice extends ExoticScroll {
 		if (Sacrifice != 3) {
 			Dungeon.hero.sprite.bloodBurstA(Dungeon.hero.sprite.center(), 6);
 			Dungeon.hero.damage(Dungeon.hero.HT / 2,this);
-			if (!Dungeon.hero.isAlive()) GLog.n(Messages.get(this, "sacrifice"));
+			if (!Dungeon.hero.isAlive()) {
+				Dungeon.fail(getClass());
+				GLog.n(Messages.get(this, "sacrifice"));
+			}
 		}
 
 		identify();

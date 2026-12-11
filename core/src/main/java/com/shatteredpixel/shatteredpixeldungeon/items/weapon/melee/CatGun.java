@@ -291,7 +291,7 @@ public class CatGun extends MeleeWeapon {
 
             if (catsetbouns()) {
                 damage *= 1.3f;
-                Buff.affect(Dungeon.hero, ArtifactRecharge.class).prolong(2).ignoreHornOfPlenty=false;
+                Buff.affect(Dungeon.hero, ArtifactRecharge.class).extend(2).ignoreHornOfPlenty=false;
                 Buff.affect(Dungeon.hero, Bless.class, 2f);
             }
 

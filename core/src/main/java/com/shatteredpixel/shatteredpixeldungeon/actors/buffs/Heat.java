@@ -44,11 +44,20 @@ public class Heat extends Buff implements ActionIndicator.Action {
     @Override
     public void restoreFromBundle(Bundle bundle) {
         super.restoreFromBundle(bundle);
+        //pre-v774 saves stored this buff dormant
+        if (cooldown() == Float.MAX_VALUE) timeToNow();
         state = bundle.getEnum(STATE, Heat.State.class);
         power = bundle.getFloat(POWER);
         overheatlife = bundle.getInt(HEAL);
 
         if (power >= 50 && state != State.OVERHEAT) ActionIndicator.setAction(this);
+    }
+
+    @Override
+    public boolean act() {
+        Timeproc(TICK);
+        spend(TICK);
+        return true;
     }
 
     public void Timeproc(float time) {
@@ -61,7 +70,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
                 if (Dungeon.hero.hasTalent(Talent.HEAT_OF_RECOVERY)) {
                     Heal *= 1f + (Dungeon.hero.pointsInTalent(Talent.HEAT_OF_RECOVERY) * 0.2f);
                 }
-                target.HP = Math.min(target.HP + Heal, target.HT);
+                target.heal(Heal);
                 target.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", Heal);
 
                 state = State.NORMAL;
@@ -114,7 +123,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
 
 
         target.sprite.showStatus(CharSprite.NEGATIVE, "%d", reduHP);
-        target.sprite.showStatus(CharSprite.NEGATIVE, toString());
+        target.sprite.showStatus(CharSprite.NEGATIVE, name());
 
         ActionIndicator.clearAction(this);
     }
@@ -124,7 +133,7 @@ public class Heat extends Buff implements ActionIndicator.Action {
     }
 
     @Override
-    public String toString() {
+    public String name() {
         switch (state){
             case NORMAL: default:
                 return Messages.get(this, "normal");

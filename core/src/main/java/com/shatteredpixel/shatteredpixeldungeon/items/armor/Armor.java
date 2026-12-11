@@ -69,6 +69,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.HeroSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.HalfRefinedDiamond;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -196,6 +197,7 @@ public class Armor extends EquipableItem {
 			}
 			GLog.i( Messages.get(Armor.class, "detach_seal") );
 			hero.sprite.operate(hero.pos);
+			updateQuickslot();
 			if (!detaching.collect()){
 				Dungeon.level.drop(detaching, hero.pos);
 			}
@@ -287,17 +289,26 @@ public class Armor extends EquipableItem {
 		return hero != null && hero.belongings.armor() == this;
 	}
 
+	//DR multiplier for the hero wearing this armor; chaos only weakens the hero's own armor
+	public float chaosMultiplier(){
+		return Dungeon.hero != null && Dungeon.hero.subClass == HeroSubClass.CHAOS ? 0.5f : 1f;
+	}
+
 	public final int DRMax(){
 		return DRMax(buffedLvl());
 	}
 
 	public int DRMax(int lvl){
+		return DRMax(lvl, 1f);
+	}
+
+	//multiplier scales the armor's base DR, not the NO_ARMOR value
+	public int DRMax(int lvl, float multiplier){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
 			return 1 + tier + lvl + augment.defenseFactor(lvl);
 		}
 
-		int max = tier * (2 + lvl) + augment.defenseFactor(lvl);
-		if (Dungeon.hero.subClass == HeroSubClass.CHAOS) max /= 2;
+		int max = (int)((tier * (2 + lvl) + augment.defenseFactor(lvl)) * multiplier);
 
 		if (lvl > max){
 			return ((lvl - max)+1)/2;
@@ -311,15 +322,20 @@ public class Armor extends EquipableItem {
 	}
 
 	public int DRMin(int lvl){
+		return DRMin(lvl, 1f);
+	}
+
+	public int DRMin(int lvl, float multiplier){
 		if (Dungeon.isChallenged(Challenges.NO_ARMOR)){
 			return 0;
 		}
 
-		int max = DRMax(lvl);
+		int max = DRMax(lvl, multiplier);
+		//the multiplier (CHAOS) halves the min as well as the max
 		if (lvl >= max){
-			return (lvl - max);
+			return (int)((lvl - max) * multiplier);
 		} else {
-			return lvl;
+			return (int)(lvl * multiplier);
 		}
 	}
 	
@@ -357,7 +373,7 @@ public class Armor extends EquipableItem {
 			boolean enemyNear = false;
 			PathFinder.buildDistanceMap(owner.pos, Dungeon.level.passable, 2);
 			for (Char ch : Actor.chars()){
-				if ( PathFinder.distance[ch.pos] != Integer.MAX_VALUE && owner.alignment != ch.alignment){
+				if ( PathFinder.distance[ch.pos] != Integer.MAX_VALUE && owner.alignment != ch.alignment && ch.alignment != Char.Alignment.NEUTRAL){
 					enemyNear = true;
 					break;
 				}
@@ -461,13 +477,13 @@ public class Armor extends EquipableItem {
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero) {
+	public boolean doPickUp(Hero hero, int pos) {
 		if (hero.hasTalent(Talent.EXPERIENCE)) {
 			if (hero.pointsInTalent(Talent.EXPERIENCE) == 2) {
 				this.cursedKnown=true;
 			}
 		}
-		return super.doPickUp(hero);
+		return super.doPickUp(hero, pos);
 	}
 
 	@Override
@@ -478,15 +494,18 @@ public class Armor extends EquipableItem {
 	@Override
 	public String info() {
 		String info = desc();
-		
+
+		DriedRose rose = Dungeon.hero.belongings.getItem(DriedRose.class);
+		float multi = (rose != null && rose.ghostArmor() == this) ? 1f : chaosMultiplier();
+
 		if (levelKnown) {
-			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", DRMin(), DRMax(), STRReq());
+			info += "\n\n" + Messages.get(Armor.class, "curr_absorb", DRMin(buffedLvl(), multi), DRMax(buffedLvl(), multi), STRReq());
 			
 			if (STRReq() > Dungeon.hero.STR()) {
 				info += " " + Messages.get(Armor.class, "too_heavy");
 			}
 		} else {
-			info += "\n\n" + Messages.get(Armor.class, "avg_absorb", DRMin(0), DRMax(0), STRReq(0));
+			info += "\n\n" + Messages.get(Armor.class, "avg_absorb", DRMin(0, multi), DRMax(0, multi), STRReq(0));
 
 			if (STRReq(0) > Dungeon.hero.STR()) {
 				info += " " + Messages.get(Armor.class, "probably_too_heavy");
@@ -512,10 +531,12 @@ public class Armor extends EquipableItem {
 			info += "\n\n" + Messages.get(Armor.class, "cursed_worn");
 		} else if (cursedKnown && cursed) {
 			info += "\n\n" + Messages.get(Armor.class, "cursed");
-		} else if (seal != null) {
-			info += "\n\n" + Messages.get(Armor.class, "seal_attached");
 		} else if (!isIdentified() && cursedKnown){
 			info += "\n\n" + Messages.get(Armor.class, "not_cursed");
+		}
+
+		if (seal != null) {
+			info += "\n\n" + Messages.get(Armor.class, "seal_attached");
 		}
 		
 		return info;
@@ -543,12 +564,13 @@ public class Armor extends EquipableItem {
 				n++;
 			}
 		}
+		n = HalfRefinedDiamond.levelRoll(n, false);
 		level(n);
 		
 		//30% chance to be cursed
 		//15% chance to be inscribed
 		float effectRoll = Random.Float();
-		if (effectRoll < 0.3f) {
+		if (effectRoll < 0.3f * HalfRefinedDiamond.curseChanceMultiplier()) {
 			inscribe(Glyph.randomCurse());
 			cursed = true;
 		} else if (effectRoll >= 0.85f){

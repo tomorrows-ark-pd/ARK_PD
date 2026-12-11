@@ -62,6 +62,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ItemSlot;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
@@ -78,7 +79,7 @@ import com.watabou.noosa.audio.Sample;
 public class WndBag extends WndTabbed {
 	
 	//only one wnditem can appear at a time
-	private static WndBag INSTANCE;
+	public static Window INSTANCE;
 	
 	//FIXME this is getting cumbersome, there should be a better way to manage this
 	public static enum Mode {
@@ -142,15 +143,20 @@ public class WndBag extends WndTabbed {
 	private static Bag lastBag;
 	
 	public WndBag( Bag bag, Listener listener, Mode mode, String title ) {
-		
+		this( bag, listener, null, mode, title );
+	}
+
+	private WndBag( Bag bag, Listener listener, ItemSelector selector, Mode mode, String title ) {
+
 		super();
-		
+
 		if( INSTANCE != null ){
 			INSTANCE.hide();
 		}
 		INSTANCE = this;
-		
+
 		this.listener = listener;
+		this.selector = selector;
 		this.mode = mode;
 		this.title = title;
 		
@@ -226,8 +232,7 @@ public class WndBag extends WndTabbed {
 	}
 
 	public WndBag( Bag bag, ItemSelector selector ) {
-		this(bag, null, Mode.ALL, null);
-		this.selector = selector;
+		this( bag, null, selector, Mode.ALL, selector.textPrompt() );
 	}
 
 	public static WndBag lastBag( ItemSelector selector ) {
@@ -253,26 +258,76 @@ public class WndBag extends WndTabbed {
 		return selector;
 	}
 
+	public Listener getListener() {
+		return listener;
+	}
+
+	public Mode getMode() {
+		return mode;
+	}
+
+	public String getTitle() {
+		return title;
+	}
+
 	protected void placeTitle( Bag bag, int width ){
-		
-		ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
-		gold.x = width - gold.width() - 1;
-		gold.y = (TITLE_HEIGHT - gold.height())/2f - 1;
-		PixelScene.align(gold);
-		add(gold);
-		
-		BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
-		amt.hardlight(TITLE_COLOR);
-		amt.measure();
-		amt.x = width - gold.width() - amt.width() - 2;
-		amt.y = (TITLE_HEIGHT - amt.baseLine())/2f - 1;
-		PixelScene.align(amt);
-		add(amt);
-		
+
+		//as upstream: with energy, gold and energy stack on two rows of small icons so the title keeps its width
+		float titleWidth;
+		if (Dungeon.energy == 0) {
+			ItemSprite gold = new ItemSprite(ItemSpriteSheet.GOLD, null);
+			gold.x = width - gold.width() - 1;
+			gold.y = (TITLE_HEIGHT - gold.height())/2f - 1;
+			PixelScene.align(gold);
+			add(gold);
+
+			BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
+			amt.hardlight(TITLE_COLOR);
+			amt.measure();
+			amt.x = width - gold.width() - amt.width() - 2;
+			amt.y = (TITLE_HEIGHT - amt.baseLine())/2f - 1;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = amt.x;
+		} else {
+			Image gold = Icons.get(Icons.COIN_SML);
+			gold.x = width - gold.width() - 0.5f;
+			gold.y = 0;
+			PixelScene.align(gold);
+			add(gold);
+
+			BitmapText amt = new BitmapText( Integer.toString(Dungeon.gold), PixelScene.pixelFont );
+			amt.hardlight(TITLE_COLOR);
+			amt.measure();
+			amt.x = width - gold.width() - amt.width() - 2f;
+			amt.y = 0;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = amt.x;
+
+			Image energy = Icons.get(Icons.ENERGY_SML);
+			energy.x = width - energy.width();
+			energy.y = gold.height();
+			PixelScene.align(energy);
+			add(energy);
+
+			amt = new BitmapText( Integer.toString(Dungeon.energy), PixelScene.pixelFont );
+			amt.hardlight(0x44CCFF);
+			amt.measure();
+			amt.x = width - energy.width() - amt.width() - 1;
+			amt.y = energy.y;
+			PixelScene.align(amt);
+			add(amt);
+
+			titleWidth = Math.min(titleWidth, amt.x);
+		}
+
 		RenderedTextBlock txtTitle = PixelScene.renderTextBlock(
 				title != null ? Messages.titleCase(title) : Messages.titleCase( bag.name() ), 8 );
 		txtTitle.hardlight( TITLE_COLOR );
-		txtTitle.maxWidth( (int)amt.x - 2 );
+		txtTitle.maxWidth( (int)titleWidth - 2 );
 		txtTitle.setPos(
 				1,
 				(TITLE_HEIGHT - txtTitle.height()) / 2f - 1
@@ -342,14 +397,16 @@ public class WndBag extends WndTabbed {
 	public void onBackPressed() {
 		if (listener != null) {
 			listener.onSelect( null );
+		} else if (selector != null) {
+			selector.onSelect( null );
 		}
 		super.onBackPressed();
 	}
-	
+
 	@Override
 	protected void onClick( Tab tab ) {
 		hide();
-		Game.scene().addToFront(new WndBag(((BagTab) tab).bag, listener, mode, title));
+		Game.scene().addToFront(new WndBag(((BagTab) tab).bag, listener, selector, mode, title));
 	}
 	
 	@Override

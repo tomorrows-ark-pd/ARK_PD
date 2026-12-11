@@ -120,6 +120,7 @@ public class Catastrofe extends Artifact {
 
     private void summonCursed(Hero hero) {
         int cell = findCursedSpawnCell(hero);
+        if (cell == -1) return;
 
         Zaaro zaaro = new Zaaro();
         zaaro.corrupt();

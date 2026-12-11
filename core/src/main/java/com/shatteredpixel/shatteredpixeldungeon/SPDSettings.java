@@ -290,19 +290,8 @@ public class SPDSettings extends GameSettings {
 
 	//Connectivity
 
-	public static final String KEY_NEWS     = "news";
 	public static final String KEY_UPDATES	= "updates";
 	public static final String KEY_WIFI     = "wifi";
-
-	public static final String KEY_NEWS_LAST_READ = "news_last_read";
-
-	public static void news(boolean value){
-		put(KEY_NEWS, value);
-	}
-
-	public static boolean news(){
-		return getBoolean(KEY_NEWS, true);
-	}
 
 	public static void updates(boolean value){
 		put(KEY_UPDATES, value);
@@ -318,14 +307,6 @@ public class SPDSettings extends GameSettings {
 
 	public static boolean WiFi(){
 		return getBoolean(KEY_WIFI, true);
-	}
-
-	public static void newsLastRead(long lastRead){
-		put(KEY_NEWS_LAST_READ, lastRead);
-	}
-
-	public static long newsLastRead(){
-		return getLong(KEY_NEWS_LAST_READ, 0);
 	}
 	
 	//Window management (desktop only atm)

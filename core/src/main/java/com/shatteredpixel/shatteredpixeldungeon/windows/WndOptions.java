@@ -22,17 +22,19 @@
 package com.shatteredpixel.shatteredpixeldungeon.windows;
 
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
+import com.shatteredpixel.shatteredpixeldungeon.ui.IconButton;
+import com.shatteredpixel.shatteredpixeldungeon.ui.Icons;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RenderedTextBlock;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
 import com.watabou.noosa.Image;
 
 public class WndOptions extends Window {
-	private static final int WIDTH_P = 120;
-	private static final int WIDTH_L = 144;
+	protected static final int WIDTH_P = 120;
+	protected static final int WIDTH_L = 144;
 
-	private static final int MARGIN 		= 2;
-	private static final int BUTTON_HEIGHT	= 18;
+	protected static final int MARGIN 		= 2;
+	protected static final int BUTTON_HEIGHT	= 18;
 
 	public WndOptions(Image icon, String title, String message, String... options) {
 		super();
@@ -70,7 +72,7 @@ public class WndOptions extends Window {
 		layoutBody(pos, message, options);
 	}
 
-	private void layoutBody(float pos, String message, String... options){
+	protected void layoutBody(float pos, String message, String... options){
 		int width = PixelScene.landscape() ? WIDTH_L : WIDTH_P;
 
 		RenderedTextBlock tfMesage = PixelScene.renderTextBlock( 6 );
@@ -89,9 +91,25 @@ public class WndOptions extends Window {
 					onSelect( index );
 				}
 			};
-			btn.enable(enabled(i));
-			btn.setRect( 0, pos, width, BUTTON_HEIGHT );
+			if (hasIcon(i)) btn.icon(getIcon(i));
+			btn.multiline = true;
 			add( btn );
+
+			if (!hasInfo(i)) {
+				btn.setRect(0, pos, width, BUTTON_HEIGHT);
+			} else {
+				btn.setRect(0, pos, width - BUTTON_HEIGHT, BUTTON_HEIGHT);
+				IconButton info = new IconButton(Icons.get(Icons.INFO)){
+					@Override
+					protected void onClick() {
+						onInfo( index );
+					}
+				};
+				info.setRect(width-BUTTON_HEIGHT, pos, BUTTON_HEIGHT, BUTTON_HEIGHT);
+				add(info);
+			}
+
+			btn.enable(enabled(i));
 
 			pos += BUTTON_HEIGHT + MARGIN;
 		}
@@ -104,4 +122,18 @@ public class WndOptions extends Window {
 	}
 
 	protected void onSelect( int index ) {}
+
+	protected boolean hasInfo( int index ) {
+		return false;
+	}
+
+	protected void onInfo( int index ) {}
+
+	protected boolean hasIcon( int index ) {
+		return false;
+	}
+
+	protected Image getIcon( int index ) {
+		return null;
+	}
 }

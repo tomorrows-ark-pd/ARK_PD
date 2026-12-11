@@ -46,6 +46,8 @@ public class HeroSprite extends CharSprite {
 	private Animation read;
 
 	public boolean spearForm = false;
+	//cursed wand HeroDisguise: another operator's or skin's sprite sheet, null = own look
+	private String disguise = null;
 
 	public HeroSprite() {
 		super();
@@ -61,13 +63,18 @@ public class HeroSprite extends CharSprite {
 			die();
 	}
 	
+	public void disguise(String sheet){
+		disguise = sheet;
+		updateArmor();
+	}
+
 	public void updateArmor() {
 		TextureFilm film;
 		if (spearForm) {
 			texture(Assets.Sprites.NEARL_SPEAR);
 			film = new TextureFilm(texture, 36, 34);
 		} else {
-			texture(Dungeon.hero.heroClass.spritesheet());
+			texture(disguise != null ? disguise : Dungeon.hero.heroClass.spritesheet());
 			film = new TextureFilm(tiers(), Dungeon.hero.tier(), 36, 34);
 		}
 

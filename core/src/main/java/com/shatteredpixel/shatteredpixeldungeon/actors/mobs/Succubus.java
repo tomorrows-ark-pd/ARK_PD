@@ -44,10 +44,8 @@ import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfTeleportat
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfUpgrade;
 import com.shatteredpixel.shatteredpixeldungeon.items.scrolls.ScrollOfWarp;
 import com.shatteredpixel.shatteredpixeldungeon.mechanics.Ballistica;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.LancerSprite;
-import com.shatteredpixel.shatteredpixeldungeon.sprites.SuccubusSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.noosa.Image;
@@ -98,8 +96,8 @@ public class Succubus extends Mob {
     }
 
     @Override
-    public void move(int step) {
-        super.move(step);
+    public void move(int step, boolean travelling) {
+        super.move(step, travelling);
         if (state == HUNTING && buff(Acceleration.class) == null) {
             Buff.affect(this, Acceleration.class, 15f);
             Buff.affect(this, Camouflage.class, 15f);
@@ -179,16 +177,6 @@ public class Succubus extends Mob {
         @Override
         public void tintIcon(Image icon) {
             icon.hardlight(0.25f, 1.5f, 1f);
-        }
-
-        @Override
-        public String toString() {
-            return Messages.get(this, "name");
-        }
-
-        @Override
-        public String desc() {
-            return Messages.get(this, "desc");
         }
     }
 }

@@ -141,12 +141,12 @@ public class Bomb extends Item {
     }
 
     @Override
-    public boolean doPickUp(Hero hero) {
+    public boolean doPickUp(Hero hero, int pos) {
         if (fuse != null) {
             GLog.w(Messages.get(this, "snuff_fuse"));
             fuse = null;
         }
-        return super.doPickUp(hero);
+        return super.doPickUp(hero, pos);
     }
 
     protected boolean isProcByHero = true;
@@ -219,7 +219,7 @@ public class Bomb extends Item {
                     continue;
                 }
 
-                int dmg = Random.NormalIntRange(8 + Dungeon.depth, 16 + Dungeon.depth * 2);
+                int dmg = Random.NormalIntRange(8 + Dungeon.scalingDepth(), 16 + Dungeon.scalingDepth() * 2);
 
                 IsekaiItem.IsekaiBuff BombBuff = !isProcByHero ? null : Dungeon.hero.buff(IsekaiItem.IsekaiBuff.class);
                 if (BombBuff != null) {
@@ -360,6 +360,13 @@ public class Bomb extends Item {
     }
 
 
+    //bomb blasts created by effects rather than thrown bombs (cursed wand, supernova)
+    public static class ConjuredBomb extends Bomb {
+        {
+            isProcByHero = false;
+        }
+    }
+
     public static class DoubleBomb extends Bomb {
 
         {
@@ -368,7 +375,7 @@ public class Bomb extends Item {
         }
 
         @Override
-        public boolean doPickUp(Hero hero) {
+        public boolean doPickUp(Hero hero, int pos) {
             Bomb bomb = new Bomb();
             bomb.quantity(2);
             if (bomb.doPickUp(hero)) {

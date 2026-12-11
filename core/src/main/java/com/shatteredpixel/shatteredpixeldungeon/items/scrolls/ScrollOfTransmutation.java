@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.DropTable;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.AlchemicalCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.Potion;
 import com.shatteredpixel.shatteredpixeldungeon.items.potions.brews.Brew;
@@ -50,6 +51,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.watabou.utils.Random;
 import com.watabou.utils.Reflection;
 
@@ -71,7 +73,8 @@ public class ScrollOfTransmutation extends InventoryScroll {
 				item instanceof Wand ||
 				item instanceof Plant.Seed ||
 				item instanceof Runestone ||
-				item instanceof Artifact;
+				item instanceof Artifact ||
+				item instanceof Trinket;
 	}
 	
 	@Override
@@ -95,8 +98,20 @@ public class ScrollOfTransmutation extends InventoryScroll {
 			result = changeSeed((Plant.Seed) item);
 		} else if (item instanceof Runestone) {
 			result = changeStone((Runestone) item);
+		} else if (item instanceof Trinket) {
+			result = changeTrinket( (Trinket)item );
 		} else if (item instanceof Artifact) {
-			result = changeArtifact( (Artifact)item );
+			Artifact a = changeArtifact( (Artifact)item );
+			if (a == null){
+				//if no artifacts are left, generate a random +0 ring with shared ID/curse state
+				result = Generator.randomUsingDefaults(Generator.Category.RING);
+				result.levelKnown = item.levelKnown;
+				result.cursed = item.cursed;
+				result.cursedKnown = item.cursedKnown;
+				result.level(0);
+			} else {
+				result = a;
+			}
 		} else {
 			result = null;
 		}
@@ -108,8 +123,16 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} else {
 			if (item.isEquipped(Dungeon.hero)){
 				item.cursed = false; //to allow it to be unequipped
-				((EquipableItem)item).doUnequip(Dungeon.hero, false);
-				((EquipableItem)result).doEquip(Dungeon.hero);
+				if (item instanceof Artifact && result instanceof Ring){
+					//if we turned an equipped artifact into a ring, ring goes into inventory
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					if (!result.collect()){
+						Dungeon.level.drop(result, curUser.pos).sprite.drop();
+					}
+				} else {
+					((EquipableItem) item).doUnequip(Dungeon.hero, false);
+					((EquipableItem) result).doEquip(Dungeon.hero);
+				}
 				Dungeon.hero.spend(-Dungeon.hero.cooldown()); //cancel equip/unequip time
 			} else {
 				item.detach(Dungeon.hero.belongings.backpack);
@@ -135,8 +158,9 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		} else {
 			Wand n;
 			do {
-				n = (Wand) Generator.random(Generator.Category.WAND);
+				n = (Wand) Generator.randomUsingDefaults(Generator.Category.WAND);
 			} while (Challenges.isItemBlocked(n) || n.getClass() == wandClass);
+			n.cursed = false;
 			n.level(0);
 			n.identify();
 			staff.imbueWand(n, null);
@@ -156,9 +180,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		}
 		
 		do {
-			int i = Random.chances(DropTable.mask(c, c.probs));
-			if (i == -1) i = Random.chances(c.probs); //backstop: degrade to vanilla rather than crash
-			n = (Weapon) Reflection.newInstance(c.classes[i]);
+			n = (Weapon) Reflection.newInstance(Generator.randomClassUsingDefaults(c));
 		} while (Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 		
 		int level = w.level();
@@ -180,10 +202,24 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 	}
 	
+	private static Trinket changeTrinket( Trinket t ){
+		Trinket n;
+		do {
+			n = (Trinket)Generator.random(Generator.Category.TRINKET);
+		} while ( n.getClass() == t.getClass());
+
+		n.level(t.trueLevel());
+		n.levelKnown = t.levelKnown;
+		n.cursedKnown = t.cursedKnown;
+		n.cursed = t.cursed;
+
+		return n;
+	}
+
 	private Ring changeRing( Ring r ) {
 		Ring n;
 		do {
-			n = (Ring)Generator.random( Generator.Category.RING );
+			n = (Ring)Generator.randomUsingDefaults(Generator.Category.RING);
 		} while (Challenges.isItemBlocked(n) || n.getClass() == r.getClass());
 		
 		n.level(0);
@@ -203,9 +239,22 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	}
 	
 	private Artifact changeArtifact( Artifact a ) {
-		Artifact n = Generator.randomArtifact();
+		Artifact n;
+		do {
+			n = Generator.randomArtifact();
+		} while ( n != null && (Challenges.isItemBlocked(n) || n.getClass() == a.getClass()));
 		
-		if (n != null && !Challenges.isItemBlocked(n)){
+		if (n != null){
+
+			if (a instanceof DriedRose){
+				if (((DriedRose) a).ghostWeapon() != null){
+					Dungeon.level.drop(((DriedRose) a).ghostWeapon(), Dungeon.hero.pos);
+				}
+				if (((DriedRose) a).ghostArmor() != null){
+					Dungeon.level.drop(((DriedRose) a).ghostArmor(), Dungeon.hero.pos);
+				}
+			}
+
 			n.cursedKnown = a.cursedKnown;
 			n.cursed = a.cursed;
 			n.levelKnown = a.levelKnown;
@@ -220,7 +269,7 @@ public class ScrollOfTransmutation extends InventoryScroll {
 		
 		Wand n;
 		do {
-			n = (Wand)Generator.random( Generator.Category.WAND );
+			n = (Wand)Generator.randomUsingDefaults(Generator.Category.WAND);
 		} while ( Challenges.isItemBlocked(n) || n.getClass() == w.getClass());
 		
 		n.level( 0 );
@@ -282,5 +331,10 @@ public class ScrollOfTransmutation extends InventoryScroll {
 	@Override
 	public int value() {
 		return isKnown() ? 50 * quantity : super.value();
+	}
+
+	@Override
+	public int energyVal() {
+		return isKnown() ? 8 * quantity : super.energyVal();
 	}
 }

@@ -109,28 +109,17 @@ public class Viscosity extends Glyph {
 			damage = bundle.getInt( DAMAGE );
 		}
 		
-		@Override
-		public boolean attachTo( Char target ) {
-			if (super.attachTo( target )) {
-				postpone( TICK );
-				return true;
-			} else {
-				return false;
-			}
-		}
-		
 		public void prolong( int damage ) {
+			if (this.damage == 0){
+				//wait 1 turn before damaging if this is freshly applied
+				postpone(TICK);
+			}
 			this.damage += damage;
 		}
 		
 		@Override
 		public int icon() {
 			return BuffIndicator.DEFERRED;
-		}
-		
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
 		}
 		
 		@Override

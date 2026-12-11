@@ -61,11 +61,11 @@ public class RingKit extends Item {
                         final Ring rings[] = new Ring[2];
 
                         do {
-                            rings[0] = (Ring) Generator.random(Generator.Category.RING);
+                            rings[0] = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
                         }
                         while (rings[0].getClass() == item.getClass());
                         do {
-                            rings[1] = (Ring) Generator.random(Generator.Category.RING);
+                            rings[1] = (Ring) Generator.randomUsingDefaults(Generator.Category.RING);
                         }
                         while (rings[1].getClass() == item.getClass());
 

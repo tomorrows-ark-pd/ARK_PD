@@ -68,7 +68,7 @@ public class Pasty extends Food {
 		switch(Holiday.getCurrentHoliday()){
 			case HALLOWEEN:
 				//heals for 10% max hp
-				hero.HP = Math.min(hero.HP + hero.HT/10, hero.HT);
+				hero.heal(hero.HT/10);
 				hero.sprite.emitter().burst( Speck.factory( Speck.HEALING ), 1 );
 				break;
 			case WINTER_HOLIDAYS:

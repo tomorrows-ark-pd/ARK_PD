@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.ui;
 
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 
@@ -52,7 +53,9 @@ public class CharHealthIndicator extends HealthBar {
 			x = sprite.x + sprite.width()/6f;
 			y = sprite.y - 2;
 			level( target );
-			visible = target.HP < target.HT || target.shielding() > 0;
+			//hidden mimics (Duck Lord re-hiding while hurt) show no bar
+			visible = (target.HP < target.HT || target.shielding() > 0)
+					&& !(target instanceof Mimic && target.alignment == Char.Alignment.NEUTRAL);
 		} else {
 			visible = false;
 		}

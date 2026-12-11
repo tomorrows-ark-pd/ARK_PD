@@ -16,6 +16,7 @@ import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Random;
 
 import java.util.ArrayList;
 
@@ -36,6 +37,16 @@ public class Gluttony extends MeleeWeapon {
     public int max(int lvl) {
         return  4*(tier) + 2 +  //18durable_projectiles + 4
                 lvl*(tier); }
+
+    @Override
+    protected boolean hasPassive() {
+        return true;
+    }
+
+    @Override
+    protected void passiveTurn(Hero hero) {
+        if (Random.Int(6) == 0) SPCharge(1);
+    }
 
     @Override
     public ArrayList<String> actions(Hero hero) {

@@ -38,14 +38,14 @@ public class PotionOfCorrosiveGas extends ExoticPotion {
 	@Override
 	public void shatter( int cell ) {
 		
+		splash( cell );
 		if (Dungeon.level.heroFOV[cell]) {
 			identify();
 			
-			splash( cell );
 			Sample.INSTANCE.play( Assets.Sounds.SHATTER );
 			Sample.INSTANCE.play( Assets.Sounds.GAS );
 		}
 		
-		GameScene.add( Blob.seed( cell, 200, CorrosiveGas.class ).setStrength( 1 + Dungeon.depth/5));
+		GameScene.add( Blob.seed( cell, 200, CorrosiveGas.class ).setStrength( 1 + Dungeon.scalingDepth()/5));
 	}
 }

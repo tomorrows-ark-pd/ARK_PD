@@ -22,7 +22,7 @@ public class Closure_RingBox extends ClosuresBox {
 
         if (action.equals(AC_OPEN)) {
 
-            Item item = Generator.random( Generator.Category.RING);
+            Item item = Generator.randomUsingDefaults(Generator.Category.RING);
             item.cursed = false;
             if (!item.doPickUp( Dungeon.hero )) {
                 Dungeon.level.drop( item, hero.pos ).sprite.drop();

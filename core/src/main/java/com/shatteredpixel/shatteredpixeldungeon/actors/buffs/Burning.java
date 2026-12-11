@@ -92,12 +92,12 @@ public class Burning extends Buff implements Hero.Doom {
 
 		if (target.buff(ElixirOfDragonsBlood.Dragonsblood.class) != null) {
 			int Heal = Random.NormalIntRange(1, 2);
-			target.HP = Math.min(target.HP + Heal, target.HT);
+			target.heal(Heal);
 		}
 		
 		else if (target.isAlive() && !target.isImmune(getClass())) {
 			
-			int damage = Random.NormalIntRange( 1, 3 + Dungeon.depth/4 );
+			int damage = Random.NormalIntRange( 1, 3 + Dungeon.scalingDepth()/4 );
 			Buff.detach( target, Chill.class);
 
 			if (target instanceof Originiutant) damage = (target.HP/10) + 10;
@@ -203,16 +203,6 @@ public class Burning extends Buff implements Hero.Doom {
 	}
 
 	@Override
-	public String heroMessage() {
-		return Messages.get(this, "heromsg");
-	}
-
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", dispTurns(left));
 	}
@@ -224,5 +214,9 @@ public class Burning extends Buff implements Hero.Doom {
 		
 		Dungeon.fail( getClass() );
 		GLog.n( Messages.get(this, "ondeath") );
+	}
+
+	public void extend( float duration ) {
+		left += duration;
 	}
 }

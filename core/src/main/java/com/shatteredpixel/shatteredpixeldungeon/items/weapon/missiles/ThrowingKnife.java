@@ -38,7 +38,6 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.SpiritBow;
 import com.shatteredpixel.shatteredpixeldungeon.levels.Level;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 import com.watabou.utils.Random;
@@ -70,7 +69,7 @@ public class ThrowingKnife extends MissileWeapon {
 	}
 
 	@Override
-	public boolean doPickUp(Hero hero) {
+	public boolean doPickUp(Hero hero, int pos) {
 		//only reject if the hero already holds a knife — everything else (stray
 		//ground copies, PinCushion leftovers, cross-floor junk) is cleaned up by
 		//clearFromLevel on level entry, so pickup should always succeed otherwise.
@@ -79,7 +78,7 @@ public class ThrowingKnife extends MissileWeapon {
 			hero.spendAndNext(TIME_TO_PICK_UP);
 			return true;
 		}
-		return super.doPickUp(hero);
+		return super.doPickUp(hero, pos);
 	}
 
 	@Override
@@ -99,16 +98,6 @@ public class ThrowingKnife extends MissileWeapon {
 		@Override
 		public int icon() {
 			return BuffIndicator.COOL_TIME;
-		}
-
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
-		}
-
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc", dispTurns());
 		}
 	}
 

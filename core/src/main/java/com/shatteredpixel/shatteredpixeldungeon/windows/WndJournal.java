@@ -68,6 +68,7 @@ import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollingGridPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.ScrollingListPane;
 import com.shatteredpixel.shatteredpixeldungeon.ui.Window;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.watabou.noosa.BitmapText;
 import com.watabou.noosa.ColorBlock;
 import com.watabou.noosa.Image;
@@ -766,7 +767,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_item");
                     String hint = Messages.get(item, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -781,6 +782,8 @@ public class WndJournal extends WndTabbed {
                     if (Catalog.useCount(itemClass) > 1) {
                         if (item.isUpgradable() || item instanceof Artifact) {
                             desc += "\n\n" + Messages.get(CatalogTab.class, "upgrade_count", Catalog.useCount(itemClass));
+                        } else if (item instanceof Trinket) {
+                            desc += "\n\n" + Messages.get(CatalogTab.class, "trinket_count", Catalog.useCount(itemClass));
                         } else {
                             desc += "\n\n" + Messages.get(CatalogTab.class, "use_count", Catalog.useCount(itemClass));
                         }
@@ -812,7 +815,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_enchantment");
                     String hint = Messages.get(ench, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -832,7 +835,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_glyph");
                     String hint = Messages.get(glyph, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -915,7 +918,7 @@ public class WndJournal extends WndTabbed {
                         desc = Messages.get(CatalogTab.class, "not_seen_ally");
                     }
                     String hint = Messages.get(mob, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -954,7 +957,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_trap");
                     String hint = Messages.get(trap, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;
@@ -968,7 +971,7 @@ public class WndJournal extends WndTabbed {
                 if (icon == null) icon = new Image();
 
                 if (seen) {
-                    title = Messages.titleCase(plant.plantName);
+                    title = Messages.titleCase(plant.name());
                     desc = plant.desc();
                     if (Bestiary.encounterCount(entityCls) > 1) {
                         desc += "\n\n" + Messages.get(CatalogTab.class, "plant_count", Bestiary.encounterCount(entityCls));
@@ -978,7 +981,7 @@ public class WndJournal extends WndTabbed {
                     title = "???";
                     desc = Messages.get(CatalogTab.class, "not_seen_plant");
                     String hint = Messages.get(plant, "discover_hint");
-                    if (hint.equals("!!!NO TEXT FOUND!!!")) {
+                    if (hint.equals(Messages.NO_TEXT_FOUND)) {
                         hint = Messages.get(CatalogTab.class, "discover_hint_generic");
                     }
                     desc += "\n\n" + hint;

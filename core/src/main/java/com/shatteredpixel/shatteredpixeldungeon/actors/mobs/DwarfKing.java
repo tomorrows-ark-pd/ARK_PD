@@ -421,12 +421,15 @@ public class DwarfKing extends Mob {
                     s.detach();
                 }
                 Bestiary.skipCountingEncounters = true;
-                for (Mob m : Dungeon.level.mobs.toArray(new Mob[0])) {
-                    if (m instanceof Ghoul || m instanceof Monk || m instanceof Warlock) {
-                        m.die(null);
-                    }
+                for (Mob m : getSubjects()) {
+                    m.die(null);
                 }
                 Bestiary.skipCountingEncounters = false;
+                for (Buff b : buffs()) {
+                    if (b instanceof LifeLink) {
+                        b.detach();
+                    }
+                }
             }
         } else if (phase == 2 && shielding() == 0) {
             properties.remove(Property.IMMOVABLE);
@@ -559,6 +562,7 @@ public class DwarfKing extends Mob {
 
     public static class DKGhoul extends Ghoul {
         {
+            properties.add(Property.BOSS_MINION);
             state = HUNTING;
         }
 
@@ -574,6 +578,7 @@ public class DwarfKing extends Mob {
 
     public static class DKMonk extends Monk {
         {
+            properties.add(Property.BOSS_MINION);
             state = HUNTING;
         }
 
@@ -588,6 +593,7 @@ public class DwarfKing extends Mob {
 
     public static class DKWarlock extends Warlock {
         {
+            properties.add(Property.BOSS_MINION);
             state = HUNTING;
         }
 
@@ -675,6 +681,10 @@ public class DwarfKing extends Mob {
                     ch.damage(Random.NormalIntRange(20, 40), target);
                     if (((DwarfKing) target).phase == 2) {
                         target.damage(target.HT / 12, new KingDamager());
+                    }
+                    if (!ch.isAlive() && ch == Dungeon.hero) {
+                        Dungeon.fail(DwarfKing.class);
+                        GLog.n(Messages.capitalize(Messages.get(Char.class, "kill", Messages.get(DwarfKing.class, "name"))));
                     }
                 }
 

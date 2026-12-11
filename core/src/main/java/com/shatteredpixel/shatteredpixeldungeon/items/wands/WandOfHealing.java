@@ -77,7 +77,7 @@ public class WandOfHealing extends DamageWand {
             } else {
                 Heal /= 2;
             }
-            Dungeon.hero.HP = Math.min(Dungeon.hero.HP + Heal, Dungeon.hero.HT);
+            Dungeon.hero.heal(Heal);
             Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.HEALING), 2 + buffedLvl() / 2);
             Dungeon.hero.sprite.showStatus(CharSprite.POSITIVE, "+%dHP", Heal);
         }

@@ -361,11 +361,9 @@ public class Dario extends NPC {
             mobs.add(new SeaCapsule());
 
             for (Mob mob : mobs) {
-                do {
-                    // 시야 밖 랜덤 위치에서 스폰
-                    mob.pos = Dungeon.level.randomRespawnCell(mob);
-                }
-                while (Dungeon.level.heroFOV[mob.pos]);
+                // 시야 밖 랜덤 위치에서 스폰
+                mob.pos = Dungeon.level.randomRespawnCell(mob);
+                if (mob.pos == -1 || Dungeon.level.heroFOV[mob.pos]) continue;
                 mob.state = mob.WANDERING;
                 GameScene.add(mob, Random.Int(1, 10));
                 mob.beckon(pos);

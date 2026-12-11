@@ -35,7 +35,7 @@ public class RevealedArea extends FlavourBuff{
 		type = Buff.buffType.POSITIVE;
 	}
 
-	public int pos, depth;
+	public int pos, depth, branch;
 
 	@Override
 	public void detach() {
@@ -60,23 +60,20 @@ public class RevealedArea extends FlavourBuff{
 	}
 
 	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
 	public String desc() {
 		return Messages.get(this, "desc", (int)visualcooldown());
 	}
 
 	private static final String DEPTH = "depth";
 	private static final String POS = "pos";
+	private static final String BRANCH = "branch";
 
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(DEPTH, depth);
 		bundle.put(POS, pos);
+		bundle.put(BRANCH, branch);
 	}
 
 	@Override
@@ -84,5 +81,11 @@ public class RevealedArea extends FlavourBuff{
 		super.restoreFromBundle(bundle);
 		depth = bundle.getInt(DEPTH);
 		pos = bundle.getInt(POS);
+		//pre-0.5.5 saves have no branch: match any (the buff only lasts a few turns)
+		branch = bundle.contains(BRANCH) ? bundle.getInt(BRANCH) : -1;
+	}
+
+	public boolean onCurrentFloor() {
+		return Dungeon.depth == depth && (branch == -1 || Dungeon.branch == branch);
 	}
 }

@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Statue;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
+import com.shatteredpixel.shatteredpixeldungeon.items.Honeypot;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.KindOfWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
@@ -48,14 +49,23 @@ public class DisarmingTrap extends Trap{
 	public void activate() {
 		Heap heap = Dungeon.level.heaps.get( pos );
 
-		if (heap != null){
-			int cell = Dungeon.level.randomRespawnCell( null );
+		if (heap != null && heap.type == Heap.Type.HEAP){
+
+			//upstream checks heaps at pos here, which never loops; checking the destination is the intent
+			int cell;
+			do {
+				cell = Dungeon.level.randomRespawnCell(null);
+			} while (cell != -1 && Dungeon.level.heaps.get( cell ) != null
+						&& Dungeon.level.heaps.get( cell ).type != Heap.Type.HEAP);
 
 			if (cell != -1) {
 				Item item = heap.pickUp();
-				Dungeon.level.drop( item, cell ).seen = true;
-				for (int i : PathFinder.NEIGHBOURS9)
-					Dungeon.level.visited[cell+i] = true;
+				Heap dropped = Dungeon.level.drop( item, cell );
+				dropped.seen = true;
+				if (item instanceof Honeypot.ShatteredPot){
+					((Honeypot.ShatteredPot)item).movePot(pos, cell);
+				}
+				for (int i : PathFinder.NEIGHBOURS9) Dungeon.level.visited[cell+i] = true;
 				GameScene.updateFog();
 
 				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
@@ -80,23 +90,26 @@ public class DisarmingTrap extends Trap{
 				do {
 					cell = Dungeon.level.randomRespawnCell( null );
 					if (tries-- < 0 && cell != -1) break;
+					if (tries < -100) break; //no respawn cell at all: don't disarm
 
 					PathFinder.buildDistanceMap(pos, Dungeon.level.passable);
 				} while (cell == -1 || PathFinder.distance[cell] < 10 || PathFinder.distance[cell] > 20);
 
-				hero.belongings.weapon = null;
-				Dungeon.quickslot.clearItem(weapon);
-				weapon.updateQuickslot();
+				if (cell != -1) {
+					hero.belongings.weapon = null;
+					Dungeon.quickslot.clearItem(weapon);
+					weapon.updateQuickslot();
 
-				Dungeon.level.drop(weapon, cell).seen = true;
-				for (int i : PathFinder.NEIGHBOURS9)
-					Dungeon.level.mapped[cell+i] = true;
-				GameScene.updateFog(cell, 1);
+					Dungeon.level.drop(weapon, cell).seen = true;
+					for (int i : PathFinder.NEIGHBOURS9)
+						Dungeon.level.mapped[cell+i] = true;
+					GameScene.updateFog(cell, 1);
 
-				GLog.w( Messages.get(this, "disarm") );
+					GLog.w( Messages.get(this, "disarm") );
 
-				Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
-				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
+					Sample.INSTANCE.play(Assets.Sounds.TELEPORT);
+					CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
+				}
 
 			}
 		}

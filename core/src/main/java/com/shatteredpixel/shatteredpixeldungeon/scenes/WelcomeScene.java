@@ -44,7 +44,7 @@ import com.watabou.utils.RectF;
 
 public class WelcomeScene extends PixelScene {
 
-    private static final int LATEST_UPDATE = TomorrowRogueNight.v0_5_4;
+    private static final int LATEST_UPDATE = TomorrowRogueNight.v0_5_5;
 
     //used so that the game does not keep showing the window forever if cleaning fails
     private static boolean triedCleaningTemp = false;
@@ -221,6 +221,7 @@ public class WelcomeScene extends PixelScene {
                         Game.reportException(new RuntimeException("Rankings Updating Failed!", e));
                     }
                 }
+                Rankings.INSTANCE.sortRecords();
                 Rankings.INSTANCE.save();
             } catch (Exception e) {
                 //if we encounter a fatal error, then just clear the rankings

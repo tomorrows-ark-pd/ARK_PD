@@ -22,6 +22,7 @@
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
 import com.shatteredpixel.shatteredpixeldungeon.Assets;
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -31,7 +32,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.Regrowth;
 import com.shatteredpixel.shatteredpixeldungeon.actors.blobs.StormCloud;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Doom;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
-import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.NewTengu;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Tengu;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.PRTS;
 import com.shatteredpixel.shatteredpixeldungeon.effects.CellEmitter;
 import com.shatteredpixel.shatteredpixeldungeon.effects.Speck;
@@ -47,7 +48,7 @@ import com.shatteredpixel.shatteredpixeldungeon.plants.Plant;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.tiles.CustomTilemap;
 import com.shatteredpixel.shatteredpixeldungeon.ui.TargetHealthIndicator;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Group;
 import com.watabou.noosa.Tilemap;
@@ -82,7 +83,7 @@ public class NewPrisonBossLevel extends Level {
 	}
 	
 	private State state;
-	private NewTengu tengu;
+	private Tengu tengu;
 	
 	public State state(){
 		return state;
@@ -119,11 +120,11 @@ public class NewPrisonBossLevel extends Level {
 		
 		//in some states tengu won't be in the world, in others he will be.
 		if (state == State.START || state == State.TRAP_MAZES || state == State.FIGHT_PAUSE) {
-			tengu = (NewTengu)bundle.get( TENGU );
+			tengu = (Tengu)bundle.get( TENGU );
 		} else {
 			for (Mob mob : mobs){
-				if (mob instanceof NewTengu) {
-					tengu = (NewTengu) mob;
+				if (mob instanceof Tengu) {
+					tengu = (Tengu) mob;
 					break;
 				}
 			}
@@ -341,7 +342,7 @@ public class NewPrisonBossLevel extends Level {
 		addVisuals(); //this also resets existing visuals
 		traps.clear();
 
-		for (CustomTilemap t : customTiles){
+		for (CustomTilemap t : customTiles.toArray(new CustomTilemap[0])){
 			if (t instanceof FadingTraps){
 				((FadingTraps) t).remove();
 			}
@@ -481,9 +482,9 @@ public class NewPrisonBossLevel extends Level {
 				cleanMapState();
 				
 				for (Item item : storedItems) {
-					if (!(item instanceof NewTengu.BombAbility.BombItem)
-						&& !(item instanceof NewTengu.ShockerAbility.ShockerItem)
-					&& !(item instanceof NewTengu.WMine.BombItem)) {
+					if (!(item instanceof Tengu.BombAbility.BombItem)
+						&& !(item instanceof Tengu.ShockerAbility.ShockerItem)
+					&& !(item instanceof Tengu.WMine.BombItem)) {
 						drop(item, randomTenguCellPos());
 					}
 				}
@@ -526,7 +527,7 @@ public class NewPrisonBossLevel extends Level {
 	
 	@Override
 	protected void createMobs() {
-		tengu = new NewTengu(); //We want to keep track of tengu independently of other mobs, he's not always in the level.
+		tengu = new Tengu(); //We want to keep track of tengu independently of other mobs, he's not always in the level.
 	}
 	
 	public Actor addRespawner() {
@@ -537,7 +538,8 @@ public class NewPrisonBossLevel extends Level {
 	protected void createItems() {
 		Item item = Bones.get();
 		if (item != null) {
-			drop( item, randomRespawnCell( null ) ).setHauntedIfCursed().type = Heap.Type.REMAINS;
+			int cell = randomRespawnCell( null );
+			if (cell != -1) drop( item, cell ).setHauntedIfCursed().type = Heap.Type.REMAINS;
 		}
 		drop(new IronKey(10), randomPrisonCellPos());
 	}
@@ -560,7 +562,7 @@ public class NewPrisonBossLevel extends Level {
 		Painter.fill(this, tenguCell, 1, Terrain.EMPTY);
 		buildFlagMaps();
 
-		for (CustomTilemap vis : customTiles){
+		for (CustomTilemap vis : customTiles.toArray(new CustomTilemap[0])){
 			if (vis instanceof FadingTraps){
 				((FadingTraps) vis).remove();
 			}
@@ -579,8 +581,22 @@ public class NewPrisonBossLevel extends Level {
 		int heroPos = heroPoint.x-(tenguCell.left+1) + (heroPoint.y-(tenguCell.top+1))*7;
 		
 		boolean[] trapsPatch;
-		
+
+		//fill ramps up much faster during decisive battle, effectively 78%-90%
+		if (Dungeon.isChallenged(Challenges.DECISIVE_BATTLE)){
+			fill = 0.675f + fill/4f;
+		}
+
+		int tries = 0;
 		do {
+			tries++;
+
+			//relax fill if no valid layout is found, prevents an infinite loop
+			if (tries >= 100){
+				tries = 0;
+				fill -= 0.01f;
+			}
+
 			trapsPatch = Patch.generate(7, 7, fill, 0, false);
 			
 			PathFinder.buildDistanceMap(tenguPos, BArray.not(trapsPatch, null));
@@ -619,14 +635,21 @@ public class NewPrisonBossLevel extends Level {
 	
 	@Override
 	public int randomRespawnCell( Char ch ) {
-		int pos = ENTRANCE_POS; //random cell adjacent to the entrance.
-		int cell;
-		do {
-			cell = pos + PathFinder.NEIGHBOURS8[Random.Int(8)];
-		} while (!passable[cell]
-				|| (Char.hasProp(ch, Char.Property.LARGE) && !openSpace[cell])
-				|| Actor.findChar(cell) != null);
-		return cell;
+		ArrayList<Integer> candidates = new ArrayList<>();
+		for (int i : PathFinder.NEIGHBOURS8){
+			int cell = ENTRANCE_POS + i;
+			if (passable[cell]
+					&& Actor.findChar(cell) == null
+					&& (!Char.hasProp(ch, Char.Property.LARGE) || openSpace[cell])){
+				candidates.add(cell);
+			}
+		}
+
+		if (candidates.isEmpty()){
+			return -1;
+		} else {
+			return Random.element(candidates);
+		}
 	}
 	
 	@Override

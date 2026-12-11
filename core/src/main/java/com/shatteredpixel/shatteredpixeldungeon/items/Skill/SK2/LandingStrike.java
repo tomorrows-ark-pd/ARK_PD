@@ -25,5 +25,6 @@ public class LandingStrike extends Skill {
 
         CellEmitter.get( curUser.pos ).start( ShadowParticle.CURSE, 0.05f, 10 );
         Sample.INSTANCE.play( Assets.Sounds.SKILL_BASIC );
+        curUser.spendAndNext(1f);
     }
 }

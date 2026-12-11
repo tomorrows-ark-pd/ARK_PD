@@ -30,6 +30,7 @@ import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CivilianSprite;
 import com.watabou.noosa.audio.Sample;
+import com.watabou.utils.Bundle;
 import com.watabou.utils.Random;
 
 public class Sheep extends NPC {
@@ -40,26 +41,23 @@ public class Sheep extends NPC {
 		spriteClass = CivilianSprite.class;
 	}
 
-	public float lifespan;
-
-	private boolean initialized = false;
+	private float lifespan;
 
 	@Override
 	protected boolean act() {
 		if (Dungeon.level.heroFOV[pos]){
 			Bestiary.setSeen(getClass());
 		}
-		if (initialized) {
-			HP = 0;
+		HP = 0;
 
-			destroy();
-			sprite.die();
-
-		} else {
-			initialized = true;
-			spend( lifespan + Random.Float(2) );
-		}
+		destroy();
+		sprite.die();
 		return true;
+	}
+
+	public void initialize(float lifespan){
+		this.lifespan = lifespan;
+		spend( lifespan + Random.Float(2) );
 	}
 
 	@Override
@@ -72,7 +70,8 @@ public class Sheep extends NPC {
 	}
 
 	@Override
-	public void add( Buff buff ) {
+	public boolean add( Buff buff ) {
+		return false;
 	}
 
 	@Override
@@ -84,5 +83,19 @@ public class Sheep extends NPC {
 			Sample.INSTANCE.play(Assets.Sounds.SHEEP, 0.2f, Random.Float(0.91f, 1.1f));
 		}
 		return true;
+	}
+
+	private static final String LIFESPAN = "lifespan";
+
+	@Override
+	public void storeInBundle(Bundle bundle) {
+		super.storeInBundle(bundle);
+		bundle.put(LIFESPAN, lifespan);
+	}
+
+	@Override
+	public void restoreFromBundle(Bundle bundle) {
+		super.restoreFromBundle(bundle);
+		lifespan = bundle.getInt(LIFESPAN);
 	}
 }

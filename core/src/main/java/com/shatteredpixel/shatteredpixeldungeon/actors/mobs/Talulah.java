@@ -423,7 +423,7 @@ public class Talulah extends Mob {
     @Override
     public void aggro(Char ch) {
         for (Mob mob : (Iterable<Mob>) Dungeon.level.mobs.clone()) {
-            if (Dungeon.level.distance(pos, mob.pos) <= 4 &&
+            if (mob != ch && Dungeon.level.distance(pos, mob.pos) <= 4 &&
                     (mob instanceof InfectedPatrolCaptain || mob instanceof RipperDemon)) {
                 mob.aggro(ch);
             }
@@ -463,9 +463,6 @@ public class Talulah extends Mob {
                 yell(Messages.get(this, "notice_ch"));
             else yell(Messages.get(this, "notice"));
             if (Dungeon.isChallenged(Challenges.SPECIAL_BOSS) && Dungeon.mboss14 == 1) {
-                Dungeon.hero.SK1 = null;
-                Dungeon.hero.SK2 = null;
-                Dungeon.hero.SK3 = null;
                 Dungeon.hero.updateHT(true);
             }
             if (Dungeon.isChallenged(Challenges.SPECIAL_BOSS) && Dungeon.mboss19 == 1) {

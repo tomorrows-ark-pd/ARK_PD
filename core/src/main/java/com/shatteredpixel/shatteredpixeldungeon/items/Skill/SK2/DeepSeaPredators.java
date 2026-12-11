@@ -29,13 +29,19 @@ import com.watabou.utils.Callback;
 import com.watabou.utils.Random;
 
 public class DeepSeaPredators extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() { GameScene.selectCell(Slash); }
 
     protected CellSelector.Listener Slash = new CellSelector.Listener() {
         public void onSelect(Integer target) {
             if (target != null) {
                 Char mob = Actor.findChar(target);
-                if (mob != null) {
+                if (checkTarget(mob)) {
+                    activated();
                     Dungeon.hero.sprite.zap(mob.pos);
 
                     int dmg = Dungeon.hero.STR * 4 + 12;

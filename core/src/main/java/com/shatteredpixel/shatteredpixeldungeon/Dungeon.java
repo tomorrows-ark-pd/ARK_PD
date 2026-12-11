@@ -31,6 +31,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MindVision;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.RevealedArea;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mimic;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.TheEndspeaker;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Blacksmith;
@@ -39,7 +40,6 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Dario;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Ghost;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Imp;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.npcs.Wandmaker;
-import com.shatteredpixel.shatteredpixeldungeon.items.Ankh;
 import com.shatteredpixel.shatteredpixeldungeon.items.DropTable;
 import com.shatteredpixel.shatteredpixeldungeon.items.Generator;
 import com.shatteredpixel.shatteredpixeldungeon.items.Heap;
@@ -72,6 +72,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel1;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel2;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel3;
 import com.shatteredpixel.shatteredpixeldungeon.levels.NewRhodesLevel4;
+import com.shatteredpixel.shatteredpixeldungeon.levels.PlaygroundLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.PrisonLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.RegularLevel;
 import com.shatteredpixel.shatteredpixeldungeon.levels.SeaBossLevel1;
@@ -89,8 +90,9 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.rooms.special.SpecialRoom
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.ui.QuickSlotButton;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.DungeonSeed;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndResurrect;
 import com.watabou.noosa.Game;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -140,7 +142,10 @@ public class Dungeon {
         SCROLL_HOLDER,
         POTION_BANDOLIER,
         MAGICAL_HOLSTER,
-        FOOD_BAG;
+        FOOD_BAG,
+
+        //trinkets
+        TRINKET_CATA;
 
         public int count = 0;
 
@@ -255,6 +260,8 @@ public class Dungeon {
         Actor.clear();
         Actor.resetNextID();
 
+        Random.scrambleSeeds = true;
+
         //offset seed slightly to avoid output patterns
         Random.pushGenerator(seed + 1);
 
@@ -360,6 +367,9 @@ public class Dungeon {
         Level level;
         if (branch == 0) {
             switch (depth) {
+                case 0:
+                    level = new PlaygroundLevel();
+                    break;
                 case 1:
                 case 2:
                 case 3:
@@ -462,7 +472,7 @@ public class Dungeon {
 
         level.create();
 
-        if (!(level instanceof DeadEndLevel)) {
+        if (!(level instanceof DeadEndLevel) && !(level instanceof PlaygroundLevel)) {
             //this assumes that we will never have a depth value outside the range 0 to 999
             if (!generatedLevels.contains(depth + 1000 * branch)) {
                 generatedLevels.add(depth + 1000 * branch);
@@ -513,31 +523,23 @@ public class Dungeon {
         return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25 || depth == 35 || depth == 40;
     }
 
-    // TODO: re-enable for ascension
     //value used for scaling of damage values and other effects.
     //is usually the dungeon depth, but can be set to 26 when ascending
-//    public static int scalingDepth(){
-//        if (Dungeon.hero != null && Dungeon.hero.buff(AscensionChallenge.class) != null){
-//            return 26;
-//        } else {
-//            return depth;
-//        }
-//    }
-//
-//    public static boolean interfloorTeleportAllowed(){
-//        if (Dungeon.level.locked
-//                || Dungeon.level instanceof MiningLevel
-//                || (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null)){
-//            return false;
-//        }
-//        return true;
-//    }
+    //Rhodes (depth 0) counts as depth 1
+    public static int scalingDepth() {
+        return Math.max(1, depth);
+    }
+
+    //upstream also blocks with the Amulet and in mining/vault levels, not ported yet
+    public static boolean interfloorTeleportAllowed() {
+        return !(Dungeon.level.locked || bossLevel() || isInRhodes() || depth == 31);
+    }
 
     public static void switchLevel(final Level level, int pos) {
 
         if (pos == -2) {
             pos = level.exit();
-        } else if (pos < 0 || pos >= level.length() || (!level.passable[pos] && !level.avoid[pos])) {
+        } else if (pos < 0 || pos >= level.length() || level.invalidHeroPos(pos)) {
             pos = level.entrance();
         }
 
@@ -626,6 +628,11 @@ public class Dungeon {
         return false;
     }
 
+    public static boolean trinketCataNeeded() {
+        //one catalyst on floors 1-3
+        return depth >= 1 && depth < 5 && !LimitedDrops.TRINKET_CATA.dropped() && Random.Int(4 - depth) == 0;
+    }
+
     public static boolean asNeeded() {
         //1 AS each floor set
         int asLeftThisSet = 1 - (LimitedDrops.ARCANE_STYLI.count - (depth / 5));
@@ -639,6 +646,7 @@ public class Dungeon {
     private static final String INIT_VER = "init_ver";
     private static final String VERSION = "version";
     private static final String SEED = "seed";
+    private static final String SCRAMBLE_SEEDS = "scramble_seeds";
     private static final String CUSTOM_SEED = "custom_seed";
     private static final String LAST_PLAYED = "last_played";
     private static final String CHALLENGES = "challenges";
@@ -685,6 +693,7 @@ public class Dungeon {
             bundle.put(INIT_VER, initialVersion);
             bundle.put(VERSION, version = Game.versionCode);
             bundle.put(SEED, seed);
+            bundle.put(SCRAMBLE_SEEDS, Random.scrambleSeeds);
             bundle.put(CUSTOM_SEED, customSeedText);
             bundle.put(LAST_PLAYED, lastPlayed = Game.realTime);
             bundle.put(CHALLENGES, challenges);
@@ -785,7 +794,7 @@ public class Dungeon {
     }
 
     public static void saveAll() throws IOException {
-        if (hero != null && hero.isAlive()) {
+        if (hero != null && (hero.isAlive() || WndResurrect.instance != null)) {
 
             Actor.fixTime();
             updateLevelExplored();
@@ -808,6 +817,8 @@ public class Dungeon {
         version = bundle.getInt(VERSION);
 
         seed = bundle.contains(SEED) ? bundle.getLong(SEED) : DungeonSeed.randomSeed();
+        //runs saved before v766 have no key and keep the unscrambled generator
+        Random.scrambleSeeds = bundle.getBoolean(SCRAMBLE_SEEDS);
         customSeedText = bundle.getString(CUSTOM_SEED);
 
         Actor.clear();
@@ -989,7 +1000,7 @@ public class Dungeon {
     }
 
     public static void fail(Class cause) {
-        if (hero.belongings.getItem(Ankh.class) == null) {
+        if (WndResurrect.instance == null) {
             updateLevelExplored();
             Statistics.gameWon = false;
             Rankings.INSTANCE.submit(false, cause);
@@ -1061,6 +1072,7 @@ public class Dungeon {
 
         if (hero.buff(MindVision.class) != null) {
             for (Mob m : level.mobs.toArray(new Mob[0])) {
+                if (Mimic.hiddenFromMindVision(m)) continue;
                 BArray.or(level.visited, level.heroFOV, m.pos - 1 - level.width(), 3, level.visited);
                 BArray.or(level.visited, level.heroFOV, m.pos - 1, 3, level.visited);
                 BArray.or(level.visited, level.heroFOV, m.pos - 1 + level.width(), 3, level.visited);
@@ -1089,7 +1101,7 @@ public class Dungeon {
         }
 
         for (TalismanOfForesight.HeapAwareness h : hero.buffs(TalismanOfForesight.HeapAwareness.class)) {
-            if (Dungeon.depth != h.depth) continue;
+            if (Dungeon.depth != h.depth || Dungeon.branch != h.branch) continue;
             BArray.or(level.visited, level.heroFOV, h.pos - 1 - level.width(), 3, level.visited);
             BArray.or(level.visited, level.heroFOV, h.pos - 1, 3, level.visited);
             BArray.or(level.visited, level.heroFOV, h.pos - 1 + level.width(), 3, level.visited);
@@ -1097,7 +1109,7 @@ public class Dungeon {
         }
 
         for (RevealedArea a : hero.buffs(RevealedArea.class)) {
-            if (Dungeon.depth != a.depth) continue;
+            if (!a.onCurrentFloor()) continue;
             BArray.or(level.visited, level.heroFOV, a.pos - 1 - level.width(), 3, level.visited);
             BArray.or(level.visited, level.heroFOV, a.pos - 1, 3, level.visited);
             BArray.or(level.visited, level.heroFOV, a.pos - 1 + level.width(), 3, level.visited);
@@ -1130,6 +1142,8 @@ public class Dungeon {
             BArray.and(passable, Dungeon.level.openSpace, passable);
         }
 
+        ch.modifyPassable(passable);
+
         if (chars) {
             for (Char c : Actor.chars()) {
                 if (vis[c.pos]) {
@@ -1159,6 +1173,8 @@ public class Dungeon {
             BArray.and(passable, Dungeon.level.openSpace, passable);
         }
 
+        ch.modifyPassable(passable);
+
         if (chars) {
             for (Char c : Actor.chars()) {
                 if (visible[c.pos]) {
@@ -1183,6 +1199,8 @@ public class Dungeon {
         if (Char.hasProp(ch, Char.Property.LARGE)) {
             BArray.and(passable, Dungeon.level.openSpace, passable);
         }
+
+        ch.modifyPassable(passable);
 
         passable[ch.pos] = true;
 

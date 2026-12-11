@@ -23,7 +23,8 @@ package com.shatteredpixel.shatteredpixeldungeon.actors.buffs;
 
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TimekeepersHourglass;
+import com.shatteredpixel.shatteredpixeldungeon.plants.Swiftthistle;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
 import com.shatteredpixel.shatteredpixeldungeon.ui.BuffIndicator;
 
@@ -69,13 +70,16 @@ public class Levitation extends FlavourBuff {
 		else target.sprite.remove(CharSprite.State.LEVITATING);
 	}
 
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
+	//used to determine if levitation is about to end
+	public boolean detachesWithinDelay(float delay){
+		if (target.buff(Swiftthistle.TimeBubble.class) != null){
+			return false;
+		}
 
-	@Override
-	public String desc() {
-		return Messages.get(this, "desc", dispTurns());
+		if (target.buff(TimekeepersHourglass.timeFreeze.class) != null){
+			return false;
+		}
+
+		return cooldown() < delay;
 	}
 }

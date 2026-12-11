@@ -25,6 +25,11 @@ import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Random;
 
 public class AncientKin extends Skill {
+    @Override
+    public boolean targeted() {
+        return true;
+    }
+
     public void doSkill() {
         GameScene.selectCell(Kin);
     }
@@ -33,39 +38,42 @@ public class AncientKin extends Skill {
         public void onSelect(Integer target) {
             if (target != null) {
                 Char mob = Actor.findChar(target);
-
-                if (mob instanceof Mob) {
-                    if (mob.alignment != Char.Alignment.ALLY) {
-                        if (!mob.properties().contains(Char.Property.BOSS)
-                                && !mob.properties().contains(Char.Property.MINIBOSS)
-                                && !mob.properties().contains(Char.Property.NPC)) {
-                            Seaborn seaborn = new Seaborn();
-                            seaborn.pos = mob.pos;
-
-                            try {
-                                ((Mob) mob).rollToDropLoot();
-                                ((Mob) mob).onConvertKilled(Dungeon.hero);
-                                ((Mob) mob).destroy();
-                                if (mob.sprite != null) mob.sprite.killAndErase();
-                                TargetHealthIndicator.instance.target(null);
-                                GameScene.add(seaborn);
-                                CellEmitter.get(seaborn.pos).burst(Speck.factory(Speck.WOOL), 4);
-                            } catch (RuntimeException e) {
-                                TomorrowRogueNight.reportException(
-                                        new RuntimeException("AncientKin Seaborn conversion failed; victim="
-                                                + mob.getClass().getSimpleName(), e));
-                                throw e;
-                            }
-                        } else Buff.affect(mob, Paralysis.class, 5f);
-                    }
-                } else GLog.n(Messages.get(AncientKin.class, "fail"));
-            }
-
-            for (Mob Mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-                if (Mob.alignment != Char.Alignment.ALLY && Dungeon.level.heroFOV[Mob.pos]) {
-                    Terror t = Buff.affect(Mob, Terror.class, Terror.DURATION);
-                    if (t != null) t.object = curUser.id();
+                //failures cost nothing: no SP, turn, talent proc or Terror
+                if (!(mob instanceof Mob) || mob.alignment == Char.Alignment.ALLY) {
+                    GLog.n(Messages.get(AncientKin.class, "fail"));
+                    return;
                 }
+                activated();
+
+                if (!mob.properties().contains(Char.Property.BOSS)
+                        && !mob.properties().contains(Char.Property.MINIBOSS)
+                        && !mob.properties().contains(Char.Property.NPC)) {
+                    Seaborn seaborn = new Seaborn();
+                    seaborn.pos = mob.pos;
+
+                    try {
+                        ((Mob) mob).rollToDropLoot();
+                        ((Mob) mob).onConvertKilled(Dungeon.hero);
+                        ((Mob) mob).destroy();
+                        if (mob.sprite != null) mob.sprite.killAndErase();
+                        TargetHealthIndicator.instance.target(null);
+                        GameScene.add(seaborn);
+                        CellEmitter.get(seaborn.pos).burst(Speck.factory(Speck.WOOL), 4);
+                    } catch (RuntimeException e) {
+                        TomorrowRogueNight.reportException(
+                                new RuntimeException("AncientKin Seaborn conversion failed; victim="
+                                        + mob.getClass().getSimpleName(), e));
+                        throw e;
+                    }
+                } else Buff.affect(mob, Paralysis.class, 5f);
+
+                for (Mob Mob : Dungeon.level.mobs.toArray(new Mob[0])) {
+                    if (Mob.alignment != Char.Alignment.ALLY && Dungeon.level.heroFOV[Mob.pos]) {
+                        Terror t = Buff.affect(Mob, Terror.class, Terror.DURATION);
+                        if (t != null) t.object = curUser.id();
+                    }
+                }
+                curUser.spendAndNext(1f);
             }
         }
 

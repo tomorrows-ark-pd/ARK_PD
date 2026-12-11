@@ -125,11 +125,11 @@ public class Monk extends Mob {
 	}
 	
 	@Override
-	public void move( int step ) {
+	public void move( int step, boolean travelling ) {
 		// moving reduces cooldown by an additional 0.67, giving a total reduction of 1.67f.
 		// basically monks will become focused notably faster if you kite them.
-		focusCooldown -= 0.67f;
-		super.move( step );
+		if (travelling) focusCooldown -= 0.67f;
+		super.move( step, travelling );
 	}
 	
 	@Override
@@ -191,16 +191,6 @@ public class Monk extends Mob {
 		@Override
 		public void tintIcon(Image icon) {
 			icon.hardlight(0.25f, 1.5f, 1f);
-		}
-
-		@Override
-		public String toString() {
-			return Messages.get(this, "name");
-		}
-		
-		@Override
-		public String desc() {
-			return Messages.get(this, "desc");
 		}
 	}
 }

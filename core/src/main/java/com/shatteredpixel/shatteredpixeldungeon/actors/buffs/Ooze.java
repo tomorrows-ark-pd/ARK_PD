@@ -61,16 +61,6 @@ public class Ooze extends Buff {
 	public float iconFadePercent() {
 		return Math.max(0, (DURATION - left) / DURATION);
 	}
-	
-	@Override
-	public String toString() {
-		return Messages.get(this, "name");
-	}
-
-	@Override
-	public String heroMessage() {
-		return Messages.get(this, "heromsg");
-	}
 
 	@Override
 	public String desc() {
@@ -84,8 +74,8 @@ public class Ooze extends Buff {
 	@Override
 	public boolean act() {
 		if (target.isAlive()) {
-			if (Dungeon.depth > 4)
-				target.damage( Dungeon.depth/5, this );
+			if (Dungeon.scalingDepth() > 4)
+				target.damage( Dungeon.scalingDepth()/5, this );
 			else if (Random.Int(2) == 0)
 				target.damage( 1, this );
 			if (!target.isAlive() && target == Dungeon.hero) {
@@ -104,5 +94,9 @@ public class Ooze extends Buff {
 			detach();
 		}
 		return true;
+	}
+
+	public void extend( float duration ) {
+		left += duration;
 	}
 }

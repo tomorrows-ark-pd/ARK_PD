@@ -60,6 +60,7 @@ public class Pylon extends Mob {
 		maxLvl = -2;
 
 		properties.add(Property.MINIBOSS);
+		properties.add(Property.BOSS_MINION);
 		properties.add(Property.INORGANIC);
 		properties.add(Property.ELECTRIC);
 		properties.add(Property.IMMOVABLE);
@@ -117,7 +118,7 @@ public class Pylon extends Mob {
 	}
 
 	private void shockChar( Char ch ){
-		if (ch != null && !(ch instanceof NewDM300)){
+		if (ch != null && !(ch instanceof DM300)){
 			ch.sprite.flash();
 			ch.damage(Random.NormalIntRange(10, 20), new Electricity());
 			if (Dungeon.isChallenged(Challenges.DECISIVE_BATTLE)) {
@@ -126,7 +127,7 @@ public class Pylon extends Mob {
 			}
 
 			if (ch == Dungeon.hero && !ch.isAlive()){
-				Dungeon.fail(NewDM300.class);
+				Dungeon.fail(DM300.class);
 				GLog.n( Messages.get(Electricity.class, "ondeath") );
 			}
 		}
@@ -164,11 +165,12 @@ public class Pylon extends Mob {
 	}
 
 	@Override
-	public void add(Buff buff) {
+	public boolean add(Buff buff) {
 		//immune to all buffs/debuffs when inactive
 		if (alignment != Alignment.NEUTRAL) {
-			super.add(buff);
+			return super.add(buff);
 		}
+		return false;
 	}
 
 	@Override

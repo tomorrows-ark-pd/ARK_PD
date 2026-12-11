@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.actors.mobs;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Silence;
@@ -35,6 +36,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.GopnikSprite;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.GuerrillaSprite;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.Bundle;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.UrsusScimitar;
 import com.watabou.utils.Random;
 
 public class Statue extends Mob {
@@ -50,6 +52,8 @@ public class Statue extends Mob {
 	}
 	
 	protected Weapon weapon;
+
+	public boolean levelGenStatue = true;
 	
 	public Statue() {
 		super();
@@ -65,22 +69,25 @@ public class Statue extends Mob {
 	}
 	
 	private static final String WEAPON	= "weapon";
+	private static final String LEVEL_GEN = "level_gen";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( WEAPON, weapon );
+		bundle.put( LEVEL_GEN, levelGenStatue );
 	}
 	
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		weapon = (Weapon)bundle.get( WEAPON );
+		if (bundle.contains( LEVEL_GEN )) levelGenStatue = bundle.getBoolean( LEVEL_GEN );
 	}
 	
 	@Override
 	protected boolean act() {
-		if (Dungeon.level.heroFOV[pos]) {
+		if (levelGenStatue && Dungeon.level.heroFOV[pos]) {
 			Notes.add( Notes.Landmark.STATUE );
 		}
 		return super.act();
@@ -139,14 +146,16 @@ public class Statue extends Mob {
 	
 	@Override
 	public void die( Object cause ) {
-		weapon.identify();
+		weapon.identify(false);
 		Dungeon.level.drop( weapon, pos ).sprite.drop();
 		super.die( cause );
 	}
 	
 	@Override
 	public void destroy() {
-		Notes.remove( Notes.Landmark.STATUE );
+		if (levelGenStatue) {
+			Notes.remove( Notes.Landmark.STATUE );
+		}
 		super.destroy();
 	}
 
@@ -171,7 +180,7 @@ public class Statue extends Mob {
 	}
 
 	public static Statue random(){
-		if (Random.Int(10) == 0){
+		if (Trinket.scaledOneIn(10, UrsusScimitar.halfChanceMultiplier())){
 			return new ArmoredStatue();
 		} else {
 			return new Statue();

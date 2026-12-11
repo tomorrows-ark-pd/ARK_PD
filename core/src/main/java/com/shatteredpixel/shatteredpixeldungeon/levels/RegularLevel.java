@@ -21,6 +21,9 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.levels;
 
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.Trinket;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.OriginiumIngot;
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DuckLord;
 import com.shatteredpixel.shatteredpixeldungeon.Bones;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
@@ -38,6 +41,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.DriedRose;
 import com.shatteredpixel.shatteredpixeldungeon.items.food.SmallRation;
 import com.shatteredpixel.shatteredpixeldungeon.items.journal.GuidePage;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.GoldenKey;
+import com.shatteredpixel.shatteredpixeldungeon.items.trinkets.TrinketCatalyst;
 import com.shatteredpixel.shatteredpixeldungeon.items.keys.Key;
 import com.shatteredpixel.shatteredpixeldungeon.journal.Document;
 import com.shatteredpixel.shatteredpixeldungeon.levels.builders.Builder;
@@ -79,6 +83,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.Trap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.WornDartTrap;
 import com.watabou.utils.Bundle;
 import com.watabou.utils.PathFinder;
+import com.watabou.utils.Point;
 import com.watabou.utils.Random;
 
 import java.util.ArrayList;
@@ -402,6 +407,11 @@ public abstract class RegularLevel extends Level {
                 case 2:
                 case 3:
                 case 4:
+                    //base mimic chance is 1/20, regular chest is 4/20, so each +1x mimic rate converts 25% of chests
+                    if (Dungeon.depth > 1 && OriginiumIngot.mimicChanceMultiplier() > 1f && Random.Float() < (OriginiumIngot.mimicChanceMultiplier() - 1f) / 4f && findMob(cell) == null) {
+                        mobs.add(Mimic.spawnAt(cell, toDrop));
+                        continue;
+                    }
                     type = Heap.Type.CHEST;
                     break;
                 case 5:
@@ -419,7 +429,7 @@ public abstract class RegularLevel extends Level {
             if ((toDrop instanceof Artifact && Random.Int(2) == 0) ||
                     (toDrop.isUpgradable() && Random.Int(4 - toDrop.level()) == 0)) {
 
-                if (Dungeon.depth > 1 && Random.Int(10) == 0 && findMob(cell) == null) {
+                if (Dungeon.depth > 1 && Trinket.scaledOneIn(10, OriginiumIngot.mimicChanceMultiplier()) && findMob(cell) == null) {
                     mobs.add(Mimic.spawnAt(cell, toDrop, GoldenMimic.class));
                 } else {
                     Heap dropped = drop(toDrop, cell);
@@ -440,7 +450,17 @@ public abstract class RegularLevel extends Level {
 
         for (Item item : itemsToSpawn) {
             int cell = randomDropCell();
-            drop(item, cell).type = Heap.Type.HEAP;
+            if (item instanceof TrinketCatalyst) {
+                drop(item, cell).type = Heap.Type.LOCKED_CHEST;
+                int keyCell = randomDropCell();
+                drop(new GoldenKey(Dungeon.depth), keyCell).type = Heap.Type.HEAP;
+                if (map[keyCell] == Terrain.HIGH_GRASS || map[keyCell] == Terrain.FURROWED_GRASS) {
+                    map[keyCell] = Terrain.GRASS;
+                    losBlocking[keyCell] = false;
+                }
+            } else {
+                drop(item, cell).type = Heap.Type.HEAP;
+            }
             if (map[cell] == Terrain.HIGH_GRASS || map[cell] == Terrain.FURROWED_GRASS) {
                 map[cell] = Terrain.GRASS;
                 losBlocking[cell] = false;
@@ -498,6 +518,37 @@ public abstract class RegularLevel extends Level {
                     dropped.countUp(1);
                 }
             }
+        }
+
+        //Duck Lords (upstream ebony mimics) lurk on loose items, the stairs or grass
+        if (Dungeon.depth > 1 && OriginiumIngot.duckLordChance() > 0 && Random.Float() < OriginiumIngot.duckLordChance()) {
+            Random.pushGenerator(Random.Long());
+            ArrayList<Integer> candidateCells = new ArrayList<>();
+            if (Random.Int(2) == 0) {
+                for (Heap h : heaps.valueList()) {
+                    if (h.type == Heap.Type.HEAP && !(room(h.pos) instanceof SpecialRoom) && findMob(h.pos) == null) {
+                        candidateCells.add(h.pos);
+                    }
+                }
+            }
+            if (candidateCells.isEmpty() && Random.Int(5) == 0) {
+                for (int stairs : new int[]{entrance(), exit()}) {
+                    if (stairs >= 0 && findMob(stairs) == null) candidateCells.add(stairs);
+                }
+            }
+            if (candidateCells.isEmpty()) {
+                for (int i = 0; i < length(); i++) {
+                    if ((map[i] == Terrain.GRASS || map[i] == Terrain.HIGH_GRASS || map[i] == Terrain.FURROWED_GRASS)
+                            && traps.get(i) == null && heaps.get(i) == null && findMob(i) == null
+                            && !(room(i) instanceof SpecialRoom)) {
+                        candidateCells.add(i);
+                    }
+                }
+            }
+            if (!candidateCells.isEmpty()) {
+                mobs.add(Mimic.spawnAt(Random.element(candidateCells), new ArrayList<Item>(), DuckLord.class));
+            }
+            Random.popGenerator();
         }
 
         //guide pages
@@ -669,18 +720,23 @@ public abstract class RegularLevel extends Level {
         if (fallIntoPit) {
             for (Room room : rooms) {
                 if (room instanceof PitRoom) {
-                    int result;
-                    do {
-                        result = pointToCell(room.random());
-                    } while (traps.get(result) != null
-                            || findMob(result) != null
-                            || heaps.get(result) != null);
-                    return result;
+                    ArrayList<Integer> candidates = new ArrayList<>();
+                    for (Point p : room.getPoints()) {
+                        int cell = pointToCell(p);
+                        if (passable[cell] &&
+                                findMob(cell) == null) {
+                            candidates.add(cell);
+                        }
+                    }
+
+                    if (!candidates.isEmpty()) {
+                        return Random.element(candidates);
+                    }
                 }
             }
         }
 
-        return super.fallCell(false);
+        return super.fallCell(fallIntoPit);
     }
 
     @Override

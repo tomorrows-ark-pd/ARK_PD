@@ -43,6 +43,9 @@ import com.shatteredpixel.shatteredpixeldungeon.items.NewGameItem.Closure_WandBo
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.Artifact;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.MasterThievesArmband;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
+import com.shatteredpixel.shatteredpixeldungeon.ui.CurrencyIndicator;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
+import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.ui.RedButton;
 import com.watabou.utils.Random;
 
@@ -64,12 +67,21 @@ public class WndTradeItem extends WndInfoItem {
 
 		float pos = height;
 
+		//sold items go to the buyback list of the shopkeeper the hero is trading with (a level can hold more than one)
+		Shopkeeper shop = null;
+		for (Char ch : Actor.chars()){
+			if (ch instanceof Shopkeeper){
+				if (shop == null || Dungeon.level.adjacent(ch.pos, Dungeon.hero.pos)) shop = (Shopkeeper) ch;
+			}
+		}
+		final Shopkeeper finalShop = shop;
+
 		if (item.quantity() == 1) {
 
 			RedButton btnSell = new RedButton( Messages.get(this, "sell", item.value()) ) {
 				@Override
 				protected void onClick() {
-					sell( item );
+					sell( item, finalShop );
 					hide();
 				}
 			};
@@ -84,7 +96,7 @@ public class WndTradeItem extends WndInfoItem {
 			RedButton btnSell1 = new RedButton( Messages.get(this, "sell_1", priceAll / item.quantity()) ) {
 				@Override
 				protected void onClick() {
-					sellOne( item );
+					sellOne( item, finalShop );
 					hide();
 				}
 			};
@@ -93,7 +105,7 @@ public class WndTradeItem extends WndInfoItem {
 			RedButton btnSellAll = new RedButton( Messages.get(this, "sell_all", priceAll ) ) {
 				@Override
 				protected void onClick() {
-					sell( item );
+					sell( item, finalShop );
 					hide();
 				}
 			};
@@ -105,6 +117,7 @@ public class WndTradeItem extends WndInfoItem {
 		}
 
 		resize( width, (int)pos );
+		CurrencyIndicator.showGold = true;
 	}
 
 	//buying
@@ -194,6 +207,7 @@ public class WndTradeItem extends WndInfoItem {
 	}
 
 		resize(width, (int) pos);
+		CurrencyIndicator.showGold = true;
 	}
 
 	public WndTradeItem( final Heap heap, boolean chack ) {
@@ -226,6 +240,7 @@ public class WndTradeItem extends WndInfoItem {
 	public void hide() {
 		
 		super.hide();
+		CurrencyIndicator.showGold = false;
 		
 		if (owner != null) {
 			owner.hide();
@@ -233,7 +248,11 @@ public class WndTradeItem extends WndInfoItem {
 		}
 	}
 	
-	private void sell( Item item ) {
+	public static void sell( Item item ) {
+		sell(item, null);
+	}
+
+	public static void sell( Item item, Shopkeeper shop ) {
 		
 		Hero hero = Dungeon.hero;
 		
@@ -246,12 +265,27 @@ public class WndTradeItem extends WndInfoItem {
 		hero.spend(-hero.cooldown());
 
 		new Gold( item.value() ).doPickUp( hero );
+
+		addBuyback(item, shop);
+	}
+
+	private static void addBuyback( Item item, Shopkeeper shop ){
+		if (shop != null){
+			shop.buybackItems.add(item);
+			while (shop.buybackItems.size() > Shopkeeper.MAX_BUYBACK_HISTORY){
+				shop.buybackItems.remove(0);
+			}
+		}
 	}
 	
-	private void sellOne( Item item ) {
+	public static void sellOne( Item item ) {
+		sellOne( item, null );
+	}
+
+	public static void sellOne( Item item, Shopkeeper shop ) {
 		
 		if (item.quantity() <= 1) {
-			sell( item );
+			sell( item, shop );
 		} else {
 			
 			Hero hero = Dungeon.hero;
@@ -262,6 +296,8 @@ public class WndTradeItem extends WndInfoItem {
 			hero.spend(-hero.cooldown());
 
 			new Gold( item.value() ).doPickUp( hero );
+
+			addBuyback(item, shop);
 		}
 	}
 	

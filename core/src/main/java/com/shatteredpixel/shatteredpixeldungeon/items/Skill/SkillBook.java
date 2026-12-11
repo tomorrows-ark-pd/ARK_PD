@@ -1,5 +1,6 @@
 package com.shatteredpixel.shatteredpixeldungeon.items.Skill;
 
+import com.shatteredpixel.shatteredpixeldungeon.Challenges;
 import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Talent;
@@ -11,6 +12,7 @@ import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSpriteSheet;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndOptions;
 import com.watabou.utils.Bundle;
+import com.watabou.utils.Callback;
 
 import java.util.ArrayList;
 
@@ -38,6 +40,11 @@ public class SkillBook extends Item {
     public void execute(Hero hero, String action) {
         super.execute(hero, action);
         if (action.equals(AC_ACT)) {
+
+            if (sealed()) {
+                GLog.w(Messages.get(SkillBook.class, "sealed"));
+                return;
+            }
 
             final int cost1 = scaledChargeCost(30,  5,  Dungeon.hero);
             final int cost2 = scaledChargeCost(60,  10, Dungeon.hero);
@@ -75,14 +82,37 @@ public class SkillBook extends Item {
                                 GLog.w(Messages.get(SkillBook.class, "low_charge"));
                                 return;
                             }
-                            charge -= chargeDown;
-                            updateQuickslot();
 
-                            skill.doSkill();
-                            Talent.onSkillUsed(Dungeon.hero);
+                            if (!skill.canUse()) return;
+
+                            final int cost = chargeDown;
+                            if (skill.targeted()) {
+                                skill.setOnActivate(new Callback() {
+                                    @Override
+                                    public void call() {
+                                        charge -= cost;
+                                        updateQuickslot();
+                                        Talent.onSkillUsed(Dungeon.hero);
+                                    }
+                                });
+                                skill.doSkill();
+                            } else {
+                                charge -= cost;
+                                updateQuickslot();
+
+                                skill.doSkill();
+                                Talent.onSkillUsed(Dungeon.hero);
+                            }
                         }
                     });
         }
+    }
+
+    //SPECIAL_BOSS: a surviving Blood Magister seals skills for the (non-Black Snake) Talulah fight
+    public static boolean sealed() {
+        return Dungeon.isChallenged(Challenges.SPECIAL_BOSS) && Dungeon.mboss14 == 1
+                && Dungeon.depth == 25 && Dungeon.bossLevel() && Dungeon.talucount < 4
+                && Dungeon.level != null && Dungeon.level.locked;
     }
 
     private int scaledChargeCost(int baseCost, int minCost, Hero hero) {

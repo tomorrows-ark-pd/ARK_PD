@@ -29,6 +29,7 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.GameScene;
 import com.shatteredpixel.shatteredpixeldungeon.windows.WndBag;
+import com.shatteredpixel.shatteredpixeldungeon.windows.WndQuickBag;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
 
@@ -73,10 +74,13 @@ public class Bag extends Item implements Iterable<Item> {
 
 		super.execute( hero, action );
 
-		if (action.equals( AC_OPEN )) {
-			
-			GameScene.show( new WndBag( this, null, WndBag.Mode.ALL, null ) );
-			
+		if (action.equals( AC_OPEN ) && !items.isEmpty()) {
+			//nothing quick-usable inside: open the plain bag view instead of an empty quick bag
+			if (WndQuickBag.quickItems( this ).isEmpty()) {
+				GameScene.show( new WndBag( this, null, WndBag.Mode.ALL, null ) );
+			} else {
+				GameScene.show( new WndQuickBag( this ) );
+			}
 		}
 	}
 	

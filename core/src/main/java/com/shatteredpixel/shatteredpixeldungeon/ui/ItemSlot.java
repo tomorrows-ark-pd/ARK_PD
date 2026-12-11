@@ -27,6 +27,7 @@ import com.shatteredpixel.shatteredpixeldungeon.items.Item;
 import com.shatteredpixel.shatteredpixeldungeon.items.armor.Armor;
 import com.shatteredpixel.shatteredpixeldungeon.items.rings.Ring;
 import com.shatteredpixel.shatteredpixeldungeon.items.weapon.Weapon;
+import com.shatteredpixel.shatteredpixeldungeon.items.weapon.missiles.MissileWeapon;
 import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.scenes.PixelScene;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.ItemSprite;
@@ -38,96 +39,109 @@ import com.watabou.utils.Rect;
 
 public class ItemSlot extends Button {
 
-	public static final int DEGRADED	= 0xFF4444;
-	public static final int UPGRADED	= 0x44FF44;
-	public static final int FADED       = 0x999999;
-	public static final int WARNING		= 0xFF8800;
-	public static final int ENHANCED	= 0x3399FF;
-	
-	private static final float ENABLED	= 1.0f;
-	private static final float DISABLED	= 0.3f;
+    public static final int DEGRADED = 0xFF4444;
+    public static final int UPGRADED = 0x44FF44;
+    public static final int FADED = 0x999999;
+    public static final int WARNING = 0xFF8800;
+    public static final int CURSE_INFUSED = 0x8800FF;
+    public static final int ENHANCED = 0x3399FF;
+
+    private static final float ENABLED = 1.0f;
+    private static final float DISABLED = 0.3f;
 
     private Rect margin = new Rect();
-	
-	protected ItemSprite sprite;
-	protected Item       item;
-	protected BitmapText status;
-	protected BitmapText extra;
-	protected Image      itemIcon;
-	protected BitmapText level;
-	protected BitmapText subStatus;
-	
-	private static final String TXT_STRENGTH	= ":%d";
-	private static final String TXT_TYPICAL_STR	= "%d?";
 
-	private static final String TXT_LEVEL	= "%+d";
+    protected ItemSprite sprite;
+    protected Item item;
+    protected BitmapText status;
+    protected BitmapText extra;
+    protected Image itemIcon;
+    protected BitmapText level;
+    protected BitmapText subStatus;
 
-	// Special "virtual items"
-	public static final Item CHEST = new Item() {
-		public int image() { return ItemSpriteSheet.CHEST; }
-	};
-	public static final Item LOCKED_CHEST = new Item() {
-		public int image() { return ItemSpriteSheet.LOCKED_CHEST; }
-	};
-	public static final Item CRYSTAL_CHEST = new Item() {
-		public int image() { return ItemSpriteSheet.CRYSTAL_CHEST; }
-	};
-	public static final Item TOMB = new Item() {
-		public int image() { return ItemSpriteSheet.TOMB; }
-	};
-	public static final Item SKELETON = new Item() {
-		public int image() { return ItemSpriteSheet.BONES; }
-	};
-	public static final Item REMAINS = new Item() {
-		public int image() { return ItemSpriteSheet.REMAINS; }
-	};
-	
-	public ItemSlot() {
-		super();
-		sprite.visible(false);
-		enable(false);
-	}
-	
-	public ItemSlot( Item item ) {
-		this();
-		item( item );
-	}
-		
-	@Override
-	protected void createChildren() {
-		
-		super.createChildren();
-		
-		sprite = new ItemSprite();
-		add(sprite);
-		
-		status = new BitmapText( PixelScene.pixelFont);
-		add(status);
-		
-		extra = new BitmapText( PixelScene.pixelFont);
-		add(extra);
-		
-		level = new BitmapText( PixelScene.pixelFont);
-		add(level);
+    private static final String TXT_STRENGTH = ":%d";
+    private static final String TXT_TYPICAL_STR = "%d?";
 
-		subStatus = new BitmapText( PixelScene.pixelFont);
-		add(subStatus);
-	}
-	
-	@Override
-	protected void layout() {
-		super.layout();
+    private static final String TXT_LEVEL = "%+d";
+
+    // Special "virtual items"
+    public static final Item CHEST = new Item() {
+        public int image() {
+            return ItemSpriteSheet.CHEST;
+        }
+    };
+    public static final Item LOCKED_CHEST = new Item() {
+        public int image() {
+            return ItemSpriteSheet.LOCKED_CHEST;
+        }
+    };
+    public static final Item CRYSTAL_CHEST = new Item() {
+        public int image() {
+            return ItemSpriteSheet.CRYSTAL_CHEST;
+        }
+    };
+    public static final Item TOMB = new Item() {
+        public int image() {
+            return ItemSpriteSheet.TOMB;
+        }
+    };
+    public static final Item SKELETON = new Item() {
+        public int image() {
+            return ItemSpriteSheet.BONES;
+        }
+    };
+    public static final Item REMAINS = new Item() {
+        public int image() {
+            return ItemSpriteSheet.REMAINS;
+        }
+    };
+
+    public ItemSlot() {
+        super();
+        sprite.visible(false);
+        enable(false);
+    }
+
+    public ItemSlot(Item item) {
+        this();
+        item(item);
+    }
+
+    @Override
+    protected void createChildren() {
+
+        super.createChildren();
+
+        sprite = new ItemSprite();
+        add(sprite);
+
+        status = new BitmapText(PixelScene.pixelFont);
+        add(status);
+
+        extra = new BitmapText(PixelScene.pixelFont);
+        add(extra);
+
+        level = new BitmapText(PixelScene.pixelFont);
+        add(level);
+
+        subStatus = new BitmapText(PixelScene.pixelFont);
+        add(subStatus);
+    }
+
+    @Override
+    protected void layout() {
+        super.layout();
 
         sprite.x = x + margin.left + (width - sprite.width * 0.65f - (margin.left + margin.right)) / 2f;
         sprite.y = y + margin.top + (height - sprite.height * 0.625f - (margin.top + margin.bottom)) / 2f;
-		PixelScene.align(sprite);
-		
-		if (status != null) {
-			status.measure();
-			float availW = width - (margin.left + margin.right);
-			float extraW = (extra != null && extra.parent != null && extra.width() > 0) ? extra.width() : 0;
-			float targetW = availW - extraW;
-            if (status.width > targetW * 0.75f){
+        PixelScene.align(sprite);
+
+        if (status != null) {
+            status.measure();
+            float availW = width - (margin.left + margin.right);
+            float extraW = (extra != null && extra.parent != null && extra.width() > 0) ? extra.width() : 0;
+            float targetW = availW - extraW;
+            if (status.width > targetW * 0.75f) {
                 status.scale.set(PixelScene.align(
                         Math.max(0.6f, targetW * 0.75f / status.width)));
             } else {
@@ -136,21 +150,21 @@ public class ItemSlot extends Button {
             status.x = x + margin.left;
             status.y = y + margin.top;
             PixelScene.align(status);
-		}
+        }
 
         if (extra != null) {
             extra.x = x + (width - extra.width()) - margin.right;
             extra.y = y + margin.top;
             PixelScene.align(extra);
 
-            if ((status.width() + extra.width()) > width){
+            if ((status.width() + extra.width()) > width) {
                 extra.visible = false;
             } else if (item != null) {
                 extra.visible = true;
             }
         }
 
-        if (itemIcon != null){
+        if (itemIcon != null) {
             //center the icon slightly if there is enough room
             if (width >= 24 || height >= 24) {
                 itemIcon.x = x + width - (ItemSpriteSheet.Icons.SIZE + itemIcon.width()) / 2f - margin.right;
@@ -172,7 +186,7 @@ public class ItemSlot extends Button {
             subStatus.measure();
             float levelW = (level != null && level.width() > 0) ? level.width() + 1 : 0;
             float targetW = width - (margin.left + margin.right) - levelW;
-            if (subStatus.width > targetW){
+            if (subStatus.width > targetW) {
                 subStatus.scale.set(PixelScene.align(Math.max(0.6f, targetW / subStatus.width)));
             } else {
                 subStatus.scale.set(1f);
@@ -182,143 +196,162 @@ public class ItemSlot extends Button {
             PixelScene.align(subStatus);
         }
 
-	}
-
-    public void alpha( float value ){
-        if (!active) value *= 0.3f;
-        if (sprite != null)     sprite.alpha(value);
-        if (extra != null)      extra.alpha(value);
-        if (status != null)     status.alpha(value);
-        if (itemIcon != null)   itemIcon.alpha(value);
-        if (level != null)      level.alpha(value);
-        if (subStatus != null)  subStatus.alpha(value);
     }
 
-    public void clear(){
+    public void alpha(float value) {
+        if (!active) value *= 0.3f;
+        if (sprite != null) sprite.alpha(value);
+        if (extra != null) extra.alpha(value);
+        if (status != null) status.alpha(value);
+        if (itemIcon != null) itemIcon.alpha(value);
+        if (level != null) level.alpha(value);
+        if (subStatus != null) subStatus.alpha(value);
+    }
+
+    public void clear() {
         item(null);
         enable(true);
         sprite.visible(true);
         sprite.view(ItemSpriteSheet.SOMETHING, null);
         layout();
     }
-	
-	public void item( Item item ) {
+
+    public void item(Item item) {
         if (this.item == item) {
             if (item != null) {
-                sprite.view( item );
+                sprite.view(item);
             }
             updateText();
             return;
         }
 
-		this.item = item;
+        this.item = item;
 
-		if (item == null) {
+        if (item == null) {
 
-			enable(false);
-			sprite.visible(false);
+            enable(false);
+            sprite.visible(false);
 
-			updateText();
-			
-		} else {
-			
-			enable(true);
-			sprite.visible(true);
+            updateText();
 
-			sprite.view( item );
-			updateText();
-		}
-	}
+        } else {
 
-	private void updateText(){
+            enable(true);
+            sprite.visible(true);
 
-		if (itemIcon != null){
-			remove(itemIcon);
-			itemIcon = null;
-		}
+            sprite.view(item);
+            updateText();
+        }
+    }
 
-		if (item == null){
-			status.visible = extra.visible = level.visible = subStatus.visible = false;
-			return;
-		} else {
-			status.visible = extra.visible = level.visible = subStatus.visible = true;
-		}
+    private void updateText() {
 
-		status.text( item.status() );
-		subStatus.text( item.subStatus() );
+        if (itemIcon != null) {
+            remove(itemIcon);
+            itemIcon = null;
+        }
 
-		if (item.icon != -1 && (item.isIdentified() || (item instanceof Ring && ((Ring) item).isKnown()))){
-			extra.text( null );
+        if (item == null) {
+            status.visible = extra.visible = level.visible = subStatus.visible = false;
+            return;
+        } else {
+            status.visible = extra.visible = level.visible = subStatus.visible = true;
+        }
 
-			itemIcon = new Image(Assets.Sprites.ITEM_ICONS);
-			itemIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
-			add(itemIcon);
+        status.text(item.status());
+        subStatus.text(item.subStatus());
+
+        //thrown weapons on their last use show quantity in orange, unless they are single-use
+        if (item instanceof MissileWeapon
+                && ((MissileWeapon) item).durabilityLeft() <= 50f
+                && ((MissileWeapon) item).durabilityLeft() <= ((MissileWeapon) item).durabilityPerUse()) {
+            status.hardlight(WARNING);
+        } else {
+            status.resetColor();
+        }
+
+        if (item.icon != -1 && (item.isIdentified() || (item instanceof Ring && ((Ring) item).isKnown()))) {
+            extra.text(null);
+
+            itemIcon = new Image(Assets.Sprites.ITEM_ICONS);
+            itemIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
+            add(itemIcon);
 
         } else if (item instanceof Weapon || item instanceof Armor) {
 
-            if (item.levelKnown){
-                int str = item instanceof Weapon ? ((Weapon)item).STRReq() : ((Armor)item).STRReq();
-                extra.text( Messages.format( TXT_STRENGTH, str ) );
+            if (item.levelKnown) {
+                int str = item instanceof Weapon ? ((Weapon) item).STRReq() : ((Armor) item).STRReq();
+                extra.text(Messages.format(TXT_STRENGTH, str));
                 if (Dungeon.hero != null && str > Dungeon.hero.STR()) {
-                    extra.hardlight( DEGRADED );
-				} else {
-					extra.resetColor();
-				}
-			} else {
-				int str = item instanceof Weapon ? ((Weapon)item).STRReq(0) : ((Armor)item).STRReq(0);
-				extra.text( Messages.format( TXT_TYPICAL_STR, str ) );
-				extra.hardlight( WARNING );
-			}
-			extra.measure();
+                    extra.hardlight(DEGRADED);
+                } else {
+                    extra.resetColor();
+                }
+            } else {
+                int str = item instanceof Weapon ? ((Weapon) item).STRReq(0) : ((Armor) item).STRReq(0);
+                extra.text(Messages.format(TXT_TYPICAL_STR, str));
+                extra.hardlight(WARNING);
+            }
+            extra.measure();
 
-		} else {
+        } else {
 
-			extra.text( null );
+            extra.text(null);
 
-		}
+        }
 
-		int trueLvl = item.visiblyUpgraded();
-		int buffedLvl = item.buffedVisiblyUpgraded();
+        int trueLvl = item.visiblyUpgraded();
+        int buffedLvl = item.buffedVisiblyUpgraded();
 
-		if (trueLvl != 0 || buffedLvl != 0) {
-			level.text( Messages.format( TXT_LEVEL, buffedLvl ) );
-			level.measure();
-			if (trueLvl == buffedLvl || buffedLvl <= 0) {
-				level.hardlight(buffedLvl > 0 ? UPGRADED : DEGRADED);
-			} else {
-				level.hardlight(buffedLvl > trueLvl ? ENHANCED : WARNING);
-			}
-		} else {
-			level.text( null );
-		}
+        if (trueLvl != 0 || buffedLvl != 0) {
+            level.text(Messages.format(TXT_LEVEL, buffedLvl));
+            level.measure();
+            if (trueLvl == buffedLvl || buffedLvl <= 0) {
+                if (buffedLvl > 0) {
+                    if ((item instanceof Weapon && ((Weapon) item).curseInfusionBonus)
+                            || (item instanceof Armor && ((Armor) item).curseInfusionBonus)) {
+                        level.hardlight(CURSE_INFUSED);
+                    } else {
+                        level.hardlight(UPGRADED);
+                    }
+                } else {
+                    level.hardlight(DEGRADED);
+                }
+            } else {
+                level.hardlight(buffedLvl > trueLvl ? ENHANCED : WARNING);
+            }
+        } else {
+            level.text(null);
+        }
 
-		layout();
-	}
-	
-	public void enable( boolean value ) {
-		
-		active = value;
-		
-		float alpha = value ? ENABLED : DISABLED;
-		sprite.alpha( alpha );
-		status.alpha( alpha );
-		extra.alpha( alpha );
-		level.alpha( alpha );
-		subStatus.alpha( alpha );
-		if (itemIcon != null) itemIcon.alpha( alpha );
-	}
+        layout();
+    }
 
-	public void showExtraInfo( boolean show ){
+    public void enable(boolean value) {
 
-		if (show){
-			add(extra);
-		} else {
-			remove(extra);
-		}
+        active = value;
 
-	}
-    public void textVisible( boolean visible ){
-        if (visible){
+        float alpha = value ? ENABLED : DISABLED;
+        sprite.alpha(alpha);
+        status.alpha(alpha);
+        extra.alpha(alpha);
+        level.alpha(alpha);
+        subStatus.alpha(alpha);
+        if (itemIcon != null) itemIcon.alpha(alpha);
+    }
+
+    public void showExtraInfo(boolean show) {
+
+        if (show) {
+            add(extra);
+        } else {
+            remove(extra);
+        }
+
+    }
+
+    public void textVisible(boolean visible) {
+        if (visible) {
             add(status);
             add(extra);
             add(level);
@@ -331,7 +364,7 @@ public class ItemSlot extends Button {
         }
     }
 
-    public void setMargins( int left, int top, int right, int bottom){
+    public void setMargins(int left, int top, int right, int bottom) {
         margin.set(left, top, right, bottom);
         layout();
     }

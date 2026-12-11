@@ -25,7 +25,6 @@ import com.shatteredpixel.shatteredpixeldungeon.Dungeon;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Actor;
 import com.shatteredpixel.shatteredpixeldungeon.actors.Char;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Buff;
-import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Corruption;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.MagicImmune;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.Momentum;
 import com.shatteredpixel.shatteredpixeldungeon.actors.buffs.PinCushion;
@@ -171,7 +170,9 @@ abstract public class MissileWeapon extends Weapon {
             }
         }
 
-        if (projecting && !Dungeon.level.solid[dst] && Dungeon.level.distance(user.pos, dst) <= 4) {
+        if (projecting
+                && (Dungeon.level.passable[dst] || Dungeon.level.avoid[dst] || Actor.findChar(dst) != null)
+                && Dungeon.level.distance(user.pos, dst) <= 4) {
             return dst;
         } else {
             return super.throwPos(user, dst);
@@ -276,7 +277,7 @@ abstract public class MissileWeapon extends Weapon {
     }
 
     @Override
-    public float castDelay(Char user, int dst) {
+    public float castDelay(Char user, int cell) {
         return speedFactor(user);
     }
 
@@ -287,7 +288,7 @@ abstract public class MissileWeapon extends Weapon {
         decrementDurability();
         if (durability > 0) {
             //attempt to stick the missile weapon to the enemy, just drop it if we can't.
-            if (sticky && enemy != null && enemy.isActive() && enemy.buff(Corruption.class) == null) {
+            if (sticky && enemy != null && enemy.isActive() && enemy.alignment != Char.Alignment.ALLY) {
                 PinCushion p = Buff.affect(enemy, PinCushion.class);
                 if (p.target == enemy) {
                     if (!redknife) p.stick(this);
@@ -312,7 +313,11 @@ abstract public class MissileWeapon extends Weapon {
         super.onThrow(cell);
     }
 
-    protected float durabilityPerUse() {
+    public float durabilityLeft(){
+        return durability;
+    }
+
+    public float durabilityPerUse() {
         float usages = baseUses * (float) (Math.pow(3, level()));
 
         if (holster) {
@@ -414,9 +419,9 @@ abstract public class MissileWeapon extends Weapon {
     }
 
     @Override
-    public boolean doPickUp(Hero hero) {
+    public boolean doPickUp(Hero hero, int pos) {
         parent = null;
-        return super.doPickUp(hero);
+        return super.doPickUp(hero, pos);
     }
 
     @Override

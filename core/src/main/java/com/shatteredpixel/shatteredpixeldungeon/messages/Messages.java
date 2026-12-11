@@ -28,7 +28,10 @@ import com.shatteredpixel.shatteredpixeldungeon.SPDSettings;
 import com.shatteredpixel.shatteredpixeldungeon.TomorrowRogueNight;
 
 import java.util.ArrayList;
+import java.text.DecimalFormat;
+import java.text.DecimalFormatSymbols;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IllegalFormatException;
 import java.util.Locale;
@@ -44,9 +47,16 @@ public class Messages {
 
 	private static ArrayList<I18NBundle> bundles;
 	private static Languages lang;
+	private static Locale locale;
+
+	public static final String NO_TEXT_FOUND = "!!!NO TEXT FOUND!!!";
 
 	public static Languages lang(){
 		return lang;
+	}
+
+	public static Locale locale(){
+		return locale;
 	}
 
 
@@ -68,6 +78,7 @@ public class Messages {
 	};
 
 	static{
+		formatters = new HashMap<>();
 		setup(SPDSettings.language());
 	}
 
@@ -75,12 +86,21 @@ public class Messages {
 		//seeing as missing keys are part of our process, this is faster than throwing an exception
 		I18NBundle.setExceptionOnMissingKey(false);
 
-		bundles = new ArrayList<>();
 		Messages.lang = lang;
-		Locale locale = new Locale(lang.code());
+		//korean is the source (base bundle), so it fetches with the root locale but formats as korean
+		Locale bundleLocal;
+		if (lang == Languages.KOREAN){
+			locale = Locale.KOREAN;
+			bundleLocal = Locale.ROOT;
+		} else {
+			locale = new Locale(lang.code());
+			bundleLocal = locale;
+		}
+		formatters.clear();
 
+		bundles = new ArrayList<>();
 		for (String file : prop_files) {
-			bundles.add(I18NBundle.createBundle(Gdx.files.internal(file), locale));
+			bundles.add(I18NBundle.createBundle(Gdx.files.internal(file), bundleLocal));
 		}
 	}
 
@@ -117,7 +137,7 @@ public class Messages {
 			if (c != null && c.getSuperclass() != null){
 				return get(c.getSuperclass(), k, args);
 			} else {
-				return "!!!NO TEXT FOUND!!!";
+				return NO_TEXT_FOUND;
 			}
 		}
 	}
@@ -142,25 +162,31 @@ public class Messages {
 
 	public static String format( String format, Object...args ) {
 		try {
-			return String.format(Locale.KOREAN, format, args);
+			return String.format(locale(), format, args);
 		} catch (IllegalFormatException e) {
-			TomorrowRogueNight.reportException( e );
+			TomorrowRogueNight.reportException( new Exception("formatting error for the string: " + format, e) );
 			return format;
 		}
 	}
 
+	private static HashMap<String, DecimalFormat> formatters;
+
+	public static String decimalFormat( String format, double number ){
+		if (!formatters.containsKey(format)){
+			formatters.put(format, new DecimalFormat(format, DecimalFormatSymbols.getInstance(locale())));
+		}
+		return formatters.get(format).format(number);
+	}
+
 	public static String capitalize( String str ){
 		if (str.length() == 0)  return str;
-		else                    return Character.toTitleCase( str.charAt( 0 ) ) + str.substring( 1 );
+		else                    return str.substring( 0, 1 ).toUpperCase(locale) + str.substring( 1 );
 	}
 
 	//Words which should not be capitalized in title case, mostly prepositions which appear ingame
 	//This list is not comprehensive!
 	private static final HashSet<String> noCaps = new HashSet<>(
-			Arrays.asList(new String[]{
-					//English
-					"a", "an", "and", "of", "by", "to", "the", "x"
-			})
+			Arrays.asList("a", "an", "and", "of", "by", "to", "the", "x", "for")
 	);
 
 	public static String titleCase( String str ){
@@ -181,5 +207,13 @@ public class Messages {
 
 		//Otherwise, use sentence case
 		return capitalize(str);
+	}
+
+	public static String upperCase( String str ){
+		return str.toUpperCase(locale);
+	}
+
+	public static String lowerCase( String str ){
+		return str.toLowerCase(locale);
 	}
 }

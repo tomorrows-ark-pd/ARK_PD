@@ -131,6 +131,12 @@ public class Dart extends MissileWeapon {
 	}
 	
 	@Override
+	public int throwPos(Hero user, int dst) {
+		updateCrossbow();
+		return super.throwPos(user, dst);
+	}
+
+	@Override
 	protected void onThrow(int cell) {
 		updateCrossbow();
 		super.onThrow(cell);

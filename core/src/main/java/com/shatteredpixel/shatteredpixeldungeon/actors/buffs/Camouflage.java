@@ -7,9 +7,8 @@ import com.shatteredpixel.shatteredpixeldungeon.actors.hero.Hero;
 import com.shatteredpixel.shatteredpixeldungeon.actors.hero.HeroSubClass;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.Mob;
 import com.shatteredpixel.shatteredpixeldungeon.items.artifacts.TalismanOfForesight;
-import com.shatteredpixel.shatteredpixeldungeon.messages.Messages;
 import com.shatteredpixel.shatteredpixeldungeon.sprites.CharSprite;
-import com.shatteredpixel.shatteredpixeldungeon.utils.BArray;
+import com.watabou.utils.BArray;
 import com.shatteredpixel.shatteredpixeldungeon.utils.GLog;
 import com.watabou.utils.PathFinder;
 
@@ -21,16 +20,6 @@ public class Camouflage extends Invisibility {
     @Override
     public boolean attachTo( Char target ) {
         return super.attachTo(target);
-    }
-
-    @Override
-    public String desc() {
-        return Messages.get(this, "desc", dispTurns());
-    }
-
-    @Override
-    public String toString() {
-        return Messages.get(this, "name");
     }
 
     @Override
@@ -60,5 +49,35 @@ public class Camouflage extends Invisibility {
             if (b.charID == mob.id()) return true;
         }
         return false;
+    }
+
+    //ends the hero's Camouflage once an enemy is within 2 tiles, checked right after each hero turn
+    public static class HeroReveal extends Buff {
+        {
+            actPriority = HERO_PRIO - 1;
+        }
+
+        @Override
+        public boolean act() {
+            if (target.buff(Camouflage.class) == null) {
+                detach();
+                return true;
+            }
+
+            PathFinder.buildDistanceMap(target.pos, BArray.not(Dungeon.level.solid, null), 2);
+            for (int cell = 0; cell < PathFinder.distance.length; cell++) {
+                if (PathFinder.distance[cell] < Integer.MAX_VALUE) {
+                    Char ch = Actor.findChar(cell);
+                    if (ch != null && ch != target && ch.alignment == Char.Alignment.ENEMY) {
+                        Buff.detach(target, Camouflage.class);
+                        detach();
+                        return true;
+                    }
+                }
+            }
+
+            spend(TICK);
+            return true;
+        }
     }
 }

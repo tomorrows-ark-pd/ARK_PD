@@ -21,6 +21,7 @@
 
 package com.shatteredpixel.shatteredpixeldungeon.journal;
 
+import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.DuckLord;
 import com.shatteredpixel.shatteredpixeldungeon.Badges;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.*;
 import com.shatteredpixel.shatteredpixeldungeon.actors.mobs.miniboss.BloodMagister;
@@ -103,6 +104,7 @@ import com.shatteredpixel.shatteredpixeldungeon.levels.traps.ExplosiveTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlashingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FlockTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.FrostTrap;
+import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GeyserTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrimTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GrippingTrap;
 import com.shatteredpixel.shatteredpixeldungeon.levels.traps.GuardianTrap;
@@ -218,13 +220,11 @@ public enum Bestiary {
                 Sea_Octo.class, SeaLeef.class, NetherseaBrandguider.class);
 
         BOSSES.addEntities(Goo.class,
-                NewTengu.class,
-                Pylon.class, NewDM300.class,
+                Tengu.class,
+                Pylon.class, DM300.class,
                 DwarfKing.class,
-                Yog.Larva.class,
                 YogFist.BurningFist.class, YogFist.SoiledFist.class, YogFist.RottingFist.class,
                 YogFist.RustedFist.class, YogFist.BrightFist.class, YogFist.DarkFist.class,
-                Yog.class,
                 SiestaBoss.class, SeaBoss1.class,
                 //mod minibosses (miniboss/ subpackage)
                 Faust.class, Shadow.class, MagicGolem.class, Mon3tr.class,
@@ -235,11 +235,11 @@ public enum Bestiary {
                 Isharmla.class, Eunectes.class, Schwarz.class,
                 //mod miscellaneous bosses/minibosses
                 Cannot.class, DemonSpawner.class, FireCore.class,
-                ReunionDefender.class, SandPillar.class,
+                SandPillar.class,
                 Pompeii.class, TheBigUglyThing.class);
 
         UNIVERSAL.addEntities(Wraith.class, Fanatic.class, Piranha.class,
-                Mimic.class, GoldenMimic.class, CrystalMimic.class,
+                Mimic.class, GoldenMimic.class, CrystalMimic.class, DuckLord.class,
                 Statue.class, ArmoredStatue.class,
                 GuardianTrap.Guardian.class);
 
@@ -254,7 +254,7 @@ public enum Bestiary {
                 Crownslayer_shadow.class,
                 Elemental.ChaosElemental.class, RipperDemon.class);
 
-        QUEST.addEntities(FetidSlug.class, GnollTrickster.class,
+        QUEST.addEntities(FetidSlug.class, GnollTrickster.class, ReunionDefender.class,
                 Elemental.NewbornFireElemental.class, RotLasher.class, RotHeart.class);
 
         NEUTRAL.addEntities(Ghost.class, RatKing.class, LANCET2.class,
@@ -291,7 +291,7 @@ public enum Bestiary {
                 FrostTrap.class, BlazingTrap.class, StormTrap.class, GuardianTrap.class, FlashingTrap.class, WarpingTrap.class,
                 ConfusionTrap.class, ToxicTrap.class, CorrosionTrap.class,
                 FlockTrap.class, SummoningTrap.class, WeakeningTrap.class, CursingTrap.class,
-                ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class,
+                ExplosiveTrap.class, RockfallTrap.class, PitfallTrap.class, GeyserTrap.class,
                 DistortionTrap.class, DisarmingTrap.class, GrimTrap.class,
                 HallucinationTrap.class, OblivionTrap.class, OriginiumTrap.class);
 
@@ -343,10 +343,6 @@ public enum Bestiary {
         classConversions.put(Tomimi.TomimiWarrior.class, TiacauhWarrior.class);
         classConversions.put(Tomimi.TomimiLancer.class, TiacauhLancer.class);
         classConversions.put(Tomimi.TomimiFanatic.class, TiacauhFanatic.class);
-
-        //Yog inner-class fists (legacy classes spawned during the Yog fight)
-        classConversions.put(Yog.BurningFist.class, YogFist.BurningFist.class);
-        classConversions.put(Yog.RottingFist.class, YogFist.RottingFist.class);
 
         //summons count under the regular mob they reskin, never the boss (matches upstream DKGhoul->Ghoul etc.)
         //Talulah summons
